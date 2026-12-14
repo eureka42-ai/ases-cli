@@ -1,6 +1,6 @@
 # AER 1.x: notas de versão
 
-## Ainda não publicado: catálogo e verificação visual
+## 1.13.0 — catálogo eureka42.org, verificação visual e extensão do VS Code
 - **`/ext catalogo`** lista as Skills e os hooks revisados publicados em eureka42.org; **`/ext catalogo instalar <id>`** baixa só de lá, confere o hash de cada arquivo antes de gravar e nunca sobrescreve. Nada passa a valer sozinho: a Skill segue o `/ext` de sempre e o hook entra pendente até `/hooks aprovar`. Primeiro hook do catálogo: `bloquear-segredos` (veta o merge com `.env`, chave privada ou token aparente, sem mostrar o valor).
 - **`/visual http://localhost:PORTA/…`** tira capturas da sua aplicação em várias larguras (padrão 1280 e 390), num navegador isolado, avisa se a página rola para o lado ou dá erro no console, e grava em `.ases/visual/` com o hash de cada arquivo. Só endereço local, salvo `--rede`; `--trace` grava o trace. Precisa de `playwright-core` no projeto (usa o Chrome/Edge instalado).
 - Hooks BeforeMerge recebem `AER_BRANCHES` (as branches que vão entrar).
