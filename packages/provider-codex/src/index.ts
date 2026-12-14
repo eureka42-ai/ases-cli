@@ -28,12 +28,13 @@ export interface CodexOptions {
  * Argumentos do `codex exec`. Nunca `--dangerously-bypass-*`, `danger-full-access` nem `--trust` (persistiria confiança no
  * projeto do usuário). `approval_policy="never"`: sem canal de aprovação, falhas voltam ao modelo em vez de pedir ao humano.
  */
-export function codexArgs(req: Pick<AgentRunRequest, 'mode' | 'modelPreference' | 'workingDirectory'>, prompt: string): string[] {
+export function codexArgs(req: Pick<AgentRunRequest, 'mode' | 'modelPreference' | 'workingDirectory' | 'images'>, prompt: string): string[] {
   // a pasta do chat pode não ser Git (ex.: a Mesa): sem esta opção o codex sai com 1 sem dizer nada no stream
   // PHASE-33 (S3, capturado na 0.177.4): sem ferramentas de comando e SEM a config pessoal do codex. Com só o shell
   // desligado, o codex usou o MCP `node_repl` (dos plugins do app do ChatGPT) para rodar `ls` via child_process.
   const args = ['exec', '--json', '--ephemeral', '--skip-git-repo-check', '--ignore-user-config', '-C', req.workingDirectory, '-s', req.mode === 'READ_ONLY' ? 'read-only' : 'workspace-write', '-c', 'approval_policy="never"', '--disable', 'shell_tool', '--disable', 'unified_exec', '--disable', 'plugins'];
   if (req.modelPreference) args.push('-m', req.modelPreference);
+  for (const img of req.images ?? []) args.push('-i', img); // PHASE-36 (EVR-012): `codex exec -i`
   args.push('--', prompt);
   return args;
 }

@@ -130,12 +130,14 @@ export class AcpSession {
   readonly state: AcpSessionState = { phase: 'init' };
   private readonly tools = new Map<string, ToolInfo>();
   private text = '';
-  private readonly req: Pick<AgentRunRequest, 'mode' | 'workingDirectory' | 'modelPreference'>;
+  private readonly req: Pick<AgentRunRequest, 'mode' | 'workingDirectory' | 'modelPreference' | 'images'>;
   private readonly prompt: string;
   private readonly io: { write: (line: string) => void; end: () => void };
   private readonly setModel: boolean;
+  /** o agente anunciou suporte a imagem no initialize (EVR-006) */
+  private imageOk = false;
 
-  constructor(req: Pick<AgentRunRequest, 'mode' | 'workingDirectory' | 'modelPreference'>, prompt: string, io: { write: (line: string) => void; end: () => void }, setModel = true) {
+  constructor(req: Pick<AgentRunRequest, 'mode' | 'workingDirectory' | 'modelPreference' | 'images'>, prompt: string, io: { write: (line: string) => void; end: () => void }, setModel = true) {
     this.req = req;
     this.prompt = prompt;
     this.io = io;
@@ -183,6 +185,15 @@ export class AcpSession {
     return [{ type: 'error', code: 'SECURITY_VIOLATION', userMessage: 'o agente executou um comando de shell sem permissão do AER; o AER não permite shell para agentes' }];
   }
 
+  /** PHASE-36 (EVR-012): texto + imagens, só se o agente anunciou suporte; sem suporte, a IA é avisada no texto. */
+  private promptBlocks(): Json[] {
+    const imgs = this.req.images ?? [];
+    if (!imgs.length) return [{ type: 'text', text: this.prompt }];
+    if (!this.imageOk) return [{ type: 'text', text: `${this.prompt}\n\n[${imgs.length} imagem(ns) anexada(s) pelo usuário não foram enviadas: este agente não anunciou suporte a imagem]` }];
+    const mime: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp' };
+    return [{ type: 'text', text: this.prompt }, ...imgs.map((p) => ({ type: 'image', mimeType: mime[p.split('.').pop()!.toLowerCase()] ?? 'image/png', data: readFileSync(p).toString('base64') }))];
+  }
+
   /** Uma mensagem JSON-RPC do agente → eventos do contrato (e, quando preciso, a resposta no stdin). */
   handle(value: unknown): AgentStreamEvent[] {
     const m = obj(value);
@@ -209,7 +220,9 @@ export class AcpSession {
         this.state.phase = 'session';
         this.send({ id: 2, method: 'session/new', params: { cwd: this.req.workingDirectory, mcpServers: [] } });
         const info = obj(result.agentInfo);
-        const caps = Object.entries(acpCapabilities(result)).filter(([, v]) => v === 'SUPPORTED').map(([k]) => k).join(',');
+        const negotiated = acpCapabilities(result);
+        this.imageOk = negotiated.image === 'SUPPORTED';
+        const caps = Object.entries(negotiated).filter(([, v]) => v === 'SUPPORTED').map(([k]) => k).join(',');
         return [{ type: 'status', status: 'INIT', detail: `${str(info?.name) ?? '?'} ${str(info?.version) ?? ''}`.trim().slice(0, 100) }, { type: 'status', status: 'CAPABILITIES', detail: caps || 'nenhuma' }];
       }
       if (id === 2) {
@@ -222,12 +235,12 @@ export class AcpSession {
           return [{ type: 'status', status: 'SESSION_STARTED' }];
         }
         this.state.phase = 'prompt';
-        this.send({ id: 3, method: 'session/prompt', params: { sessionId, prompt: [{ type: 'text', text: this.prompt }] } });
+        this.send({ id: 3, method: 'session/prompt', params: { sessionId, prompt: this.promptBlocks() } });
         return [{ type: 'status', status: 'SESSION_STARTED' }];
       }
       if (id === 4) {
         this.state.phase = 'prompt';
-        this.send({ id: 3, method: 'session/prompt', params: { sessionId: this.state.sessionId, prompt: [{ type: 'text', text: this.prompt }] } });
+        this.send({ id: 3, method: 'session/prompt', params: { sessionId: this.state.sessionId, prompt: this.promptBlocks() } });
         return [{ type: 'status', status: 'MODEL_SET', detail: this.req.modelPreference ?? '' }];
       }
       if (id === 3) return this.finish(str(result.stopReason));

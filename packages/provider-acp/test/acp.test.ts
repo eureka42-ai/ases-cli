@@ -239,6 +239,25 @@ describe('AcpSession against REAL captured output (TAR-0041)', () => {
     expect(ev[0]).toEqual({ type: 'status', status: 'INIT', detail: 'gemini-cli 0.70.0' });
     expect(s.state.phase).toBe('done');
   });
+  it('images (PHASE-36, EVR-012): sent as image blocks only when the agent announced image support; otherwise a note in the text', () => {
+    const img = path.join(root, 'foto.png');
+    writeFileSync(img, Buffer.from([137, 80, 78, 71]));
+    const run1 = (image: boolean) => {
+      const sent: { method?: string; params?: { prompt?: { type: string; data?: string; text?: string }[] } }[] = [];
+      const s = new AcpSession({ mode: 'WORKTREE_WRITE', workingDirectory: '/w/t', images: [img] }, 'olhe a imagem', { write: (l) => sent.push(JSON.parse(l)), end: () => undefined });
+      s.begin();
+      s.handle({ id: 1, result: { protocolVersion: 1, agentCapabilities: { promptCapabilities: { image } } } });
+      s.handle({ id: 2, result: { sessionId: 's' } });
+      return sent.find((m) => m.method === 'session/prompt')!.params!.prompt!;
+    };
+    const withImg = run1(true);
+    expect(withImg.map((b) => b.type)).toEqual(['text', 'image']);
+    expect(withImg[1]).toMatchObject({ mimeType: 'image/png', data: Buffer.from([137, 80, 78, 71]).toString('base64') });
+    const without = run1(false);
+    expect(without.map((b) => b.type)).toEqual(['text']);
+    expect(without[0]!.text).toMatch(/não foram enviadas: este agente não anunciou suporte a imagem/);
+  });
+
   it('capabilities announced at initialize, read from the real captures (EVR-006)', () => {
     const init = (name: string) => JSON.parse(readFileSync(path.join(fixtures, name), 'utf8').split('\n')[0]!).result;
     expect(acpCapabilities(init('real-grok-1.0.112-not-authenticated.jsonl'))).toMatchObject({ load: 'SUPPORTED', resume: 'SUPPORTED', fork: 'UNSUPPORTED', image: 'SUPPORTED', audio: 'UNSUPPORTED' });

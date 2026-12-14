@@ -353,6 +353,23 @@ export function chosenModels(globalFile: string = globalConfigFile()): Record<st
   return v && typeof v === 'object' ? Object.fromEntries(Object.entries(v as Record<string, unknown>).filter((e): e is [string, string] => typeof e[1] === 'string' && e[1] !== '')) : {};
 }
 
+/** PHASE-36 (EVR-011): modo de exibição da TUI (config pessoal) */
+export const VIEW_MODES = ['normal', 'compacto', 'debug', 'iniciante'] as const;
+export type ViewMode = (typeof VIEW_MODES)[number];
+export function viewMode(globalFile: string = globalConfigFile()): ViewMode {
+  const v = readGlobal(globalFile).view;
+  return (VIEW_MODES as readonly unknown[]).includes(v) ? (v as ViewMode) : 'normal';
+}
+export function setViewMode(mode: ViewMode, globalFile: string = globalConfigFile()): void {
+  writeGlobal(globalFile, { view: mode });
+}
+
+/** PHASE-36 (EVR-011): notificação nativa opcional (desligada por padrão) */
+export const notifyEnabled = (globalFile: string = globalConfigFile()): boolean => readGlobal(globalFile).notify === true;
+export function setNotify(on: boolean, globalFile: string = globalConfigFile()): void {
+  writeGlobal(globalFile, { notify: on });
+}
+
 export function setChosenModel(provider: string, model: string | null, globalFile: string = globalConfigFile()): void {
   const cur = chosenModels(globalFile);
   if (model) cur[provider] = model;

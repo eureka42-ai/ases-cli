@@ -1,5 +1,11 @@
 # AER 1.x: notas de versão
 
+## Ainda não publicado (PHASE-32 / EVO-02, segunda rodada): diff, modos, notificações e imagens
+- **Diff navegável:** na TUI, `/diff TAR-…` (ou `/ver TAR-…`) abre a tela do diff: ↑↓ escolhe o arquivo (com +/− e o número de trechos), ←→ ou n/p percorre os trechos, linhas + em verde e − em vermelho, binários marcados. O rodapé mostra o que está pendente (`/aceitar` ou `/refazer`). No modo linha continua o texto.
+- **Modos de exibição:** `/config visual normal|compacto|debug|iniciante` (config pessoal). Compacto tira as linhas de atividade das IAs; debug mostra também os eventos técnicos; iniciante deixa uma linha de dicas acima do prompt.
+- **Notificações do sistema (opcional):** `/config notificações on` avisa quando um plano termina ou a principal responde depois de 30 s. Texto fixo, sem nada do projeto. macOS e Linux; no Windows o aviso fica só na TUI.
+- **Imagens com `@`:** `@tela.png` anexa a imagem (até 3 por mensagem, 5 MB cada, só de dentro do projeto). Vai para o Codex (`-i`) e para os agentes ACP que anunciam suporte a imagem; nos outros, você é avisado e a imagem não sai do computador.
+
 ## Ainda não publicado (PHASE-35 / EVO-04): scheduler com histórico e orçamento
 - **Escolha de IA pelo histórico, por tipo de tarefa:** entre as IAs igualmente ocupadas, vence a de melhor desempenho em code, test, docs, review… (acertos suavizados, refações pesam contra). Com menos de 3 tentativas naquele tipo, a escolha é neutra. Não existe mais ordem fixa por marca. O plano explica cada escolha ("codex: melhor histórico em code (5 de 5 tentativas ok, 0 refações)").
 - **Orçamento por plano:** `/config orçamento tentativas|tokens|minutos <n|off>`. Ao atingir o limite, o plano não faz nova troca, refação nem libera tarefa dependente (`BUDGET_EXCEEDED`). O resumo mostra o consumo; IA que não informa tokens aparece como **UNKNOWN**, nunca como zero.

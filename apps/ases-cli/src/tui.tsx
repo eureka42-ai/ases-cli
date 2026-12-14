@@ -7,8 +7,11 @@ import { activityText, parseOutput, renderEntries, thinkingParts, type Color, ty
 import { useNow } from './ticker.ts';
 import { onboarding } from './onboarding.ts';
 import { ModelPicker } from './model-picker.tsx';
+import { DiffViewer, parseUnifiedDiff, type DiffFile } from './diff-view.tsx';
+import { taskDiff } from './continuity-commands.ts';
+import { resolveTaskRef } from './chat-commands.ts';
 import type { ModelList } from './models.ts';
-import { chosenModels, setChosenModel } from '@aer/project-store';
+import { chosenModels, setChosenModel, viewMode } from '@aer/project-store';
 import type { Engine } from './engine.ts';
 import { THEMES } from '@aer/branding';
 import type { SyncAvail } from './start-screen.tsx';
@@ -37,7 +40,8 @@ const KEYS: [string, string][] = [
   ['Ctrl+L', 'limpa a área da sessão (não apaga histórico persistido)'],
   ['Ctrl+K', 'abre a paleta de comandos'],
   ['Ctrl+R', 'busca no histórico pelo que está digitado (de novo: mais antigo)'],
-  ['@', 'anexa arquivo, tarefa (@TAR-…), requisito (@REQ-…) ou IA; Tab completa'],
+  ['@', 'anexa arquivo, tarefa (@TAR-…), requisito (@REQ-…), IA ou imagem (@tela.png); Tab completa'],
+  ['/diff TAR-…', 'diff navegável: ↑↓ arquivo, ←→ ou n/p trecho, Esc fecha'],
   ['?', 'esta ajuda (com prompt vazio)'],
   ['Esc', 'fecha a ajuda / volta ao prompt'],
   ['Ctrl+C ×2', 'sai: tarefas em execução são canceladas (árvore de processos encerrada) e o engine é encerrado'],
@@ -55,6 +59,7 @@ export function AsesApp({ engine, onExit, sync, notice }: { engine: EngineLike; 
   const [log, setLog] = useState<Entry[]>([{ kind: 'system', text: 'Bem-vindo. Converse com a IA principal em texto livre; /ajuda mostra os comandos. Abra `ases-tar` noutro terminal para acompanhar.' }]);
   const [thinking, setThinking] = useState<Thinking | undefined>(undefined);
   const [picker, setPicker] = useState<ModelList[] | undefined>(undefined);
+  const [diffView, setDiffView] = useState<{ title: string; files: DiffFile[]; pending: string } | undefined>(undefined);
   const [input, setInput] = useState('');
   // PHASE-32 (EVR-011): o histórico sobrevive ao fechar (fica em .ases/runtime, privado desta máquina)
   const [history, setHistory] = useState<string[]>(() => loadHistory(engine.projectRoot));
@@ -83,9 +88,12 @@ export function AsesApp({ engine, onExit, sync, notice }: { engine: EngineLike; 
       onProgress: (p) => add({ kind: 'progress', text: `  ${p.taskId} ${p.provider.padEnd(12)} ${p.state}${p.note ? ` · ${p.note}` : ''}` }),
       // cada coisa que a IA faz aparece na hora na conversa ("● Lendo src/app.ts") e na linha de "pensando"
       onAgentEvent: (ev) => {
+        // PHASE-36 (EVR-011): debug mostra também os eventos técnicos; compacto não mostra a atividade na conversa
+        const mode = viewMode();
+        if (mode === 'debug' && ev.type === 'status') add({ kind: 'system', text: `· ${ev.status}${ev.detail ? ` ${ev.detail}` : ''}` });
         const what = activityText(ev);
         if (!what) return;
-        add({ kind: 'activity', text: what });
+        if (mode !== 'compacto') add({ kind: 'activity', text: what });
         setThinking((t) => (t ? { ...t, recent: [...t.recent, what].slice(-2) } : t));
       },
     });
@@ -110,6 +118,25 @@ export function AsesApp({ engine, onExit, sync, notice }: { engine: EngineLike; 
       add({ kind: 'user', text: line }, { kind: 'system', text: 'carregando a lista de modelos de cada IA…' });
       const ids = Object.keys((engine as Engine).providers).filter((p) => !p.startsWith('simulator'));
       void Promise.all(ids.map((p) => chat.models(p))).then(setPicker, (err: Error) => add({ kind: 'error', text: `erro: ${err.message}` }));
+      return;
+    }
+    // PHASE-36 (EVR-012): /diff TAR-… e /ver TAR-… abrem o diff navegável (no modo linha continuam texto)
+    const dv = /^\/(diff|ver)\s+(\S+)(?:\s+(ATT-\d+))?\s*$/i.exec(line.trim());
+    if (dv) {
+      let id: string;
+      try {
+        id = resolveTaskRef(dv[2]!);
+      } catch (err) {
+        add({ kind: 'user', text: line }, { kind: 'error', text: (err as Error).message });
+        return;
+      }
+      add({ kind: 'user', text: line });
+      void taskDiff(engine as Engine, id, dv[3]).then((r) => {
+        if ('error' in r) return add({ kind: 'system', text: r.error });
+        const t = engine.store.getTask(id);
+        const pending = t?.state === 'REVIEW' ? `pendente: /aceitar ${id} ou /refazer ${id} <motivo>` : `estado: ${t?.state ?? '?'}`;
+        setDiffView({ title: r.title, files: parseUnifiedDiff(r.text), pending });
+      }, (err: Error) => add({ kind: 'error', text: `erro: ${err.message}` }));
       return;
     }
     const isChat = !line.startsWith('/');
@@ -143,7 +170,7 @@ export function AsesApp({ engine, onExit, sync, notice }: { engine: EngineLike; 
   };
 
   useInput((ch, key) => {
-    if (picker) return; // o seletor de modelos tem o próprio teclado
+    if (picker || diffView) return; // o seletor de modelos e o diff têm o próprio teclado
     if (key.ctrl && ch === 'c') {
       // §6.4: primeiro Ctrl+C avisa; o segundo (em até 2 s) encerra
       if (armed.current) return exit('Ctrl+C');
@@ -328,7 +355,9 @@ export function AsesApp({ engine, onExit, sync, notice }: { engine: EngineLike; 
   // banner grande só com espaço: 72+ colunas e altura para ainda caber a sessão
   const bannerOn = columns >= 72 && rows >= 24;
   const headerRows = (bannerOn ? 8 : 1) + (syncLine ? 1 : 0);
-  const extraRows = menuItems.length + refItems.length + argItems.length + (consentAsk ? 1 : 0) + (pendingPlan && !consentAsk ? 1 : 0) + (thinking ? 1 : 0) + 2; // +2: moldura do prompt
+  // PHASE-36 (EVR-011): no modo iniciante, uma linha de dicas fica acima do prompt
+  const beginnerTip = viewMode() === 'iniciante' && !menuItems.length && !refItems.length && !argItems.length ? 'dica: escreva o que quer em texto livre · / abre os comandos · @ anexa arquivo, tarefa ou IA · ? ajuda · /config visual normal tira esta linha' : undefined;
+  const extraRows = (beginnerTip ? 1 : 0) + menuItems.length + refItems.length + argItems.length + (consentAsk ? 1 : 0) + (pendingPlan && !consentAsk ? 1 : 0) + (thinking ? 1 : 0) + 2; // +2: moldura do prompt
   const bodyRows = Math.max(3, rows - 3 - headerRows - extraRows); // cabeçalho + prompt + rodapé + margem
   const visible = Math.max(1, bodyRows - 3);
   const sideWidth = Math.min(48, Math.floor(columns * 0.38));
@@ -368,7 +397,9 @@ export function AsesApp({ engine, onExit, sync, notice }: { engine: EngineLike; 
       {sideLines.length ? sideLines.slice(start, start + visible) : <Text dimColor>(nenhuma; /phase new &lt;título&gt;)</Text>}
     </Pane>
   );
-  const body = picker ? (
+  const body = diffView ? (
+    <DiffViewer title={diffView.title} files={diffView.files} pending={diffView.pending} height={Math.max(6, rows - 22)} onClose={() => setDiffView(undefined)} />
+  ) : picker ? (
     <ModelPicker lists={picker} current={chosenModels()}
       onChoose={(p, m) => { setChosenModel(p, m); add({ kind: 'system', text: `${p}: ${m ?? 'padrão (o da própria IA)'}` }); setTick((n) => n + 1); }}
       onType={(p) => { setPicker(undefined); setInput(`/modelo ${p} `); }}
@@ -380,6 +411,7 @@ export function AsesApp({ engine, onExit, sync, notice }: { engine: EngineLike; 
       {header}
       {syncBar}
       {body}
+      {beginnerTip ? <Text dimColor={ui.color} wrap="truncate-end">{beginnerTip}</Text> : null}
       {argItems.map((a, i) => <Text key={a.value} wrap="truncate-end" inverse={ui.color && i === Math.min(menuSel, argItems.length - 1)}>{`${i === Math.min(menuSel, argItems.length - 1) ? (ui.unicode ? '›' : '>') : ' '} ${a.value.padEnd(16)} ${a.desc ?? ''}`}</Text>)}
       {refItems.map((r, i) => <Text key={r} wrap="truncate-end" inverse={ui.color && i === Math.min(menuSel, refItems.length - 1)}>{`${i === Math.min(menuSel, refItems.length - 1) ? (ui.unicode ? '›' : '>') : ' '} @${r}`}</Text>)}
       {menuItems.map((m, i) => <Text key={m.cmd} wrap="truncate-end" inverse={ui.color && i === Math.min(menuSel, menuItems.length - 1)}>{`${i === Math.min(menuSel, menuItems.length - 1) ? (ui.unicode ? '›' : '>') : ' '} ${m.name.padEnd(16)} ${m.desc}`}</Text>)}

@@ -4,7 +4,7 @@ import { VERSIONS } from '@aer/contracts';
 import { repoRoot } from '@aer/git-bridge';
 import { aboutText, LOGO_MODES, THEME_CHOICES } from '@aer/branding';
 import type { PlanRow, PlannedTask } from '@aer/persistence';
-import { chatConfig, saveChatConfig, saveUiConfig, setLanguagePreference, setUpdatePrefs, updatePrefs, type ChatMode } from '@aer/project-store';
+import { VIEW_MODES, chatConfig, notifyEnabled, setNotify, setViewMode, viewMode, saveChatConfig, saveUiConfig, setLanguagePreference, setUpdatePrefs, updatePrefs, type ChatMode } from '@aer/project-store';
 import type { ChatTurnResult, PlanResult } from '@aer/scheduler';
 import { ChatSession, decidePlanMode } from './chat-session.ts';
 import { changesText } from './chat-format.ts';
@@ -127,12 +127,16 @@ async function runPlanText(engine: Engine, planId: string): Promise<string> {
 /** Texto livre: um turno da principal. */
 export async function chatMessage(engine: Engine, text: string): Promise<string> {
   // PHASE-32 (EVR-009): `@arquivo`, `@TAR-…`, `@REQ-…`, `@<ia>` viram contexto anexado; a prévia mostra o que foi
-  const { text: expanded, notes } = expandRefs(refSource(engine), text);
+  const { text: expanded, notes, images } = expandRefs(refSource(engine), text);
   const chat = chatSession(engine);
+  // PHASE-36 (EVR-012): imagem só vai para IA que recebe imagem pelo AER (ACP com suporte anunciado, codex)
+  const main = (await chat.conversation()).main.split(':')[0]!;
+  const IMAGE_CAPABLE = ['codex', 'kimi', 'opencode', 'google', 'grok', 'muse'];
+  if (images.length && !IMAGE_CAPABLE.includes(main)) notes.push(`imagem não enviada: ${main} não recebe imagens pelo AER (troque a principal com /ia)`);
   // PHASE-34 (EVO-03): o passaporte importado vai junto da primeira mensagem depois da importação, uma vez só
   const ctx = chat.importedContext;
   chat.importedContext = undefined;
-  const reply = await replyText(engine, await chat.send(ctx ? `${expanded}\n\n${ctx}` : expanded));
+  const reply = await replyText(engine, await chat.send(ctx ? `${expanded}\n\n${ctx}` : expanded, IMAGE_CAPABLE.includes(main) ? images : undefined));
   return notes.length ? `${notes.map((n) => `  @ ${n.replace(/^@/, '')}`).join('\n')}\n${reply}` : reply;
 }
 
@@ -433,6 +437,19 @@ function config(engine: Engine, chat: ChatSession, a: string, b: string, rest: s
       }
       chat.revokeConsent(b);
       return `${b} revogada: não roda mais sem nova autorização`;
+    case 'notificacoes':
+    case 'notificações': {
+      if (b !== 'on' && b !== 'off') return `notificações do sistema: ${notifyEnabled() ? 'ligadas' : 'desligadas'} · uso: /config notificações on|off (só avisos fixos, sem conteúdo do projeto)`;
+      setNotify(b === 'on');
+      return b === 'on' ? 'notificações ligadas: aviso quando um plano termina ou a principal responde depois de 30 s (texto fixo, sem conteúdo do projeto)' : 'notificações desligadas';
+    }
+    case 'visual': {
+      // PHASE-36 (EVR-011): normal | compacto (sem as linhas de atividade) | debug (eventos técnicos) | iniciante (dicas)
+      if (!b) return `modo visual: ${viewMode()} · uso: /config visual ${VIEW_MODES.join('|')}`;
+      if (!(VIEW_MODES as readonly string[]).includes(b)) return `modo inválido; use ${VIEW_MODES.join('|')}`;
+      setViewMode(b as (typeof VIEW_MODES)[number]);
+      return `modo visual: ${b} (config pessoal; vale na hora)`;
+    }
     case 'orcamento':
     case 'orçamento': {
       // PHASE-35 (EVR-019): orçamento de cada plano; UNKNOWN (IA que não informa tokens) nunca conta como zero

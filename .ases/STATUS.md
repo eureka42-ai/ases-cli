@@ -1,6 +1,6 @@
 # STATUS
 
-Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1238 (ApprovalGranted, 2026-12-14T12:23:24.579Z)
+Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1249 (ApprovalGranted, 2026-12-14T12:28:38.573Z)
 
 ## Fases
 | Fase | Título | Estado |
@@ -36,7 +36,7 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | PHASE-29 | 1.9.0: autores atuais, Grok Build e Muse Code | COMPLETED |
 | PHASE-30 | EVO-00: inventário, baseline, segurança e mapa de lacunas | COMPLETED |
 | PHASE-31 | EVO-01: Provider Doctor e interoperabilidade | COMPLETED |
-| PHASE-32 | EVO-02: experiência fluida no terminal | RUNNING |
+| PHASE-32 | EVO-02: experiência fluida no terminal | COMPLETED |
 | PHASE-33 | Correções de segurança S2 e S3; Codex 0.177 | COMPLETED |
 | PHASE-34 | EVO-03: Context Passport e continuidade | COMPLETED |
 | PHASE-35 | EVO-04: scheduler adaptativo, DAG e orçamento | COMPLETED |
@@ -157,7 +157,7 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | TAR-0111 | PHASE-32 | EVR-009 referências @arquivo/@TAR/@REQ/@ia com autocompletar e Ctrl+K | COMPLETED | — | .ases/evidence/PHASE-32-EVO-02-r1-verify.md |
 | TAR-0112 | PHASE-32 | EVR-010 fila de mensagens que sobrevive a reinício (/fila) | COMPLETED | — | .ases/evidence/PHASE-32-EVO-02-r1-verify.md |
 | TAR-0113 | PHASE-32 | EVR-011 histórico persistente com busca Ctrl+R | COMPLETED | — | .ases/evidence/PHASE-32-EVO-02-r1-verify.md |
-| TAR-0114 | PHASE-32 | Segunda rodada: diff por arquivo/trecho, modos, notificações e anexos | PLANNED | — | — |
+| TAR-0114 | PHASE-32 | Segunda rodada: diff por arquivo/trecho, modos, notificações e anexos | COMPLETED | — | .ases/evidence/PHASE-32-EVO-02-r2-verify.md |
 | TAR-0115 | PHASE-32 | Autocompletar dos argumentos de todo /comando (chat e técnicos) | COMPLETED | — | .ases/evidence/PHASE-32-EVO-02-r1-verify.md |
 | TAR-0116 | PHASE-33 | S2: segredos nunca saem pelo /sincronizar (GitHub e nuvem) | COMPLETED | — | .ases/evidence/PHASE-33-S2-S3-verify.md |
 | TAR-0117 | PHASE-33 | S3: Codex sem shell, sem MCP e sem config pessoal (ADR-0020); 0.177.4 VERIFIED | COMPLETED | — | .ases/evidence/PHASE-33-S2-S3-verify.md<br>docs/ADRs/ADR-0020.md |

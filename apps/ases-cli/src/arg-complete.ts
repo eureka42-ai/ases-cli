@@ -47,7 +47,7 @@ const SPECS: Record<string, Pos[]> = {
   '/licao': [opts('aprovar', 'arquivar'), (c, p) => (p[0] === 'aprovar' || p[0] === 'arquivar' ? c.lessons.filter((l) => (p[0] === 'aprovar' ? l.state === 'PROPOSED' : l.state !== 'ARCHIVED')).map((l) => ({ value: l.id, desc: l.state })) : [])],
   '/problema': [opts('corrigir', 'resolver'), (c, p) => (p[0] === 'corrigir' || p[0] === 'resolver' ? c.issues.filter((x) => x.state === 'OPEN').map((x) => ({ value: x.id, desc: x.title })) : [])],
   '/config': [
-    opts('consentir', 'revogar', 'limite', 'principal', 'modo', 'revisão', 'teste', 'tema', 'logo', 'idioma', 'atualizacao', 'orçamento', 'conta'),
+    opts('consentir', 'revogar', 'limite', 'principal', 'modo', 'revisão', 'teste', 'tema', 'logo', 'idioma', 'atualizacao', 'orçamento', 'conta', 'visual', 'notificações'),
     byFirst({
       consentir: (c) => [{ value: 'todas' }, ...providers(c, [])],
       revogar: (c) => [{ value: 'todas' }, ...providers(c, [])],
@@ -61,6 +61,8 @@ const SPECS: Record<string, Pos[]> = {
       atualizacao: opts('auto', 'avisar', 'off'),
       'orçamento': opts('tentativas', 'tokens', 'minutos'),
       conta: providers,
+      visual: opts('normal', 'compacto', 'debug', 'iniciante'),
+      'notificações': opts('on', 'off'),
     }),
   ],
   // técnicos

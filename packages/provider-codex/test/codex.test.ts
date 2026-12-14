@@ -34,6 +34,7 @@ describe('codex args (TAR-0034)', () => {
     expect(a).toEqual(['exec', '--json', '--ephemeral', '--skip-git-repo-check', '--ignore-user-config', '-C', '/w', '-s', 'workspace-write', '-c', 'approval_policy="never"', '--disable', 'shell_tool', '--disable', 'unified_exec', '--disable', 'plugins', '--', 'faça X']);
     expect(a.join(' ')).not.toMatch(/dangerously|danger-full-access|--trust/);
     expect(codexArgs({ mode: 'READ_ONLY', workingDirectory: '/w', modelPreference: 'gpt-5' }, 'x')).toEqual(expect.arrayContaining(['-s', 'read-only', '-m', 'gpt-5']));
+    expect(codexArgs({ mode: 'WORKTREE_WRITE', workingDirectory: '/w', images: ['/w/a.png'] }, 'x').slice(-4)).toEqual(['-i', '/w/a.png', '--', 'x']); // PHASE-36
   });
 });
 

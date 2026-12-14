@@ -51,12 +51,27 @@ describe('@ references (EVR-009)', () => {
   });
 
   it('a message without @ is sent unchanged; suggestions put prefix matches first and hide secrets', () => {
-    expect(expandRefs(src, 'oi, tudo bem? email@x.com')).toEqual({ text: 'oi, tudo bem? email@x.com', notes: [] });
+    expect(expandRefs(src, 'oi, tudo bem? email@x.com')).toEqual({ text: 'oi, tudo bem? email@x.com', notes: [], images: [] });
     expect(refSuggestions('gr', { files: ['src/grid.ts', 'agro.md', '.env'], tasks: [], providers: ['grok'] })).toEqual(['grok', 'src/grid.ts', 'agro.md']);
     expect(refSuggestions('', { files: ['.env', 'x.ts'], tasks: ['TAR-0001'], providers: [] })).toEqual(['TAR-0001', 'x.ts']);
     expect(trailingRef('veja @src/a')).toBe('src/a');
     expect(trailingRef('email@x.com')).toBeUndefined();
     expect(trailingRef('@')).toBe('');
+  });
+});
+
+describe('image attachments (PHASE-36, EVR-012)', () => {
+  it('@image attaches the path (not the bytes) inside the project; too big, outside and over 3 are refused', () => {
+    writeFileSync(path.join(root, 'foto.png'), Buffer.alloc(2000, 1));
+    writeFileSync(path.join(root, 'grande.jpg'), Buffer.alloc(5_000_001, 1));
+    writeFileSync(path.join(base, 'fora.png'), Buffer.alloc(10, 1));
+    const r = expandRefs(src, 'veja @foto.png @grande.jpg @../fora.png');
+    expect(r.images).toEqual([path.join(root, 'foto.png')]);
+    expect(r.text).toBe('veja @foto.png @grande.jpg @../fora.png'); // imagem não vira texto
+    expect(r.notes).toEqual(['@foto.png: imagem anexada (2 KB; só vai para IAs com suporte)', '@grande.jpg: imagem maior que 5 MB, não anexada', '@../fora.png: fora do projeto, não anexada']);
+    expect(expandRefs(src, '@foto.png @foto.png').images).toHaveLength(1); // repetida conta uma vez
+    for (const n of ['a', 'b', 'c', 'd']) writeFileSync(path.join(root, `${n}.png`), Buffer.alloc(10, 1));
+    expect(expandRefs(src, '@a.png @b.png @c.png @d.png').notes.at(-1)).toMatch(/máximo de 3 imagens/);
   });
 });
 

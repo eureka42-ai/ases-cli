@@ -5,7 +5,7 @@
 |---|---|
 | task_id | TAR-0114 |
 | phase_id | PHASE-32 |
-| estado | PLANNED (v1) |
+| estado | COMPLETED (v9) |
 | prioridade / risco | 50 / MODERATE |
 | provider | — |
 | dependências | — |
@@ -26,7 +26,7 @@ Segunda rodada: diff por arquivo/trecho, modos, notificações e anexos
 - nenhum (validação NÃO concluída)
 
 ## Evidências, revisões e handoffs
-- nenhuma
+- EVIDENCE .ases/evidence/PHASE-32-EVO-02-r2-verify.md (sha256 9293ac41202d…) — EVO-02 r2
 
 ## Critério de saída
 COMPLETED só com evidência ou test run aprovado, depois de REVIEW → APPROVED → MERGING (o engine recusa o contrário).

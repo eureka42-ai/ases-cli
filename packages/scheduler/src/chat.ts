@@ -94,7 +94,7 @@ export class ChatQueue {
 }
 
 /** Executa um turno da principal e grava tudo como eventos. Erro do provider nunca vira texto de resposta. */
-export async function runChatTurn(d: WorkerDeps, o: { conversationId: string; message: string; main: string; ready: string[]; signal: AbortSignal; limits?: Record<string, number>; preference?: string; onEvent?: (e: AgentStreamEvent) => void }): Promise<ChatTurnResult> {
+export async function runChatTurn(d: WorkerDeps, o: { conversationId: string; message: string; main: string; ready: string[]; signal: AbortSignal; limits?: Record<string, number>; preference?: string; onEvent?: (e: AgentStreamEvent) => void; images?: string[] }): Promise<ChatTurnResult> {
   const read = d.read ?? d.mutate;
   const cnv = o.conversationId;
   const fail = (code: string, message: string): ChatTurnResult => {
@@ -133,7 +133,7 @@ export async function runChatTurn(d: WorkerDeps, o: { conversationId: string; me
     const preference = o.preference ?? spec?.preference ?? (provider.id.startsWith('simulator') ? 'chat' : undefined);
     for await (const e of provider.start({
       taskId: 'TAR-0000', attemptId: `CHT-${String(n).padStart(4, '0')}`, workingDirectory: d.root, instructionsFile, allowedPaths: ['.'], deniedPaths: DENIED_PATHS, mode: 'WORKTREE_WRITE',
-      approvedToolPolicyId: 'chat-main', timeoutMs: d.timeoutMs, signal: ac.signal, ...(preference ? { modelPreference: preference } : {}),
+      approvedToolPolicyId: 'chat-main', timeoutMs: d.timeoutMs, signal: ac.signal, ...(preference ? { modelPreference: preference } : {}), ...(o.images?.length ? { images: o.images } : {}),
     })) {
       o.onEvent?.(e);
       // a ação da principal fica no histórico: o ases-tar mostra quem está fazendo o quê (PHASE-19)

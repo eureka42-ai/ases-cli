@@ -5,6 +5,7 @@ import type { AgentStreamEvent, ProviderProbeResult } from '@aer/provider-sdk';
 import { ChatQueue, executePlan, mergeTask, runChatTurn, summaryMessage, type ChatTurnResult, type PlanProgress, type PlanResult, type WorkerDeps } from '@aer/scheduler';
 import type { Engine } from './engine.ts';
 import { loadQueue, saveQueue } from './prompt-history.ts';
+import { notify } from './notify.ts';
 
 // PHASE-18: a sessão de chat do `ases`. Guarda o consentimento por IA desta sessão, a fila de turnos da principal
 // e liga os planos aprovados à execução em paralelo (executePlan) e ao resumo final.
@@ -42,6 +43,8 @@ export class ChatSession {
   /** PHASE-34 (EVO-03): contexto de um passaporte importado; entra uma vez, na próxima mensagem à principal */
   importedContext: string | undefined;
   private queued: string[] = [];
+  /** PHASE-36 (EVR-012): imagens de cada mensagem na fila */
+  private imagesFor = new Map<string, string[]>();
   private turnAbort: AbortController | undefined;
   private currentTurn: Promise<unknown> | undefined;
 
@@ -177,7 +180,8 @@ export class ChatSession {
   }
 
   /** Mensagem de texto livre: entra na fila de turnos da principal. */
-  send(message: string): Promise<ChatTurnResult> {
+  send(message: string, images?: string[]): Promise<ChatTurnResult> {
+    if (images?.length) this.imagesFor.set(message, images);
     this.queued.push(message);
     saveQueue(this.engine.projectRoot, this.queued);
     return this.queue.enqueue(message);
@@ -193,11 +197,16 @@ export class ChatSession {
     this.turnAbort = ac;
     const p = (async () => runChatTurn(this.deps(), {
       conversationId: c.id, message, main: withModel(c.main, chosenModels()), ready: await this.workers(), signal: ac.signal, limits: this.config().limits,
+      ...(this.imagesFor.has(message) ? { images: this.imagesFor.get(message)! } : {}),
       ...(this.events.onAgentEvent ? { onEvent: this.events.onAgentEvent } : {}),
     }))();
     this.currentTurn = p;
+    this.imagesFor.delete(message);
+    const t0 = Date.now();
     try {
-      return await p;
+      const r = await p;
+      if (Date.now() - t0 > 30_000) notify('replyReady'); // PHASE-36: só respostas demoradas (texto fixo)
+      return r;
     } finally {
       if (this.turnAbort === ac) this.turnAbort = undefined;
       this.currentTurn = undefined;
@@ -223,6 +232,7 @@ export class ChatSession {
       platform: this.engine.platform, signal, controllers, modelFor: (p: string) => withModel(p, chosenModels()), ...(this.events.onProgress ? { onProgress: this.events.onProgress } : {}),
       ...(cfg.budget ? { budget: cfg.budget } : {}), ...(cfg.accounts ? { accounts: cfg.accounts } : {}),
     }));
+    notify('planDone');
     const summary = await this.send(summaryMessage(result));
     return { result, summary };
   }

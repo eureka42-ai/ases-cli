@@ -55,12 +55,19 @@ async function testRun(engine: Engine, taskId: string, argv: string[]): Promise<
 }
 
 /** Diff entre refs (base...branch): o git não toca a worktree nem o índice (AER-REQ-097). */
-async function diff(engine: Engine, taskId: string, attemptId?: string): Promise<string> {
+/** Diff da tentativa (a última com branch, ou a pedida) contra a base; PHASE-36: também alimenta o diff navegável. */
+export async function taskDiff(engine: Engine, taskId: string, attemptId?: string): Promise<{ title: string; text: string } | { error: string }> {
   const attempts = engine.store.listAttempts(taskId).filter((a) => a.branch && a.baseCommit);
   const a = attemptId ? attempts.find((x) => x.id === attemptId) : attempts.at(-1);
-  if (!a) return `${taskId}: nenhuma tentativa${attemptId ? ` ${attemptId}` : ''} com branch`;
+  if (!a) return { error: `${taskId}: nenhuma tentativa${attemptId ? ` ${attemptId}` : ''} com branch` };
   const out = await git(engine.projectRoot, ['diff', '--no-color', '--no-ext-diff', '--no-textconv', `${a.baseCommit!}...${a.branch!}`]);
-  return `${taskId} ${a.id} (${a.branch} desde ${a.baseCommit!.slice(0, 12)}):\n${out ? redactText(out, 64_000).text : '(sem alterações)'}`;
+  return { title: `${taskId} ${a.id} (${a.branch} desde ${a.baseCommit!.slice(0, 12)})`, text: out ? redactText(out, 256_000).text : '' };
+}
+
+async function diff(engine: Engine, taskId: string, attemptId?: string): Promise<string> {
+  const r = await taskDiff(engine, taskId, attemptId);
+  if ('error' in r) return r.error;
+  return `${r.title}:\n${r.text ? r.text.slice(0, 64_000) : '(sem alterações)'}`;
 }
 
 function usage(engine: Engine, taskId?: string): string {
