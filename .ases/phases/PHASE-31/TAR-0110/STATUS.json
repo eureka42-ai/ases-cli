@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0110",
+  "phaseId": "PHASE-31",
+  "title": "EVR-008 ADR-0019 Codex App Server e sessões persistentes",
+  "state": "COMPLETED",
+  "version": 9,
+  "reqs": [
+    "AER-REQ-258"
+  ],
+  "dependsOn": [],
+  "evidence": [
+    {
+      "path": ".ases/evidence/PHASE-31-EVO-01-verify.md",
+      "sha256": "f7f74fd826594f1b1f44ac4c9a7e3f4dd250fdf4f83a772e29d87fd9a3531bff"
+    },
+    {
+      "path": "docs/ADRs/ADR-0019.md",
+      "sha256": "9ffedcefa03be80823e50a20199562503bcca154f42aa8be2b40e1142d5e34a4"
+    }
+  ],
+  "lastTest": null
+}

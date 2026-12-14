@@ -59,11 +59,17 @@ export async function listModels(provider: string, run: Run): Promise<ModelList>
       return provider === 'opencode' ? { ...base, canSet: false, note: base.note ? `${why}; ${base.note}` : why } : { ...base, canSet: true };
     }
     case 'muse':
-      // o muse não tem comando de lista documentado: `muse --model <nome>`; modelo padrão da documentação (13/12/2026)
-      return { provider, canSet: true, source: 'documentação do Muse Code (muse --model)', note: 'ou digite outro nome de `muse --model`', models: [{ id: 'muse-spark-1.2', name: 'Muse Spark 1.2' }] };
-    case 'grok':
-      // o ACP do grok não documenta troca de modelo: o modelo é o que o próprio grok usa
-      return { provider, canSet: false, source: '—', models: [], note: 'o Grok Build não troca de modelo pelo AER: o modelo é o padrão do próprio `grok`' };
+      // muse acp --model <id>; a lista (`muse exec --list-models`) exige login: o padrão da documentação + digitar
+      return { provider, canSet: true, source: 'muse acp --model (13/12/2026)', note: 'ou digite outro nome de `muse --model`', models: [{ id: 'muse-spark-1.2', name: 'Muse Spark 1.2' }] };
+    case 'grok': {
+      // `grok models` lista mesmo sem login ("  * grok-4.6 (default)" / "  - grok-4.5"); vai por `grok agent -m`
+      const r = await run('grok', ['models']).catch(() => ({ exitCode: 1, stdout: '' }));
+      const models = r.stdout.split('\n').flatMap((l) => {
+        const m = /^\s*[*-]\s+([A-Za-z0-9][A-Za-z0-9._/:-]*)(\s+\(default\))?\s*$/.exec(l);
+        return m ? [{ id: m[1]!, name: m[2] ? `${m[1]} (padrão)` : m[1]! }] : [];
+      });
+      return { provider, canSet: true, source: 'grok models', models, ...(models.length ? {} : { note: 'não consegui listar (`grok models` falhou): digite o nome' }) };
+    }
     default:
       return { provider, canSet: false, source: '—', models: [], note: 'IA sem escolha de modelo' };
   }

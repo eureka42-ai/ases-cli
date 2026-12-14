@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { createBaseAdapter, detectPlatform } from '@aer/platform-core';
 import type { AgentStreamEvent } from '@aer/provider-sdk';
-import { AcpProvider, AcpSession, ANTIGRAVITY_SPEC, GROK_SPEC, KIMI_SPEC, OPENCODE_SPEC, decidePermission, insideWorktree, type AcpSpec } from '../src/index.ts';
+import { AcpProvider, AcpSession, ANTIGRAVITY_SPEC, GROK_SPEC, KIMI_SPEC, MUSE_SPEC, OPENCODE_SPEC, acpCapabilities, decidePermission, insideWorktree, type AcpSpec } from '../src/index.ts';
 
 // FALSO servidor ACP (fixtures/fake-acp.mjs). Nenhum Kimi/OpenCode/Gemini real é chamado.
 const fake = fileURLToPath(new URL('./fixtures/fake-acp.mjs', import.meta.url));
@@ -88,7 +88,7 @@ describe('AcpProvider with a fake ACP server', () => {
   it('ok: initialize → session/new → prompt; edit permission granted once; file_change; exit 0 reconciled', async () => {
     rmSync(log, { force: true });
     const { ev, wt } = await run(provider(KIMI_SPEC));
-    expect(types(ev)).toEqual(['status:INIT', 'status:SESSION_STARTED', 'message', 'tool_call', 'status:PERMISSION_GRANTED', 'tool_result', 'file_change', 'message', 'exit']);
+    expect(types(ev)).toEqual(['status:INIT', 'status:CAPABILITIES', 'status:SESSION_STARTED', 'message', 'tool_call', 'status:PERMISSION_GRANTED', 'tool_result', 'file_change', 'message', 'exit']);
     expect(ev.find((e) => e.type === 'file_change')).toEqual({ type: 'file_change', relativePath: 'NOTA.md', kind: 'modify' });
     expect(ev.at(-1)).toMatchObject({ type: 'exit', exitCode: 0, cancelled: false, reconciled: true });
     expect(existsSync(path.join(wt, 'NOTA.md'))).toBe(true);
@@ -141,6 +141,14 @@ describe('AcpProvider with a fake ACP server', () => {
     expect(ev.at(-1)).toMatchObject({ type: 'exit', exitCode: 0 });
   });
 
+  it('cancel mid-turn (EVR-007): the user abort ends the agent tree and reports cancelled, not a failure', async () => {
+    const ac = new AbortController();
+    setTimeout(() => ac.abort(), 500);
+    const { ev } = await run(provider(KIMI_SPEC, { FAKE_SCENARIO: 'hang' }), { signal: ac.signal, timeoutMs: 10_000 });
+    expect(ev.at(-1)).toMatchObject({ type: 'exit', cancelled: true, reconciled: true });
+    expect(ev).not.toContainEqual(expect.objectContaining({ type: 'error', code: 'TIMEOUT' }));
+  });
+
   it('a hung agent is terminated at the timeout (tree reconciled)', async () => {
     const { ev } = await run(provider(KIMI_SPEC, { FAKE_SCENARIO: 'hang' }), { timeoutMs: 1500 });
     expect(ev).toContainEqual(expect.objectContaining({ type: 'error', code: 'TIMEOUT' }));
@@ -155,18 +163,32 @@ describe('AcpProvider with a fake ACP server', () => {
     expect(first.envKeys).toContain('OPENCODE_CONFIG_CONTENT');
   });
 
-  it('grok (PHASE-29): `grok agent stdio`, never set_model, UNVERIFIED inside 1.x, xAI key kept and other keys dropped', async () => {
+  it('grok (PHASE-29/31): shell denied by its own rule, `agent -m <modelo> stdio`, never set_model, VERIFIED only at 1.0.112, xAI key kept', async () => {
     rmSync(log, { force: true });
-    const p = provider(GROK_SPEC, { FAKE_VERSION: '1.0.5', XAI_API_KEY: 'xai-pode-chegar' });
-    expect(await p.probe()).toMatchObject({ availability: 'READY', contractStatus: 'UNVERIFIED' });
+    const p = provider(GROK_SPEC, { FAKE_VERSION: '1.0.112', XAI_API_KEY: 'xai-pode-chegar' });
+    expect(await p.probe()).toMatchObject({ availability: 'READY', contractStatus: 'VERIFIED' });
+    expect(await provider(GROK_SPEC, { FAKE_VERSION: '1.0.113' }).probe()).toMatchObject({ availability: 'READY', contractStatus: 'UNVERIFIED' });
     expect(await provider(GROK_SPEC, { FAKE_VERSION: '2.0.0' }).probe()).toMatchObject({ availability: 'UNSUPPORTED_VERSION' });
     const { ev } = await run(p, { model: 'grok-4.7' });
     const first = calls().find((c) => c.args);
-    expect(first.args).toEqual(['agent', 'stdio']);
+    expect(first.args).toEqual(['--sandbox', 'enabled', '--deny', 'Bash', '--deny', 'run_terminal_command', 'agent', '-m', 'grok-4.7', 'stdio']);
     expect(first.envKeys).toContain('XAI_API_KEY');
     expect(first.envKeys).not.toContain('OPENAI_API_KEY');
     expect(calls().some((c) => c.recv?.method === 'session/set_model')).toBe(false);
     expect(ev.filter((e) => e.type === 'error')).toEqual([]);
+  });
+
+  it('muse (PHASE-31): `muse acp --no-session-log --model <id>`, never set_model, Meta key kept, UNVERIFIED in 1.4.x', async () => {
+    rmSync(log, { force: true });
+    const p = provider(MUSE_SPEC, { FAKE_VERSION: '1.4.28', META_API_KEY: 'meta-pode-chegar' });
+    expect(await p.probe()).toMatchObject({ availability: 'READY', contractStatus: 'UNVERIFIED' });
+    expect(await provider(MUSE_SPEC, { FAKE_VERSION: '1.5.0' }).probe()).toMatchObject({ availability: 'UNSUPPORTED_VERSION' });
+    await run(p, { model: 'muse-spark-1.2' });
+    const first = calls().find((c) => c.args);
+    expect(first.args).toEqual(['acp', '--no-session-log', '--model', 'muse-spark-1.2']);
+    expect(first.envKeys).toContain('META_API_KEY');
+    expect(first.envKeys).not.toContain('ANTHROPIC_API_KEY');
+    expect(calls().some((c) => c.recv?.method === 'session/set_model')).toBe(false);
   });
 });
 
@@ -217,6 +239,57 @@ describe('AcpSession against REAL captured output (TAR-0041)', () => {
     expect(ev[0]).toEqual({ type: 'status', status: 'INIT', detail: 'gemini-cli 0.70.0' });
     expect(s.state.phase).toBe('done');
   });
+  it('capabilities announced at initialize, read from the real captures (EVR-006)', () => {
+    const init = (name: string) => JSON.parse(readFileSync(path.join(fixtures, name), 'utf8').split('\n')[0]!).result;
+    expect(acpCapabilities(init('real-grok-1.0.112-not-authenticated.jsonl'))).toMatchObject({ load: 'SUPPORTED', resume: 'SUPPORTED', fork: 'UNSUPPORTED', image: 'SUPPORTED', audio: 'UNSUPPORTED' });
+    expect(acpCapabilities(init('real-muse-1.4.28-echo.jsonl'))).toMatchObject({ load: 'UNSUPPORTED', resume: 'UNSUPPORTED', fork: 'UNSUPPORTED', image: 'SUPPORTED' });
+    expect(acpCapabilities(init('real-opencode-2.4.1-write.jsonl'))).toMatchObject({ fork: 'SUPPORTED', resume: 'SUPPORTED' });
+    expect(acpCapabilities(undefined)).toMatchObject({ load: 'UNSUPPORTED', fork: 'UNSUPPORTED' });
+    const { ev } = replay('real-muse-1.4.28-echo.jsonl');
+    expect(ev).toContainEqual({ type: 'status', status: 'CAPABILITIES', detail: 'image,mcp_http' });
+  });
+
+  it('muse 1.4.28 (echo provider, no model): a full turn ends clean; nothing unrecognized', () => {
+    const { ev, s } = replay('real-muse-1.4.28-echo.jsonl');
+    expect(ev.filter((e) => e.type === 'status' && e.status === 'UNRECOGNIZED_EVENT')).toEqual([]);
+    expect(ev).toContainEqual(expect.objectContaining({ type: 'message', text: 'echo: Diga olá.' }));
+    expect(s.state).toMatchObject({ phase: 'done', stopReason: 'end_turn' });
+  });
+
+  it('muse 1.4.28 and grok 1.0.112 without login: NOT_AUTHENTICATED at session/new; grok `_x.ai/*` extensions ignored', () => {
+    for (const name of ['real-muse-1.4.28-not-authenticated.jsonl', 'real-grok-1.0.112-not-authenticated.jsonl']) {
+      const { ev } = replay(name);
+      expect(ev.filter((e) => e.type === 'status' && e.status === 'UNRECOGNIZED_EVENT')).toEqual([]);
+      expect(ev.filter((e) => e.type === 'error').map((e) => (e as { code: string }).code)).toEqual(['NOT_AUTHENTICATED']);
+    }
+  });
+
+  it('grok 1.0.112 write (final args): edit granted once, file_change, clean end; nothing unrecognized, no violation', () => {
+    const { ev, s, sent } = replay('real-grok-1.0.112-write.jsonl');
+    expect(ev.filter((e) => e.type === 'status' && e.status === 'UNRECOGNIZED_EVENT')).toEqual([]);
+    expect(ev.filter((e) => e.type === 'file_change')).toEqual([{ type: 'file_change', relativePath: 'hello.txt', kind: 'modify' }]);
+    expect(sent.filter((m) => m.result?.outcome).length).toBeGreaterThan(0);
+    expect(ev.filter((e) => e.type === 'error')).toEqual([]);
+    expect(s.state).toMatchObject({ phase: 'done', stopReason: 'end_turn' });
+  });
+
+  it('grok 1.0.112 shell with `--deny Bash`: the grok itself refuses `ls` (failed), lists the folder instead; no violation', () => {
+    const { ev, s } = replay('real-grok-1.0.112-shell-denied.jsonl');
+    expect(ev.filter((e) => e.type === 'status' && e.status === 'UNRECOGNIZED_EVENT')).toEqual([]);
+    expect(ev.filter((e) => e.type === 'error')).toEqual([]);
+    expect(s.state).toMatchObject({ phase: 'done', stopReason: 'end_turn' });
+  });
+
+  it('grok 1.0.112 without the deny rule ran `ls` with no permission request → SECURITY_VIOLATION (once)', () => {
+    const { ev } = replay('real-grok-1.0.112-shell-ran-without-permission.jsonl');
+    expect(ev.filter((e) => e.type === 'error').map((e) => (e as { code: string }).code)).toEqual(['SECURITY_VIOLATION']);
+  });
+
+  it('muse 1.4.28 logged in without credit: 402 billing → BILLING_REQUIRED (swaps AI), not NOT_AUTHENTICATED', () => {
+    const { ev } = replay('real-muse-1.4.28-billing-required.jsonl');
+    expect(ev.filter((e) => e.type === 'error').map((e) => (e as { code: string }).code)).toEqual(['BILLING_REQUIRED']);
+  });
+
   it('opencode 1.19.6: expired API key at session/prompt → AUTH_EXPIRED (not NOT_AUTHENTICATED, not rate limit)', () => {
     const { ev, s } = replay('real-opencode-1.19.6-auth-expired.jsonl');
     expect(ev.filter((e) => e.type === 'error').map((e) => (e as { code: string }).code)).toEqual(['AUTH_EXPIRED']);

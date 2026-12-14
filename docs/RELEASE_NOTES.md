@@ -1,5 +1,15 @@
 # AER 1.x: notas de versão
 
+## Ainda não publicado (PHASE-31 / EVO-01): Provider Doctor e interoperabilidade
+- **Muse Code pelo ACP:** o `muse --help` 1.4.28 tem `muse acp`, que a documentação pública não citava. O Muse passa a usar o mesmo cliente ACP de Kimi, OpenCode, Antigravity e Grok: o AER decide cada pedido de permissão, sem shell e só na pasta da tarefa. O adapter `muse exec --json` (pacote `@aer/provider-muse`) foi removido.
+- **`/modelo` para Grok e Muse:** o modelo vai na linha de comando (`grok agent -m`, `muse acp --model`), porque nenhum dos dois aceita `session/set_model`. A lista do Grok vem de `grok models`.
+- **Grok VERIFIED em 1.0.112:** escrita e shell negado capturados com login (14/12/2026). A captura mostrou que o grok **roda comandos como `ls` sem pedir permissão** ao AER, e que `--disallowed-tools` não vale no modo `agent`. O AER agora passa `--deny Bash` (o próprio grok recusa o shell) e, para **qualquer** agente ACP, um shell que chega a rodar sem concessão vira `SECURITY_VIOLATION` e para a tarefa.
+- **Muse:** turno completo com o provedor `echo` (sem modelo, sem custo), "não autenticado" e o erro real da conta logada sem crédito (`402 Billing verification failed`), que agora vira `BILLING_REQUIRED` e faz o chat trocar de IA em vez de parecer falta de login. Continua **UNVERIFIED** até haver crédito para capturar escrita e shell negado.
+- **Extensões do ACP:** notificações de fornecedor (`_x.ai/*` do Grok) são ignoradas, como manda o protocolo, em vez de virar `UNRECOGNIZED_EVENT`.
+- **Capacidades negociadas:** o AER lê o que cada agente anuncia no `initialize` (load, resume, fork, imagem…) e registra no stream (`CAPABILITIES`); a matriz está em `docs/PROVIDERS.md`. Nada disso é usado ainda (ADR-0019).
+- **`ases doctor` e `/doctor`:** cada IA mostra o login (AUTHENTICATED só onde há comando oficial de status; nos ACP, UNKNOWN), o protocolo, quem decide as permissões e a ação a tomar (instalar, logar, versão fora da faixa testada). O `/doctor` dentro da sessão deixou de mandar usar o comando de fora.
+- **ADR-0019:** Codex continua no `exec` (o App Server é `[experimental]` na 0.170.0); nenhuma sessão nativa é retomada nesta fase.
+
 ## 1.9.1 (13/12/2026): correção de segurança nas IAs do ACP
 - **Links simbólicos (S1, AER-REQ-060/164):** a política do AER para Kimi, OpenCode, Antigravity e Grok conferia os caminhos só pelo texto. Um link simbólico dentro do projeto, apontando para fora, fazia o AER aprovar a leitura e a edição de arquivos de fora (um `.env`, por exemplo), e o agente gravava antes de o commit ser conferido. Agora o caminho real é resolvido antes da decisão, e o que sai da pasta da tarefa é negado. Links que apontam para dentro do projeto continuam funcionando.
 - Achado na auditoria da EVO-00 (`docs/evolution/EVO-00_INVENTARIO_E_BASELINE.md`). Quem usa a 1.9.0 ou anterior com essas IAs deve atualizar.

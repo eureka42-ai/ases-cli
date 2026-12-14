@@ -90,6 +90,8 @@ export function decidePermission(toolCall: { kind?: string | undefined; location
 /** shortcut: classificação por texto/código (o ACP v1 só fixa -32000 auth_required); refinar com fixture real de erro. */
 export function classifyAcpError(code: number | undefined, text: string): string {
   if (/rate.?limit|usage limit|too many requests|\b429\b|quota/i.test(text)) return 'RATE_LIMITED';
+  // muse 1.4.28 (capturado): "API error 402 … Billing verification failed" — falta de crédito, não de login; troca de IA
+  if (/\b402\b|billing|payment required|no.?allowance/i.test(text)) return 'BILLING_REQUIRED';
   // "This API key has expired" (opencode 1.19.6, capturado em 23/11/2026)
   if (/(token|session|login|key).{0,40}expired|expired.{0,40}(token|session|login|key)/i.test(text)) return 'AUTH_EXPIRED';
   if (code === -32000 || /auth(entication)? required|not logged in|login|unauthori[sz]ed|\b401\b|api key/i.test(text)) return 'NOT_AUTHENTICATED';
@@ -100,6 +102,10 @@ interface ToolInfo {
   kind?: string | undefined;
   title?: string | undefined;
   locations: string[];
+  /** o AER concedeu esta chamada (session/request_permission) */
+  granted?: boolean;
+  /** violação já relatada (uma vez por chamada) */
+  flagged?: boolean;
 }
 
 export interface AcpSessionState {
@@ -167,6 +173,16 @@ export class AcpSession {
     return out;
   }
 
+  /**
+   * PHASE-31 (grok 1.0.112, capturado): o agente rodou `ls` (`execute`) sem pedir permissão. Um shell em execução ou
+   * concluído sem concessão do AER é violação: o worker para o agente na hora (SECURITY_VIOLATION).
+   */
+  private ranWithoutGrant(t: ToolInfo, status: string | undefined): AgentStreamEvent[] {
+    if (t.kind !== 'execute' || t.granted || t.flagged || (status !== 'in_progress' && status !== 'completed')) return [];
+    t.flagged = true;
+    return [{ type: 'error', code: 'SECURITY_VIOLATION', userMessage: 'o agente executou um comando de shell sem permissão do AER; o AER não permite shell para agentes' }];
+  }
+
   /** Uma mensagem JSON-RPC do agente → eventos do contrato (e, quando preciso, a resposta no stdin). */
   handle(value: unknown): AgentStreamEvent[] {
     const m = obj(value);
@@ -193,7 +209,8 @@ export class AcpSession {
         this.state.phase = 'session';
         this.send({ id: 2, method: 'session/new', params: { cwd: this.req.workingDirectory, mcpServers: [] } });
         const info = obj(result.agentInfo);
-        return [{ type: 'status', status: 'INIT', detail: `${str(info?.name) ?? '?'} ${str(info?.version) ?? ''}`.trim().slice(0, 100) }];
+        const caps = Object.entries(acpCapabilities(result)).filter(([, v]) => v === 'SUPPORTED').map(([k]) => k).join(',');
+        return [{ type: 'status', status: 'INIT', detail: `${str(info?.name) ?? '?'} ${str(info?.version) ?? ''}`.trim().slice(0, 100) }, { type: 'status', status: 'CAPABILITIES', detail: caps || 'nenhuma' }];
       }
       if (id === 2) {
         const sessionId = str(result.sessionId);
@@ -239,7 +256,7 @@ export class AcpSession {
           const t: ToolInfo = { kind: str(u.kind), title: str(u.title), locations: locationsOf(u.locations) };
           this.tools.set(tid, t);
           // só kind e caminhos: rawInput (conteúdo, comandos) não vai para o log (§12.2)
-          return [...this.flush(), { type: 'tool_call', name: toolName(t), safeArguments: { title: safeTitle(t), paths: t.locations } }];
+          return [...this.flush(), { type: 'tool_call', name: toolName(t), safeArguments: { title: safeTitle(t), paths: t.locations } }, ...this.ranWithoutGrant(t, str(u.status))];
         }
         case 'tool_call_update': {
           const tid = str(u.toolCallId) ?? '?';
@@ -249,8 +266,9 @@ export class AcpSession {
           if (locs.length) t.locations = locs;
           this.tools.set(tid, t);
           const status = str(u.status);
-          if (status !== 'completed' && status !== 'failed') return [];
-          const out: AgentStreamEvent[] = [{ type: 'tool_result', name: toolName(t), success: status === 'completed', safeSummary: redactText(`${status} ${safeTitle(t)}`, 300).text }];
+          const violation = this.ranWithoutGrant(t, status);
+          if (status !== 'completed' && status !== 'failed') return violation;
+          const out: AgentStreamEvent[] = [...violation, { type: 'tool_result', name: toolName(t), success: status === 'completed', safeSummary: redactText(`${status} ${safeTitle(t)}`, 300).text }];
           if (status === 'completed' && t.kind === 'edit') for (const l of t.locations) out.push({ type: 'file_change', relativePath: relativeTo(this.req.workingDirectory, l), kind: 'modify' });
           return out;
         }
@@ -278,6 +296,7 @@ export class AcpSession {
       if (pick) this.send({ id, result: { outcome: { outcome: 'selected', optionId: pick.optionId } } });
       else this.send({ id, result: { outcome: { outcome: 'cancelled' } } });
       const allowed = d.allow && !!pick;
+      if (allowed && known) known.granted = true;
       return [{ type: 'status', status: allowed ? 'PERMISSION_GRANTED' : 'PERMISSION_DENIED', detail: redactText(`${call.kind ?? '?'} ${(call.locations ?? []).join(',')} — ${pick ? d.reason : 'no matching option; cancelled'}`, 300).text }];
     }
 
@@ -286,16 +305,33 @@ export class AcpSession {
       this.send({ id, error: { code: -32601, message: `${method} is not supported by the AER client` } });
       return [{ type: 'status', status: 'CLIENT_METHOD_REFUSED', detail: method.slice(0, 80) }];
     }
+    // ACP v1: métodos com `_` são extensões do fornecedor (grok 1.0.112: `_x.ai/session/setup`); notificação de extensão é ignorada
+    if (method?.startsWith('_')) return [];
     return method ? [{ type: 'status', status: 'UNRECOGNIZED_EVENT', detail: method.slice(0, 60) }] : [];
   }
+}
+
+/**
+ * PHASE-31 (EVR-006, AER-REQ-256): o que o agente ANUNCIA no initialize, sem suposição. O AER registra, mas não usa
+ * resume/fork/load nesta fase (fallback explícito: sessão nova a cada tarefa; continuidade pelo handoff do AER).
+ */
+export function acpCapabilities(initResult: unknown): Record<string, 'SUPPORTED' | 'UNSUPPORTED'> {
+  const caps = obj(obj(initResult)?.agentCapabilities) ?? {};
+  const sess = obj(caps.sessionCapabilities) ?? {};
+  const prompt = obj(caps.promptCapabilities) ?? {};
+  const yes = (v: unknown) => (v === true || obj(v) !== undefined ? 'SUPPORTED' as const : 'UNSUPPORTED' as const);
+  return {
+    load: yes(caps.loadSession), resume: yes(sess.resume), fork: yes(sess.fork), list: yes(sess.list),
+    image: yes(prompt.image), audio: yes(prompt.audio), mcp_http: yes(obj(caps.mcpCapabilities)?.http),
+  };
 }
 
 export interface AcpSpec {
   id: ProviderId;
   binary: string;
   label: string;
-  /** argumentos que sobem o servidor ACP na worktree */
-  acpArgs: (cwd: string) => string[];
+  /** argumentos que sobem o servidor ACP na worktree; o modelo vai aqui quando o agente não aceita session/set_model */
+  acpArgs: (cwd: string, model?: string) => string[];
   /** aceita `session/set_model` (Kimi, Antigravity); o OpenCode 2.4.1 não expõe modelos pelo ACP */
   setModel?: boolean;
   versionArgs: string[];
@@ -380,7 +416,7 @@ export class AcpProvider implements AgentProvider {
     let session: AcpSession | undefined;
     try {
       yield* runAgentProcess(this.platform, {
-        command: probe.executable, args: [...(this.o.prefixArgs ?? []), ...this.spec.acpArgs(req.workingDirectory)], cwd: req.workingDirectory, env: this.env(),
+        command: probe.executable, args: [...(this.o.prefixArgs ?? []), ...this.spec.acpArgs(req.workingDirectory, this.spec.setModel === false ? req.modelPreference : undefined)], cwd: req.workingDirectory, env: this.env(),
         timeoutMs: req.timeoutMs, signal: req.signal, ...(this.o.graceMs === undefined ? {} : { graceMs: this.o.graceMs }),
         stdin: (io) => {
           session = new AcpSession(req, prompt, io, this.spec.setModel !== false);
@@ -440,21 +476,39 @@ export const ANTIGRAVITY_SPEC: AcpSpec = {
 };
 
 /**
- * xAI: Grok Build (`grok agent stdio`, servidor ACP pelo stdio). PHASE-29, pela documentação de terceiros (docs.x.ai não
- * conferido em execução real): contrato UNVERIFIED até um smoke com login. O modelo vem do próprio grok (-m não existe no
- * ACP documentado), por isso `session/set_model` não é enviado.
+ * xAI: Grok Build (`grok agent stdio`), PHASE-29/31. Handshake e "não autenticado" reais capturados em 13/12/2026 (1.0.112):
+ * o grok manda notificações de extensão `_x.ai/*` (ignoradas) e não aceita `session/set_model`; o modelo vai por `-m`
+ * (`grok agent -m <modelo> stdio`, conferido no --help). Sem a regra `--deny Bash`, a 1.0.112 rodou `ls` sem pedir
+ * permissão (capturado); `--disallowed-tools` não teve efeito no modo agent. Com a regra, o próprio grok recusa o shell.
  */
-export const GROK_VERIFIED_VERSIONS: readonly string[] = [];
+/** 1.0.112: escrita concedida e shell negado (`--deny Bash`) capturados com estes argumentos (14/12/2026). */
+export const GROK_VERIFIED_VERSIONS: readonly string[] = ['1.0.112'];
 export const GROK_SPEC: AcpSpec = {
   id: 'grok', binary: 'grok', label: 'Grok Build',
   setModel: false,
-  acpArgs: () => ['agent', 'stdio'], versionArgs: ['--version'],
-  // shortcut: faixa pela pesquisa (1.0 em 08/2026); estreitar para a versão exata quando houver fixture real
-  supported: { min: '1.0.0', maxExclusive: '2.0.0' }, verifiedVersions: GROK_VERIFIED_VERSIONS,
-  loginHint: 'run `grok` and log in with your xAI account (SuperGrok or X Premium+) yourself; the AER never logs in for you',
+  // shell negado no próprio grok (flags globais, antes de `agent`), exatamente como capturado; a 1.0.112 sem a regra rodou `ls` sozinho
+  acpArgs: (_cwd, model) => ['--sandbox', 'enabled', '--deny', 'Bash', '--deny', 'run_terminal_command', 'agent', ...(model ? ['-m', model] : []), 'stdio'], versionArgs: ['--version'],
+  supported: { min: '1.0.112', maxExclusive: '1.1.0' }, verifiedVersions: GROK_VERIFIED_VERSIONS,
+  loginHint: 'run `grok login` yourself (SuperGrok or X Premium+); the AER never logs in for you',
+};
+
+/**
+ * Meta: Muse Code (`muse acp`, ACP v1), PHASE-31. A documentação pública não citava o ACP; o `muse --help` 1.4.28 tem
+ * `muse acp`, e o turno real (provedor `echo`, sem modelo) e o "não autenticado" foram capturados em 13/12/2026.
+ * A sessão nasce em `promptUnmatched`: os pedidos de permissão chegam ao AER, que nega shell como nos outros ACP.
+ * `--no-session-log`: nada de sessão persistida pelo AER. Modelo por `--model` (sem session/set_model).
+ */
+export const MUSE_VERIFIED_VERSIONS: readonly string[] = [];
+export const MUSE_SPEC: AcpSpec = {
+  id: 'muse', binary: 'muse', label: 'Muse Code',
+  setModel: false,
+  acpArgs: (_cwd, model) => ['acp', '--no-session-log', ...(model ? ['--model', model] : [])], versionArgs: ['--version'],
+  supported: { min: '1.4.28', maxExclusive: '1.5.0' }, verifiedVersions: MUSE_VERIFIED_VERSIONS,
+  loginHint: 'run `muse login` yourself (or set META_API_KEY); the AER never logs in for you',
 };
 
 export const createKimiProvider = (platform: ProcessPlatform, o?: AcpOptions) => new AcpProvider(platform, KIMI_SPEC, o);
 export const createOpenCodeProvider = (platform: ProcessPlatform, o?: AcpOptions) => new AcpProvider(platform, OPENCODE_SPEC, o);
 export const createAntigravityProvider = (platform: ProcessPlatform, o?: AcpOptions) => new AcpProvider(platform, ANTIGRAVITY_SPEC, o);
 export const createGrokProvider = (platform: ProcessPlatform, o?: AcpOptions) => new AcpProvider(platform, GROK_SPEC, o);
+export const createMuseProvider = (platform: ProcessPlatform, o?: AcpOptions) => new AcpProvider(platform, MUSE_SPEC, o);

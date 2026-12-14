@@ -6,6 +6,13 @@ import { ModelPicker } from '../src/model-picker.tsx';
 const run = (outputs: Record<string, string>) => async (cmd: string, args: string[]) => ({ exitCode: outputs[`${cmd} ${args.join(' ')}`] === undefined ? 1 : 0, stdout: outputs[`${cmd} ${args.join(' ')}`] ?? '' });
 
 describe('model lists per AI (PHASE-20)', () => {
+  it('grok: `grok models` (works without login), default marked; muse: muse-spark-1.2 or type the name (PHASE-31)', async () => {
+    const g = await listModels('grok', run({ 'grok models': 'You are not authenticated.\n\nDefault model: grok-4.6\n\nAvailable models:\n  * grok-4.6 (default)\n  - grok-4.5\n' }));
+    expect(g).toMatchObject({ canSet: true, models: [{ id: 'grok-4.6', name: 'grok-4.6 (padrão)' }, { id: 'grok-4.5', name: 'grok-4.5' }] });
+    expect((await listModels('grok', run({}))).note).toMatch(/digite/);
+    expect(await listModels('muse', run({}))).toMatchObject({ canSet: true, models: [{ id: 'muse-spark-1.2' }] });
+  });
+
   it('claude: aliases from its help; codex/kimi: type the name; google and opencode: their own list commands', async () => {
     const r = run({ 'agy models': 'Fetching available models...\ngemini-4-neon-high\tGemini 4 Neon (High)\ngemini-4-argon-low\tGemini 4 Argon (Low)\n', 'opencode models': 'ollama/gpt-oss:20b\nopencode-go/glm-5.3\n' });
     // listas atualizadas pelo responsável em 25/11/2026 (Claude e Codex); Kimi com os IDs da própria CLI (kimi-code/…)

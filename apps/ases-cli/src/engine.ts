@@ -8,8 +8,7 @@ import type { AgentProvider } from '@aer/provider-sdk';
 import { ClaudeCodeProvider } from '@aer/provider-claude';
 import { CodexProvider } from '@aer/provider-codex';
 import { CursorProvider } from '@aer/provider-cursor';
-import { MuseProvider } from '@aer/provider-muse';
-import { createAntigravityProvider, createGrokProvider, createKimiProvider, createOpenCodeProvider } from '@aer/provider-acp';
+import { createAntigravityProvider, createGrokProvider, createKimiProvider, createMuseProvider, createOpenCodeProvider } from '@aer/provider-acp';
 import { SimulatorProvider } from '@aer/provider-simulator';
 import { runQueue, type AttemptOutcome, type WorkerDeps } from '@aer/scheduler';
 import { ProjectError, historyState, isInterimProject, paths, readManifest, restoreSnapshot, sessionFile, snapshotFile, writeSession } from '@aer/project-store';
@@ -59,7 +58,7 @@ export class Engine {
     this.providers = {
       simulator: new SimulatorProvider(adapter), claude: new ClaudeCodeProvider(adapter), codex: new CodexProvider(adapter),
       kimi: createKimiProvider(adapter), opencode: createOpenCodeProvider(adapter), google: createAntigravityProvider(adapter),
-      cursor: new CursorProvider(adapter), grok: createGrokProvider(adapter), muse: new MuseProvider(adapter),
+      cursor: new CursorProvider(adapter), grok: createGrokProvider(adapter), muse: createMuseProvider(adapter),
     };
     // simuladores extras (só testes): exercitam a distribuição entre IAs sem conta nenhuma
     for (let i = 2; i <= simulators; i++) this.providers[`simulator-${i}`] = new SimulatorProvider(adapter, { id: `simulator-${i}` });

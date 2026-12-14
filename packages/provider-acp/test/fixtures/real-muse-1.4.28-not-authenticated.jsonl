@@ -1,0 +1,2 @@
+{"id":1,"jsonrpc":"2.0","result":{"agentCapabilities":{"loadSession":false,"mcpCapabilities":{"http":true,"sse":false},"promptCapabilities":{"audio":false,"embeddedContext":true,"image":true},"sessionCapabilities":{"additionalDirectories":{}}},"agentInfo":{"name":"muse","version":"1.4.28"},"authMethods":[{"description":"Sign in with a device code shown in your browser.","id":"muse-login","name":"Log in to Muse"}],"protocolVersion":1}}
+{"error":{"code":-32000,"message":"log in to Muse before opening a session"},"id":2,"jsonrpc":"2.0"}

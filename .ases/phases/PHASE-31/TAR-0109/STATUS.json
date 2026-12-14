@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0109",
+  "phaseId": "PHASE-31",
+  "title": "EVR-007 fixtures reais de grok e muse, muse via ACP, shell sem permissão vira violação",
+  "state": "COMPLETED",
+  "version": 9,
+  "reqs": [
+    "AER-REQ-060",
+    "AER-REQ-164",
+    "AER-REQ-257"
+  ],
+  "dependsOn": [],
+  "evidence": [
+    {
+      "path": ".ases/evidence/PHASE-31-EVO-01-verify.md",
+      "sha256": "f7f74fd826594f1b1f44ac4c9a7e3f4dd250fdf4f83a772e29d87fd9a3531bff"
+    }
+  ],
+  "lastTest": null
+}

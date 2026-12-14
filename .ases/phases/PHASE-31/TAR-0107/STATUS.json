@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0107",
+  "phaseId": "PHASE-31",
+  "title": "EVR-005 doctor ampliado: login, protocolo, permissões e ação (ases doctor e /doctor)",
+  "state": "COMPLETED",
+  "version": 9,
+  "reqs": [
+    "AER-REQ-255"
+  ],
+  "dependsOn": [],
+  "evidence": [
+    {
+      "path": ".ases/evidence/PHASE-31-EVO-01-verify.md",
+      "sha256": "f7f74fd826594f1b1f44ac4c9a7e3f4dd250fdf4f83a772e29d87fd9a3531bff"
+    }
+  ],
+  "lastTest": null
+}

@@ -10,8 +10,8 @@ import { brandConfigLayers, chatConfig, desktopDir, findProjectRoot, recentProje
 import { ClaudeCodeProvider } from '@aer/provider-claude';
 import { CodexProvider } from '@aer/provider-codex';
 import { CursorProvider } from '@aer/provider-cursor';
-import { MuseProvider } from '@aer/provider-muse';
-import { createAntigravityProvider, createGrokProvider, createKimiProvider, createOpenCodeProvider } from '@aer/provider-acp';
+import { doctorLine, doctorRow } from './doctor.ts';
+import { createAntigravityProvider, createGrokProvider, createKimiProvider, createMuseProvider, createOpenCodeProvider } from '@aer/provider-acp';
 import { SimulatorProvider } from '@aer/provider-simulator';
 import { writeReports } from './reports.ts';
 import { Engine } from './engine.ts';
@@ -145,7 +145,7 @@ async function main(argv: string[]): Promise<number> {
     else {
       for (const [k, v] of Object.entries(report)) if (k !== 'providers') console.log(`${k}: ${typeof v === 'object' ? JSON.stringify(v) : String(v)}`);
       console.log('providers:');
-      for (const p of report.providers) console.log(`  ${p.id.padEnd(10)} ${p.availability.padEnd(22)} ${(p.version ?? '-').padEnd(10)} ${p.contract.padEnd(10)} ${p.evidence.join('; ')}`);
+      for (const p of report.providers) console.log(doctorLine(p));
     }
     return 0;
   }
@@ -266,13 +266,13 @@ async function readSecretFromStdin(): Promise<string> {
 
 /** AER-REQ-116/119: cada provider é sondado isoladamente; a falha de um não impede os outros. */
 async function probeProviders(adapter: Awaited<ReturnType<typeof loadPlatformAdapter>>) {
-  const providers = [new SimulatorProvider(adapter), new ClaudeCodeProvider(adapter), new CodexProvider(adapter), createKimiProvider(adapter), createOpenCodeProvider(adapter), createAntigravityProvider(adapter), new CursorProvider(adapter), createGrokProvider(adapter), new MuseProvider(adapter)];
+  const providers = [new SimulatorProvider(adapter), new ClaudeCodeProvider(adapter), new CodexProvider(adapter), createKimiProvider(adapter), createOpenCodeProvider(adapter), createAntigravityProvider(adapter), new CursorProvider(adapter), createGrokProvider(adapter), createMuseProvider(adapter)];
   return Promise.all(providers.map(async (p) => {
     try {
       const r = await p.probe();
-      return { id: r.providerId, availability: r.availability, version: r.version ?? null, contract: r.contractStatus, evidence: r.evidence };
+      return doctorRow(r);
     } catch (err) {
-      return { id: p.id, availability: 'UNKNOWN', version: null, contract: 'UNVERIFIED', evidence: [`probe failed: ${(err as Error).message}`] };
+      return doctorRow({ providerId: p.id, availability: 'UNKNOWN', contractStatus: 'UNVERIFIED', evidence: [`probe failed: ${(err as Error).message}`] });
     }
   }));
 }

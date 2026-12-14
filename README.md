@@ -149,8 +149,8 @@ Digite `/` no `ases` para abrir o menu. Cada comando em português tem o equival
 | **OpenCode** | ACP (stdio) | VERIFIED 2.4.1 |
 | **Google (Antigravity CLI)** | ACP (stdio) | VERIFIED 1.5.13 |
 | **Cursor** | `cursor-agent -p` com saída `stream-json`; shell barrado pela regra `deny` do AER | VERIFIED 2026.11.22 |
-| **Grok Build (xAI)** | ACP (stdio): `grok agent stdio`; o modelo é o do próprio `grok` | UNVERIFIED (1.x, pela documentação) |
-| **Muse Code (Meta)** | `muse exec --json` com o sandbox do Muse ligado | UNVERIFIED (pela documentação) |
+| **Grok Build (xAI)** | ACP (stdio): `grok agent stdio`, shell negado pela regra do próprio grok; modelo por `/modelo` (lista de `grok models`) | VERIFIED 1.0.112 |
+| **Muse Code (Meta)** | ACP (stdio): `muse acp`; o AER decide cada permissão, sem shell | UNVERIFIED 1.4.28 (turno real com o provedor `echo`; conta sem crédito) |
 | **Simulador** | determinístico, sem IA nem custo | para testes |
 
 Cada IA usa a **sua** sessão oficial, conta e cota. No Windows, os atalhos `.cmd` do npm são abertos sem shell.

@@ -9,6 +9,7 @@ import { SECURITY_COMMANDS, SECURITY_HELP, handleSecurity } from './security-com
 import { CONTINUITY_COMMANDS, CONTINUITY_HELP, handleContinuity } from './continuity-commands.ts';
 import { CHAT_ALIASES, CHAT_COMMANDS, chatMessage, chatSession, handleChat, resolveTaskRef } from './chat-commands.ts';
 import { onboarding } from './onboarding.ts';
+import { doctorLine, doctorRow } from './doctor.ts';
 
 export const PLANNED_SLASH: Record<string, string> = {
   '/parallel': 'use /run --parallel N ou /config limite <ia> <n>', '/skills': 'use /ext', '/plugins': 'use /ext', '/mcp': 'use /ext',
@@ -79,7 +80,10 @@ function handleLineCore(engine: Engine, line: string, unicode = true): string | 
   if (CHAT_COMMANDS.has(cmd)) return handleChat(engine, cmd, [sub, ...rest].filter((x): x is string => Boolean(x)), () => SLASH_HELP);
   switch (cmd) {
     case '/doctor':
-      return 'Use `ases doctor` fora da sessão.';
+      // PHASE-31 (EVR-005): o mesmo diagnóstico do `ases doctor`, sem prompt e sem custo
+      return Promise.all(Object.values(engine.providers).filter((p) => !/^simulator-\d+$/.test(p.id)).map((p) =>
+        p.probe().then(doctorRow, (err: Error) => doctorRow({ providerId: p.id, availability: 'UNKNOWN', contractStatus: 'UNVERIFIED', evidence: [`probe failed: ${err.message}`] })),
+      )).then((rows) => `IAs (sem prompt, sem custo):\n${rows.map(doctorLine).join('\n')}`);
     case '/status': {
       const tasks = s.listTasks();
       const by = tasks.reduce<Record<string, number>>((acc, t) => ({ ...acc, [t.state]: (acc[t.state] ?? 0) + 1 }), {});

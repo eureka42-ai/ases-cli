@@ -1,6 +1,6 @@
 # STATUS
 
-Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1048 (ApprovalGranted, 2026-12-14T02:30:42.875Z)
+Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1088 (ApprovalGranted, 2026-12-14T03:19:27.120Z)
 
 ## Fases
 | Fase | Título | Estado |
@@ -35,7 +35,7 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | PHASE-28 | 1.8.0: atualização automática | COMPLETED |
 | PHASE-29 | 1.9.0: autores atuais, Grok Build e Muse Code | COMPLETED |
 | PHASE-30 | EVO-00: inventário, baseline, segurança e mapa de lacunas | COMPLETED |
-| PHASE-31 | EVO-01: Provider Doctor e interoperabilidade | RUNNING |
+| PHASE-31 | EVO-01: Provider Doctor e interoperabilidade | COMPLETED |
 
 ## Tarefas
 | Tarefa | Fase | Título | Estado | Último teste | Evidência |
@@ -146,5 +146,9 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | TAR-0104 | PHASE-30 | EVR-003 auditoria de fronteiras e permissões | COMPLETED | — | docs/evolution/EVO-00_INVENTARIO_E_BASELINE.md |
 | TAR-0105 | PHASE-30 | EVR-004 mapa EVO/EVR para PHASE/AER-REQ | COMPLETED | — | docs/evolution/EVO-00_INVENTARIO_E_BASELINE.md |
 | TAR-0106 | PHASE-31 | S1: política ACP resolve links simbólicos antes de decidir (1.9.1) | COMPLETED | — | .ases/evidence/PHASE-31-S1-verify.md |
+| TAR-0107 | PHASE-31 | EVR-005 doctor ampliado: login, protocolo, permissões e ação (ases doctor e /doctor) | COMPLETED | — | .ases/evidence/PHASE-31-EVO-01-verify.md |
+| TAR-0108 | PHASE-31 | EVR-006 capacidades anunciadas no initialize e matriz por versão | COMPLETED | — | .ases/evidence/PHASE-31-EVO-01-verify.md |
+| TAR-0109 | PHASE-31 | EVR-007 fixtures reais de grok e muse, muse via ACP, shell sem permissão vira violação | COMPLETED | — | .ases/evidence/PHASE-31-EVO-01-verify.md |
+| TAR-0110 | PHASE-31 | EVR-008 ADR-0019 Codex App Server e sessões persistentes | COMPLETED | — | .ases/evidence/PHASE-31-EVO-01-verify.md<br>docs/ADRs/ADR-0019.md |
 
 COMPLETED exige evidência ou test run aprovado (o engine recusa o contrário). NOT_RUN ≠ PASS.

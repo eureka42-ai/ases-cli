@@ -27,7 +27,7 @@ export interface PlanResult { planId: string; tasks: PlanTaskResult[] }
 const MAX_SWAPS = 2;
 const MAX_REWORKS = 2;
 /** Motivos que pedem outra IA (cota, login, travamento), nunca erro do próprio trabalho. */
-const SWAP_CODES = ['RATE_LIMITED', 'PROVIDER_COOLDOWN', 'AUTH_EXPIRED', 'TIMEOUT', 'PROCESS_TREE_NOT_RECONCILED'];
+const SWAP_CODES = ['RATE_LIMITED', 'BILLING_REQUIRED', 'PROVIDER_COOLDOWN', 'AUTH_EXPIRED', 'TIMEOUT', 'PROCESS_TREE_NOT_RECONCILED'];
 
 const baseId = (spec: string) => parseProviderSpec(spec)?.providerId ?? spec;
 /** Revisor simulado precisa do cenário de revisão; IA real usa o padrão dela. */
