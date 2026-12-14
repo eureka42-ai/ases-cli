@@ -140,6 +140,7 @@ Digite `/` no `ases` para abrir o menu. Cada comando em português tem o equival
 | `/sincronizar` | leva o projeto a outra máquina: GitHub, nuvem ou os dois | `/sync` | o mesmo, em inglês |
 | `@arquivo` · `@TAR-…` · `@REQ-…` · `@ia` | anexa o arquivo, a tarefa, o requisito ou a preferência de IA à mensagem (Tab completa; segredos e arquivos fora do projeto nunca vão) | `/fila` | mensagens que ficaram na fila quando o ases fechou: reenviar ou limpar |
 | `Ctrl+K` | paleta de comandos | `Ctrl+R` | busca no histórico (que sobrevive ao fechar o ases) |
+| `/passaporte exportar` | leva o contexto (tarefas, critérios, decisões, lições) para outra IA ou máquina | `/passaporte importar <arquivo>` | continua de onde parou, com integridade conferida |
 
 Digitando `/` e um espaço depois de qualquer comando, a TUI mostra as opções do argumento (IAs, tarefas, fases, estados, subcomandos): ↑↓ escolhe, Tab completa, Enter completa e executa.
 

@@ -1,5 +1,11 @@
 # AER 1.x: notas de versão
 
+## Ainda não publicado (PHASE-34 / EVO-03): passaporte de contexto
+- **`/passaporte`** mostra o que seria levado; **`/passaporte exportar`** grava um arquivo em `.ases/passports/` com tarefas, critérios de aceite, decisões, lições aprovadas, problemas abertos, testes e os arquivos recentes (só caminho e hash, nunca conteúdo), além de um resumo da conversa marcado como não normativo.
+- **`/passaporte importar <arquivo>`** em outra máquina ou com outra IA principal: confere integridade (SHA-256 por seção e do pacote), esquema, tamanho (até 1 MB) e caminhos (sem `..`, sem segredos). Recusa o que foi alterado depois de exportado. Aponta o que mudou desde a exportação (commit e arquivos).
+- O passaporte importado **não altera o histórico nem dá permissões**: vai como contexto, uma vez, na sua próxima mensagem à IA principal.
+- Compactação por prioridade para caber no limite: a conversa sai primeiro; critérios de aceite e tarefas em aberto ficam (ADR-0021).
+
 ## 1.11.1 (14/12/2026): correções de segurança S2 e S3, Codex 0.177 (PHASE-33)
 - **Segredos nunca saem pelo `/sincronizar` (S2):** `.env`, `.env.*`, `.npmrc`, `.netrc`, chaves SSH (`id_rsa*`, `id_ed25519*`…), `*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.keystore` e `credentials.json` não vão para o GitHub nem para a nuvem, mesmo fora do `.gitignore`. Os modelos `*.example` continuam indo. O aviso lista o que ficou de fora; se um segredo já tinha ido num envio antigo, o `ases` avisa para trocar a credencial.
 - **Sem shell no Codex (S3, ADR-0020):** o Codex roda sem as ferramentas de comando, sem MCP e sem a config pessoal. O smoke real mostrou que, só com o shell desligado, o Codex 0.177.4 usava o MCP `node_repl` (dos plugins do app do ChatGPT) para rodar comandos; agora isso é impossível e, se acontecer, vira `SECURITY_VIOLATION`.

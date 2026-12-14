@@ -13,6 +13,13 @@ import { LANGS, cmdName, lang, machineLang, parseLang, setLang, t, translatedAli
 import { expandRefs, type RefSource } from './refs.ts';
 import { TECH_MENU, argCompletion, type ArgCompletion } from './arg-complete.ts';
 import { CLOUD_PROVIDERS } from './sync.ts';
+import { existsSync as fsExists, readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+
+const listPassports = (root: string): string[] => {
+  const dir = path.join(root, '.ases', 'passports');
+  return fsExists(dir) ? readdirSync(dir).filter((f) => f.endsWith('.json')).sort().reverse().map((f) => `.ases/passports/${f}`) : [];
+};
 
 // PHASE-18: comandos simples em português (aprovados pelo responsável), com alias em inglês e número curto de tarefa.
 
@@ -28,7 +35,7 @@ export const CHAT_ALIASES: Record<string, string> = {
 };
 
 /** Comandos do menu do `/` (nome interno em português; o menu mostra o nome no idioma atual). */
-const MENU_CMDS = ['/ajuda', '/iniciar-projeto', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/modelo', '/config', '/sincronizar', '/conectar', '/atualizar', '/licoes', '/problemas', '/metricas', '/verificar', '/fila', '/sobre', '/sair'];
+const MENU_CMDS = ['/ajuda', '/iniciar-projeto', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/modelo', '/config', '/sincronizar', '/conectar', '/atualizar', '/licoes', '/problemas', '/metricas', '/verificar', '/passaporte', '/fila', '/sobre', '/sair'];
 
 export interface MenuItem { cmd: string; name: string; desc: string }
 export const slashMenu = (): MenuItem[] => MENU_CMDS.map((cmd) => ({ cmd, name: cmdName(cmd), desc: t(`menu.${cmd}`) }));
@@ -53,6 +60,7 @@ export function argCompletionFor(engine: Engine, input: string): ArgCompletion |
     providers: Object.keys(engine.providers).filter((p) => !/^simulator-\d+$/.test(p)),
     tasks: s.listTasks(), phases: s.listPhases(), lessons: s.listLessons(), issues: s.listIssues(),
     extensions: s.listExtensions(), approvals: s.listApprovals(), clouds: CLOUD_PROVIDERS.map((c) => c.id),
+    passports: listPassports(engine.projectRoot),
   });
 }
 
@@ -65,7 +73,7 @@ export const chatHelp = (): string => [
   t('help.advanced'),
 ].join('\n');
 
-export const CHAT_COMMANDS = new Set(['/modelo', '/ajuda', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/config', '/sobre', '/sair', '/atualizar', '/sincronizar', '/conectar', '/licao', '/licoes', '/verificar', '/metricas', '/problema', '/problemas', '/fila']);
+export const CHAT_COMMANDS = new Set(['/modelo', '/ajuda', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/config', '/sobre', '/sair', '/atualizar', '/sincronizar', '/conectar', '/licao', '/licoes', '/verificar', '/metricas', '/problema', '/problemas', '/fila', '/passaporte']);
 
 /** `12` → `TAR-0012`; `TAR-0012` fica igual. */
 export function resolveTaskRef(ref: string): string {
@@ -120,7 +128,11 @@ async function runPlanText(engine: Engine, planId: string): Promise<string> {
 export async function chatMessage(engine: Engine, text: string): Promise<string> {
   // PHASE-32 (EVR-009): `@arquivo`, `@TAR-…`, `@REQ-…`, `@<ia>` viram contexto anexado; a prévia mostra o que foi
   const { text: expanded, notes } = expandRefs(refSource(engine), text);
-  const reply = await replyText(engine, await chatSession(engine).send(expanded));
+  const chat = chatSession(engine);
+  // PHASE-34 (EVO-03): o passaporte importado vai junto da primeira mensagem depois da importação, uma vez só
+  const ctx = chat.importedContext;
+  chat.importedContext = undefined;
+  const reply = await replyText(engine, await chat.send(ctx ? `${expanded}\n\n${ctx}` : expanded));
   return notes.length ? `${notes.map((n) => `  @ ${n.replace(/^@/, '')}`).join('\n')}\n${reply}` : reply;
 }
 
@@ -139,6 +151,40 @@ export async function handleChat(engine: Engine, cmd: string, args: string[], ad
       return a === 'avançado' || a === 'avancado' || a === 'advanced' || a === 'avanzado' ? advancedHelp() : chatHelp();
     case '/sobre':
       return aboutText(VERSIONS.app);
+    case '/passaporte': {
+      // PHASE-34 (EVO-03, ADR-0021): exportar/importar o estado para outra IA ou máquina continuar
+      const { buildPassport, parsePassport, passportContext, staleness, writePassport, PassportError } = await import('./passport.ts');
+      const build = async () => buildPassport({ root: engine.projectRoot, store: engine.store, app: VERSIONS.app, projectName: engine.info.name, conversationId: (await chat.conversation()).id });
+      try {
+        if (a === 'exportar' || a === 'export') {
+          const p = await build();
+          const file = writePassport(engine.projectRoot, p, b || undefined);
+          engine.mutate((s) => s.appendEvent({ eventType: 'PassportExported', payload: { file: path.relative(engine.projectRoot, file), integrity: p.integrity, trimmed: p.manifest.trimmed } }));
+          return `passaporte gravado em ${path.relative(engine.projectRoot, file)} (${p.projectState.tasks.filter((t) => t.state !== 'COMPLETED' && t.state !== 'CANCELLED').length} tarefa(s) em aberto, ${p.relevantFiles.length} arquivo(s) citados${p.manifest.trimmed.length ? `; compactado: ${p.manifest.trimmed.join(', ')}` : ''}). Leve o arquivo e rode /passaporte importar <arquivo> lá.`;
+        }
+        if (a === 'importar' || a === 'import') {
+          if (!b) return 'uso: /passaporte importar <arquivo>';
+          const file = path.resolve(engine.projectRoot, b);
+          const p = parsePassport(readFileSync(file, 'utf8'));
+          const st = staleness(engine.projectRoot, engine.store.projectId, p);
+          chat.importedContext = passportContext(p, st);
+          engine.mutate((s) => s.appendEvent({ eventType: 'PassportImported', payload: { from: p.manifest.projectName, projectId: p.manifest.projectId, createdAt: p.manifest.createdAt, integrity: p.integrity, sameProject: st.sameProject, headMoved: st.headMoved, changedFiles: st.changedFiles.length } }));
+          return [`passaporte de ${p.manifest.projectName} (${p.manifest.createdAt}) conferido: integridade ok.`,
+            st.sameProject ? '' : 'atenção: é de OUTRO projeto (o contexto entra só como referência).',
+            st.headMoved ? `o projeto andou desde a exportação${st.baseKnown ? '' : ' (o commit base não existe aqui)'}.` : '',
+            st.changedFiles.length ? `${st.changedFiles.length} arquivo(s) mudaram desde então: ${st.changedFiles.slice(0, 8).join(', ')}` : '',
+            'O contexto vai junto da sua próxima mensagem à IA principal. Nada do histórico foi alterado e nenhuma permissão foi dada.'].filter(Boolean).join('\n');
+        }
+        const p = await build();
+        const open = p.projectState.tasks.filter((t) => t.state !== 'COMPLETED' && t.state !== 'CANCELLED');
+        return [`passaporte deste projeto (não gravado): ${open.length} tarefa(s) em aberto, ${p.requirements.length} critério(s) de aceite, ${p.decisions.length} decisão(ões), ${p.lessons.length} lição(ões), ${p.checks.openIssues.length} problema(s) aberto(s), ${p.relevantFiles.length} arquivo(s) citados`,
+          '/passaporte exportar grava · /passaporte importar <arquivo> traz o de outra máquina ou IA'].join('\n');
+      } catch (err) {
+        if (err instanceof PassportError) return `passaporte recusado (${err.code}): ${err.message}`;
+        if ((err as NodeJS.ErrnoException).code === 'ENOENT') return `arquivo não encontrado: ${b}`;
+        throw err;
+      }
+    }
     case '/fila': {
       // PHASE-32 (EVR-010): o que ficou na fila quando o ases fechou; nada é reenviado sem pedir
       const left = chat.leftover;

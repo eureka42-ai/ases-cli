@@ -16,6 +16,8 @@ export interface ArgCtx {
   extensions: readonly { id: string; name: string }[];
   approvals: readonly { id: string }[];
   clouds: readonly string[];
+  /** passaportes em .ases/passports (caminho relativo ao projeto) */
+  passports?: readonly string[];
 }
 
 type Pos = (ctx: ArgCtx, prev: readonly string[]) => ArgItem[];
@@ -32,6 +34,7 @@ const SPECS: Record<string, Pos[]> = {
   '/ia': [providers],
   '/modelo': [providers, opts('padrão')],
   '/fila': [opts('reenviar', 'limpar')],
+  '/passaporte': [opts('exportar', 'importar'), (c, p) => (p[0] === 'importar' ? (c.passports ?? []).map((value) => ({ value })) : [])],
   '/verificar': [opts('fixar')],
   '/plano': [opts('executar', 'editar')],
   '/atualizar': [opts('verificar')],

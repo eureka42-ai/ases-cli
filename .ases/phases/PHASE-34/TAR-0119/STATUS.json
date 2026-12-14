@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0119",
+  "phaseId": "PHASE-34",
+  "title": "EVR-014 compactação por prioridade dentro do limite",
+  "state": "COMPLETED",
+  "version": 9,
+  "reqs": [
+    "AER-REQ-264"
+  ],
+  "dependsOn": [],
+  "evidence": [
+    {
+      "path": ".ases/evidence/PHASE-34-EVO-03-verify.md",
+      "sha256": "296cfdd6017c9ed673a93f0663d76a2fb74175a2c021bbd3fb9a2be2d8fb873b"
+    }
+  ],
+  "lastTest": null
+}

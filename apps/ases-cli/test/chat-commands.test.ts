@@ -126,6 +126,65 @@ describe('chat engine and simple commands (PHASE-18, TAR-0086)', () => {
     expect(await say('/config teste node -e process.exit(0)')).toMatch(/comando de teste: node -e process\.exit\(0\)/);
   });
 
+  it('passport compaction (EVR-014): under a tight limit the conversation goes first; open tasks stay', async () => {
+    const { buildPassport } = await import('../src/passport.ts');
+    const { chatSession } = await import('../src/chat-commands.ts');
+    const cnv = (await chatSession(engine).conversation()).id;
+    const full = buildPassport({ root, store: engine.store, app: 'x', projectName: 'chat', conversationId: cnv });
+    const size = JSON.stringify(full).length;
+    const tight = buildPassport({ root, store: engine.store, app: 'x', projectName: 'chat', conversationId: cnv }, size - 50);
+    expect(tight.manifest.trimmed[0]).toMatch(/conversa/);
+    expect(tight.projectState.tasks.filter((t) => t.state !== 'COMPLETED').length).toBe(full.projectState.tasks.filter((t) => t.state !== 'COMPLETED').length);
+  });
+
+  it('passport (PHASE-34, EVO-03): export, tamper is refused, import on another AI reaches the main prompt once, stale files flagged', async () => {
+    const { readFileSync: rf, writeFileSync: wf } = await import('node:fs');
+    const { parsePassport } = await import('../src/passport.ts');
+    await say('/phase new Continuidade');
+    await say('/task new PHASE-01 Tarefa que continua');
+    expect(await say('/passaporte')).toMatch(/tarefa\(s\) em aberto/);
+    const out = await say('/passaporte exportar');
+    const rel = /passaporte gravado em (\S+)/.exec(out)![1]!;
+    const raw = rf(path.join(root, rel), 'utf8');
+    const p = parsePassport(raw);
+    expect(p.projectState.tasks.some((t) => t.title === 'Tarefa que continua')).toBe(true);
+    expect(JSON.stringify(p)).not.toMatch(/"\.env"/);
+    // adulterações são recusadas
+    const bad = (mut: (j: Record<string, any>) => void) => { const j = JSON.parse(raw); mut(j); return JSON.stringify(j); };
+    const refused = (txt: string) => { try { parsePassport(txt); return 'aceito'; } catch (e) { return (e as { code: string }).code; } };
+    expect(refused(bad((j) => { j.projectState.tasks[0].title = 'mudado'; }))).toBe('INTEGRITY');
+    expect(refused(bad((j) => { j.manifest.schema = 'aer-passport/9'; }))).toBe('SCHEMA');
+    expect(refused('{')).toBe('INVALID_JSON');
+    expect(refused(' '.repeat(1_000_001))).toBe('TOO_LARGE');
+    // caminho com .. e segredo: mesmo com o hash recalculado (passaporte forjado), a validação de caminho recusa
+    const { createHash } = await import('node:crypto');
+    const reseal = (j: Record<string, any>) => {
+      const canon = (v: unknown): string => Array.isArray(v) ? `[${v.map(canon).join(',')}]` : v && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canon((v as any)[k])}`).join(',')}}` : JSON.stringify(v);
+      j.manifest.sections.relevantFiles = createHash('sha256').update(canon(j.relevantFiles)).digest('hex');
+      delete j.integrity;
+      j.integrity = createHash('sha256').update(canon(j)).digest('hex');
+      return JSON.stringify(j);
+    };
+    const withFile = (fp: string) => { const j = JSON.parse(raw); j.relevantFiles = [{ path: fp, sha256: 'a'.repeat(64) }]; return reseal(j); };
+    expect(refused(withFile('../fora.txt'))).toBe('PATH');
+    expect(refused(withFile('config/.env'))).toBe('SECRET');
+    // o projeto anda; outra IA (simulator-2) importa e continua
+    wf(path.join(root, 'README.md'), '# chat mudado\n');
+    await say('/ia simulator-2');
+    const imp = await say(`/passaporte importar ${rel}`);
+    expect(imp).toMatch(/integridade ok/);
+    expect(imp).toMatch(/arquivo\(s\) mudaram desde então: .*README\.md/); // contexto desatualizado apontado
+    expect(await say('/passaporte importar nao-existe.json')).toMatch(/arquivo não encontrado/);
+    await say('continue de onde parou');
+    const cnv = engine.store.currentConversation()!;
+    const msgs = engine.store.listChatMessages(cnv.id).filter((m) => m.role === 'user');
+    expect(msgs.at(-1)!.text).toContain('[Passaporte de contexto aer-passport/1');
+    expect(msgs.at(-1)!.text).toContain('Tarefa que continua');
+    await say('e agora?');
+    expect(engine.store.listChatMessages(cnv.id).filter((m) => m.role === 'user').at(-1)!.text).not.toContain('Passaporte'); // uma vez só
+    await say('/ia simulator');
+  });
+
   it('@ attaches a project file with a preview line; /fila lists, and /fila limpar empties, what was left in the queue (PHASE-32)', async () => {
     const out = await say('o que tem em @README.md?');
     expect(out).toMatch(/^ {2}@ README\.md: 2 linha\(s\)/);

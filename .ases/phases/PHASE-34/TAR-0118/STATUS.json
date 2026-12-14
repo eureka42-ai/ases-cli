@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0118",
+  "phaseId": "PHASE-34",
+  "title": "EVR-013 passaporte versionado com seções e integridade",
+  "state": "COMPLETED",
+  "version": 9,
+  "reqs": [
+    "AER-REQ-263"
+  ],
+  "dependsOn": [],
+  "evidence": [
+    {
+      "path": ".ases/evidence/PHASE-34-EVO-03-verify.md",
+      "sha256": "296cfdd6017c9ed673a93f0663d76a2fb74175a2c021bbd3fb9a2be2d8fb873b"
+    },
+    {
+      "path": "docs/ADRs/ADR-0021.md",
+      "sha256": "f0761e333605a16f93f623c9641bd2dcd6c9abfd1004f810621e746ac5bb2b45"
+    }
+  ],
+  "lastTest": null
+}

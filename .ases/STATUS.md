@@ -1,6 +1,6 @@
 # STATUS
 
-Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1154 (ApprovalGranted, 2026-12-14T11:57:23.300Z)
+Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1196 (ApprovalGranted, 2026-12-14T12:16:03.946Z)
 
 ## Fases
 | Fase | Título | Estado |
@@ -38,6 +38,7 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | PHASE-31 | EVO-01: Provider Doctor e interoperabilidade | COMPLETED |
 | PHASE-32 | EVO-02: experiência fluida no terminal | RUNNING |
 | PHASE-33 | Correções de segurança S2 e S3; Codex 0.177 | COMPLETED |
+| PHASE-34 | EVO-03: Context Passport e continuidade | COMPLETED |
 
 ## Tarefas
 | Tarefa | Fase | Título | Estado | Último teste | Evidência |
@@ -159,5 +160,9 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | TAR-0115 | PHASE-32 | Autocompletar dos argumentos de todo /comando (chat e técnicos) | COMPLETED | — | .ases/evidence/PHASE-32-EVO-02-r1-verify.md |
 | TAR-0116 | PHASE-33 | S2: segredos nunca saem pelo /sincronizar (GitHub e nuvem) | COMPLETED | — | .ases/evidence/PHASE-33-S2-S3-verify.md |
 | TAR-0117 | PHASE-33 | S3: Codex sem shell, sem MCP e sem config pessoal (ADR-0020); 0.177.4 VERIFIED | COMPLETED | — | .ases/evidence/PHASE-33-S2-S3-verify.md<br>docs/ADRs/ADR-0020.md |
+| TAR-0118 | PHASE-34 | EVR-013 passaporte versionado com seções e integridade | COMPLETED | — | .ases/evidence/PHASE-34-EVO-03-verify.md<br>docs/ADRs/ADR-0021.md |
+| TAR-0119 | PHASE-34 | EVR-014 compactação por prioridade dentro do limite | COMPLETED | — | .ases/evidence/PHASE-34-EVO-03-verify.md |
+| TAR-0120 | PHASE-34 | EVR-015 exportar/importar com validação de esquema, integridade, caminhos e segredos | COMPLETED | — | .ases/evidence/PHASE-34-EVO-03-verify.md |
+| TAR-0121 | PHASE-34 | EVR-016 retomada entre IAs/máquinas e contexto desatualizado | COMPLETED | — | .ases/evidence/PHASE-34-EVO-03-verify.md |
 
 COMPLETED exige evidência ou test run aprovado (o engine recusa o contrário). NOT_RUN ≠ PASS.

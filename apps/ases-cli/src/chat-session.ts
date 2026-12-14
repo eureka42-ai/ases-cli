@@ -39,6 +39,8 @@ export class ChatSession {
 
   /** PHASE-32 (EVR-010): mensagens que ficaram na fila quando o ases fechou (para /fila reenviar ou limpar) */
   leftover: string[];
+  /** PHASE-34 (EVO-03): contexto de um passaporte importado; entra uma vez, na próxima mensagem à principal */
+  importedContext: string | undefined;
   private queued: string[] = [];
   private turnAbort: AbortController | undefined;
   private currentTurn: Promise<unknown> | undefined;

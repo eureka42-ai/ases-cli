@@ -19,6 +19,9 @@ export const EVENT_TYPES = [
   'LessonRecorded', 'LessonUpdated',
   // PHASE-27: registro de problemas (issues)
   'IssueReported', 'IssueResolved',
+  // PHASE-34 (EVO-03): Context Passport exportado/importado (o import não altera histórico nem permissões)
+  'PassportExported',
+  'PassportImported',
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
