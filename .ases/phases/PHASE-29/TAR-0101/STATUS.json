@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0101",
+  "phaseId": "PHASE-29",
+  "title": "Grok Build (ACP) e Muse Code (exec --json) como IAs, UNVERIFIED",
+  "state": "COMPLETED",
+  "version": 9,
+  "reqs": [
+    "AER-REQ-110",
+    "AER-REQ-116",
+    "AER-REQ-127"
+  ],
+  "dependsOn": [],
+  "evidence": [
+    {
+      "path": "docs/PROVIDERS.md",
+      "sha256": "09252bd73b8b44faff9974b548deac7d138e5f9db610c52483ea0236b5e360b5"
+    }
+  ],
+  "lastTest": null
+}

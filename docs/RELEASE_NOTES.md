@@ -1,5 +1,10 @@
 # AER 1.x: notas de versão
 
+## 1.9.1 (13/12/2026): correção de segurança nas IAs do ACP
+- **Links simbólicos (S1, AER-REQ-060/164):** a política do AER para Kimi, OpenCode, Antigravity e Grok conferia os caminhos só pelo texto. Um link simbólico dentro do projeto, apontando para fora, fazia o AER aprovar a leitura e a edição de arquivos de fora (um `.env`, por exemplo), e o agente gravava antes de o commit ser conferido. Agora o caminho real é resolvido antes da decisão, e o que sai da pasta da tarefa é negado. Links que apontam para dentro do projeto continuam funcionando.
+- Achado na auditoria da EVO-00 (`docs/evolution/EVO-00_INVENTARIO_E_BASELINE.md`). Quem usa a 1.9.0 ou anterior com essas IAs deve atualizar.
+- A 1.9.0 não chegou a ser publicada no npm; a 1.9.1 traz tudo dela (Grok Build e Muse Code).
+
 ## 1.9.0 (13/12/2026): Grok Build e Muse Code
 - **Grok Build (xAI), provider `grok`:** entra pelo ACP (`grok agent stdio`), com o mesmo cliente e a mesma política de permissões de Kimi, OpenCode e Antigravity: só a worktree, sem shell. O modelo é o padrão do próprio `grok`; o `/modelo` não troca. Login com SuperGrok ou X Premium+ (ou `XAI_API_KEY`), feito por você.
 - **Muse Code (Meta), provider `muse`:** o Muse não fala ACP, então entra pelo modo de scripts `muse exec --json`, com o prompt por arquivo (`--prompt-file`). O sandbox do próprio Muse fica ligado e a rede dele restrita; nunca `--yolo` nem `--disable-sandbox`. `/modelo muse muse-spark-1.2` escolhe o modelo. Login pelo `muse` (navegador) ou `META_API_KEY`, feito por você.

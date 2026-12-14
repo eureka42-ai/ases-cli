@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0102",
+  "phaseId": "PHASE-30",
+  "title": "EVR-001 inventário do HEAD",
+  "state": "COMPLETED",
+  "version": 9,
+  "reqs": [
+    "AER-REQ-251"
+  ],
+  "dependsOn": [],
+  "evidence": [
+    {
+      "path": "docs/evolution/EVO-00_INVENTARIO_E_BASELINE.md",
+      "sha256": "7d371fefb3208f39931b0c8dc56680200a0ebc00a02813a9a0164aa2b74e3351"
+    }
+  ],
+  "lastTest": null
+}

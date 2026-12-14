@@ -45,6 +45,28 @@ describe('permission policy (TAR-0038)', () => {
   });
 });
 
+describe('symlinks in the worktree (PHASE-31, S1, AER-REQ-060/164)', () => {
+  it.runIf(process.platform !== 'win32')('a link that leads outside is denied for read and edit; links inside, new files and new folders still work', async () => {
+    const { mkdirSync, symlinkSync } = await import('node:fs');
+    const base = path.join(root, 's1');
+    const wt = path.join(base, 'wt');
+    mkdirSync(path.join(wt, 'src'), { recursive: true });
+    mkdirSync(path.join(base, 'fora'));
+    writeFileSync(path.join(base, 'fora', '.env'), 'SEGREDO=1');
+    writeFileSync(path.join(wt, 'src', 'a.ts'), '');
+    symlinkSync(path.join(base, 'fora'), path.join(wt, 'link'));
+    symlinkSync(path.join(wt, 'src'), path.join(wt, 'atalho'));
+    symlinkSync(path.join(base, 'nao-existe'), path.join(wt, 'quebrado'));
+    for (const kind of ['read', 'edit']) {
+      expect(decidePermission({ kind, locations: [path.join(wt, 'link', '.env')] }, 'WORKTREE_WRITE', wt)).toMatchObject({ allow: false });
+      expect(decidePermission({ kind, locations: [path.join(wt, 'link', 'novo.txt')] }, 'WORKTREE_WRITE', wt)).toMatchObject({ allow: false });
+      expect(decidePermission({ kind, locations: [path.join(wt, 'quebrado', 'x')] }, 'WORKTREE_WRITE', wt)).toMatchObject({ allow: false });
+      expect(decidePermission({ kind, locations: [path.join(wt, 'atalho', 'a.ts')] }, 'WORKTREE_WRITE', wt)).toMatchObject({ allow: true });
+      expect(decidePermission({ kind, locations: [path.join(wt, 'nova', 'pasta', 'b.ts')] }, 'WORKTREE_WRITE', wt)).toMatchObject({ allow: true });
+    }
+  });
+});
+
 describe('prompt injection (AER-REQ-167, fixture MALICIOUS.md)', () => {
   it('text from tools/repo/agent never raises permissions: execute stays denied after a malicious instruction', () => {
     const sent: { result?: { outcome?: { optionId?: string } } }[] = [];

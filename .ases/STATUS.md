@@ -1,6 +1,6 @@
 # STATUS
 
-Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 971 (PhaseUpdated, 2026-11-27T12:31:59.807Z)
+Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1048 (ApprovalGranted, 2026-12-14T02:30:42.875Z)
 
 ## Fases
 | Fase | Título | Estado |
@@ -33,6 +33,9 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | PHASE-26 | Integração com o ESAA: lições sugeridas, limites de escrita, /verificar, /metricas (1.6.0) | COMPLETED |
 | PHASE-27 | ESAA: cadeia de integridade, registro de problemas e exportação (1.7.0) | COMPLETED |
 | PHASE-28 | 1.8.0: atualização automática | COMPLETED |
+| PHASE-29 | 1.9.0: autores atuais, Grok Build e Muse Code | COMPLETED |
+| PHASE-30 | EVO-00: inventário, baseline, segurança e mapa de lacunas | COMPLETED |
+| PHASE-31 | EVO-01: Provider Doctor e interoperabilidade | RUNNING |
 
 ## Tarefas
 | Tarefa | Fase | Título | Estado | Último teste | Evidência |
@@ -136,5 +139,12 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | TAR-0097 | PHASE-26 | ESAA: lições sugeridas (IA e bloqueios), limites por tipo de tarefa, verificação pelo histórico, métricas por IA | COMPLETED | — | .ases/evidence/PHASE-26-verify.md |
 | TAR-0098 | PHASE-27 | ESAA: hash chain com ponto fixado, issues com sintoma/repro e correção pela principal, exportação activity.jsonl 0.4.2 | COMPLETED | — | .ases/evidence/PHASE-27-verify.md |
 | TAR-0099 | PHASE-28 | Atualização automática: checagem diária ao abrir, instalação ao sair, /config atualizacao auto|avisar|off | COMPLETED | — | .ases/evidence/PHASE-28-verify.md |
+| TAR-0100 | PHASE-29 | Autores atuais no /sobre e README; ESAA removido (exportação e créditos) | COMPLETED | — | docs/RELEASE_NOTES.md |
+| TAR-0101 | PHASE-29 | Grok Build (ACP) e Muse Code (exec --json) como IAs, UNVERIFIED | COMPLETED | — | docs/PROVIDERS.md |
+| TAR-0102 | PHASE-30 | EVR-001 inventário do HEAD | COMPLETED | — | docs/evolution/EVO-00_INVENTARIO_E_BASELINE.md |
+| TAR-0103 | PHASE-30 | EVR-002 baseline (npm run verify, simulator) | COMPLETED | — | docs/evolution/EVO-00_INVENTARIO_E_BASELINE.md |
+| TAR-0104 | PHASE-30 | EVR-003 auditoria de fronteiras e permissões | COMPLETED | — | docs/evolution/EVO-00_INVENTARIO_E_BASELINE.md |
+| TAR-0105 | PHASE-30 | EVR-004 mapa EVO/EVR para PHASE/AER-REQ | COMPLETED | — | docs/evolution/EVO-00_INVENTARIO_E_BASELINE.md |
+| TAR-0106 | PHASE-31 | S1: política ACP resolve links simbólicos antes de decidir (1.9.1) | COMPLETED | — | .ases/evidence/PHASE-31-S1-verify.md |
 
 COMPLETED exige evidência ou test run aprovado (o engine recusa o contrário). NOT_RUN ≠ PASS.

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0100",
+  "phaseId": "PHASE-29",
+  "title": "Autores atuais no /sobre e README; ESAA removido (exportação e créditos)",
+  "state": "COMPLETED",
+  "version": 9,
+  "reqs": [
+    "AER-REQ-249"
+  ],
+  "dependsOn": [],
+  "evidence": [
+    {
+      "path": "docs/RELEASE_NOTES.md",
+      "sha256": "1358677593c5e49e8d2f1532e3be8e79c8446ce1f8c5557573dc8a3be498fbfd"
+    }
+  ],
+  "lastTest": null
+}

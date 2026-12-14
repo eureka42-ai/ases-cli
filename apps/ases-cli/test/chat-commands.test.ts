@@ -127,7 +127,7 @@ describe('chat engine and simple commands (PHASE-18, TAR-0086)', () => {
   });
 
   it('/sobre prints the literal about text', async () => {
-    expect(await say('/sobre')).toBe('⌘ Eureka42 · ASES Engineering Runtime (AER) 1.9.0\nO Eureka42 é uma iniciativa dos Professores Raul el Greco e Giuseppe Favato.\nASES-300/500: metodologia dos Profs. Raul el Greco e Giuseppe Favato.\neureka42.org · Licença CC BY-NC-ND 4.0');
+    expect(await say('/sobre')).toBe('⌘ Eureka42 · ASES Engineering Runtime (AER) 1.9.1\nO Eureka42 é uma iniciativa dos Professores Raul el Greco e Giuseppe Favato.\nASES-300/500: metodologia dos Profs. Raul el Greco e Giuseppe Favato.\neureka42.org · Licença CC BY-NC-ND 4.0');
   });
 
   it('/verificar rebuilds the state from the history; /metricas summarizes each AI (PHASE-26)', async () => {

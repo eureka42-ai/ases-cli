@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0106",
+  "phaseId": "PHASE-31",
+  "title": "S1: política ACP resolve links simbólicos antes de decidir (1.9.1)",
+  "state": "COMPLETED",
+  "version": 9,
+  "reqs": [
+    "AER-REQ-060",
+    "AER-REQ-164",
+    "AER-REQ-295"
+  ],
+  "dependsOn": [],
+  "evidence": [
+    {
+      "path": ".ases/evidence/PHASE-31-S1-verify.md",
+      "sha256": "8342c8e9c8e63b9833fc051fd9e0208f400a34def246e2ed09cf4b1fa4027945"
+    }
+  ],
+  "lastTest": null
+}

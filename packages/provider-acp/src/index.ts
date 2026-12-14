@@ -1,5 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { lstatSync, readFileSync, readlinkSync, realpathSync } from 'node:fs';
 import os from 'node:os';
+import path from 'node:path';
 import {
   PROVIDER_CONTRACT_VERSION, findExecutable, redactText, runAgentProcess, runShort, scopedEnv, versionInRange,
   type AgentProvider, type AgentRunRequest, type AgentStreamEvent, type Capability, type ProcessPlatform, type ProviderAvailability,
@@ -25,6 +26,42 @@ export function insideWorktree(cwd: string, file: string): boolean {
   if (f.split('/').includes('..')) return false;
   return f === base || f.startsWith(`${base}/`);
 }
+/**
+ * PHASE-31 (S1, AER-REQ-060/164): dentro da worktree DEPOIS de resolver links simbólicos. O teste só lexical aprovava
+ * `wt/link/.env` com `link -> ../fora`, e o agente lia ou gravava fora do projeto antes de o git-bridge conferir o commit.
+ * Sobe até o componente mais fundo que existe, resolve-o com realpath (um link quebrado vale pelo destino) e confere o
+ * caminho real contra a raiz real.
+ */
+export function resolvedInsideWorktree(cwd: string, file: string): boolean {
+  if (!insideWorktree(cwd, file)) return false;
+  let root: string;
+  try {
+    root = realpathSync.native(cwd);
+  } catch {
+    return true; // a worktree não existe: não há link para seguir (só acontece em testes sem disco)
+  }
+  let p = path.resolve(file);
+  const rest: string[] = [];
+  for (;;) {
+    try {
+      lstatSync(p);
+      break;
+    } catch {
+      const parent = path.dirname(p);
+      if (parent === p) return false;
+      rest.unshift(path.basename(p));
+      p = parent;
+    }
+  }
+  let real: string;
+  try {
+    real = realpathSync.native(p);
+  } catch {
+    real = lstatSync(p).isSymbolicLink() ? path.resolve(path.dirname(p), readlinkSync(p)) : p; // link quebrado
+  }
+  return insideWorktree(root, path.join(real, ...rest));
+}
+
 const relativeTo = (cwd: string, file: string) => (insideWorktree(cwd, file) && norm(file) !== norm(cwd) ? norm(file).slice(norm(cwd).length + 1) : file);
 
 /** Kinds de ferramenta do ACP v1 que só leem; `edit` depende do modo; o resto (execute, fetch, delete, move, other…) é negado. */
@@ -39,8 +76,8 @@ export interface PermissionDecision {
 export function decidePermission(toolCall: { kind?: string | undefined; locations?: string[] | undefined }, mode: AgentRunRequest['mode'], cwd: string): PermissionDecision {
   const kind = toolCall.kind ?? 'unknown';
   const locs = toolCall.locations ?? [];
-  const outside = locs.find((l) => !insideWorktree(cwd, l));
-  if (outside) return { allow: false, reason: `path outside worktree: ${outside}` };
+  const outside = locs.find((l) => !resolvedInsideWorktree(cwd, l));
+  if (outside) return { allow: false, reason: `path outside worktree (after resolving links): ${outside}` };
   if (READ_KINDS.has(kind)) return { allow: true, reason: kind };
   if (kind === 'edit') {
     if (mode !== 'WORKTREE_WRITE') return { allow: false, reason: 'edit in READ_ONLY mode' };
