@@ -4,12 +4,17 @@
   "taskId": "TAR-0153",
   "phaseId": "PHASE-42",
   "title": "EVR-048 decisão de licença pelos titulares e publicação autorizada",
-  "state": "PLANNED",
-  "version": 1,
+  "state": "COMPLETED",
+  "version": 9,
   "reqs": [
     "AER-REQ-298"
   ],
   "dependsOn": [],
-  "evidence": [],
+  "evidence": [
+    {
+      "path": ".ases/evidence/PHASE-42-EVO-11-release.md",
+      "sha256": "1c129ac99e28e8058c654f204e31714955034f2d680085f7c5a917c759fcaf78"
+    }
+  ],
   "lastTest": null
 }

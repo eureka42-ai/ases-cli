@@ -1,6 +1,6 @@
 # STATUS
 
-Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1517 (ApprovalGranted, 2026-12-14T16:37:13.391Z)
+Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1528 (ApprovalGranted, 2026-12-14T17:12:30.768Z)
 
 ## Fases
 | Fase | Título | Estado |
@@ -46,7 +46,7 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | PHASE-39 | EVO-08: Code Intelligence e busca contextual | COMPLETED |
 | PHASE-40 | EVO-09: Council e Session Fork | COMPLETED |
 | PHASE-41 | EVO-10: Mission Control | RUNNING |
-| PHASE-42 | EVO-11: hardening e release | RUNNING |
+| PHASE-42 | EVO-11: hardening e release | COMPLETED |
 
 ## Tarefas
 | Tarefa | Fase | Título | Estado | Último teste | Evidência |
@@ -203,6 +203,6 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | TAR-0150 | PHASE-42 | EVR-045 revisão de segurança de subprocessos, sandbox, IPC, injeção, merge e sync | COMPLETED | — | .ases/evidence/PHASE-42-EVO-11-hardening.md |
 | TAR-0151 | PHASE-42 | EVR-046 regressão, pack/smoke, migração com backup, interrupção e replay | COMPLETED | — | .ases/evidence/PHASE-42-EVO-11-hardening.md |
 | TAR-0152 | PHASE-42 | EVR-047 docs, release notes e inventário de dependências/licenças | COMPLETED | — | .ases/evidence/PHASE-42-EVO-11-hardening.md |
-| TAR-0153 | PHASE-42 | EVR-048 decisão de licença pelos titulares e publicação autorizada | PLANNED | — | — |
+| TAR-0153 | PHASE-42 | EVR-048 decisão de licença pelos titulares e publicação autorizada | COMPLETED | — | .ases/evidence/PHASE-42-EVO-11-release.md |
 
 COMPLETED exige evidência ou test run aprovado (o engine recusa o contrário). NOT_RUN ≠ PASS.

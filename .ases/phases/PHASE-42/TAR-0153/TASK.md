@@ -5,7 +5,7 @@
 |---|---|
 | task_id | TAR-0153 |
 | phase_id | PHASE-42 |
-| estado | PLANNED (v1) |
+| estado | COMPLETED (v9) |
 | prioridade / risco | 50 / MODERATE |
 | provider | — |
 | dependências | — |
@@ -25,7 +25,7 @@ EVR-048 decisão de licença pelos titulares e publicação autorizada
 - nenhum (validação NÃO concluída)
 
 ## Evidências, revisões e handoffs
-- nenhuma
+- EVIDENCE .ases/evidence/PHASE-42-EVO-11-release.md (sha256 1c129ac99e28…) — EVO-11
 
 ## Critério de saída
 COMPLETED só com evidência ou test run aprovado, depois de REVIEW → APPROVED → MERGING (o engine recusa o contrário).
