@@ -4,12 +4,17 @@
   "taskId": "TAR-0148",
   "phaseId": "PHASE-41",
   "title": "EVR-043 artefatos de verificação visual opcionais",
-  "state": "BLOCKED",
-  "version": 2,
+  "state": "COMPLETED",
+  "version": 10,
   "reqs": [
     "AER-REQ-293"
   ],
   "dependsOn": [],
-  "evidence": [],
+  "evidence": [
+    {
+      "path": ".ases/evidence/PHASE-44-EVR-043-visual.md",
+      "sha256": "b15adab00249382c16a2ce59933cdc401365250ff994dcae738d634187a5f976"
+    }
+  ],
   "lastTest": null
 }

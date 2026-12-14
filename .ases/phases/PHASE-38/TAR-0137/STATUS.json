@@ -4,12 +4,17 @@
   "taskId": "TAR-0137",
   "phaseId": "PHASE-38",
   "title": "EVR-032 catálogo comunitário opcional no eureka42.org",
-  "state": "BLOCKED",
-  "version": 2,
+  "state": "COMPLETED",
+  "version": 10,
   "reqs": [
     "AER-REQ-282"
   ],
   "dependsOn": [],
-  "evidence": [],
+  "evidence": [
+    {
+      "path": ".ases/evidence/PHASE-43-EVR-032-catalogo.md",
+      "sha256": "30eccfd28404a71c06e7e0dab93244d52fd89b7b90125a7ce8e15d5f3c5c4848"
+    }
+  ],
   "lastTest": null
 }

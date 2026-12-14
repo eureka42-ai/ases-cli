@@ -148,6 +148,7 @@ Digite `/` no `ases` para abrir o menu. Cada comando em português tem o equival
 | `/hooks` | scripts do projeto antes do merge, do teste, da tarefa… (aprovados por hash, podem vetar) | `/ext sugerir TAR-…` | Skills aprovadas que combinam com a tarefa |
 | `/busca <texto>` | busca no código com `arquivo:linha` (também `/simbolo`, `/impacto`, `/grafo REQ-…`) | `/indice` | índice local, incremental, fora do git |
 | `/conselho <pergunta>` | pareceres independentes por perfil (arquiteto, segurança…) e síntese; você decide | `/fork TAR-… <ia1>,<ia2>` | a mesma tarefa com IAs diferentes; `/fork comparar` e `/fork escolher` |
+| `/ext catalogo` | Skills e hooks revisados do eureka42.org (`/ext catalogo instalar <id>`, hash conferido) | `/visual <url local>` | capturas em 1280 e 390 px num navegador isolado |
 
 Digitando `/` e um espaço depois de qualquer comando, a TUI mostra as opções do argumento (IAs, tarefas, fases, estados, subcomandos): ↑↓ escolhe, Tab completa, Enter completa e executa.
 

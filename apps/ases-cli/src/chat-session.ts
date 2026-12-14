@@ -292,7 +292,7 @@ export class ChatSession {
     out.push(`integração conferida (${check.tests === 'PASS' ? 'testes do conjunto passaram' : check.reason}) · base ${check.base.slice(0, 12)} · diff ${check.diffSha256.slice(0, 12)}`);
     if ((await git(root, ['rev-parse', target])) !== check.base) return [...out, 'o projeto mudou durante a checagem; rode /aceitar de novo (nada foi integrado)'];
     // PHASE-38: hook BeforeMerge aprovado pode vetar o aceite (fail-closed)
-    const hm = await runHooks(root, this.engine.store, 'BeforeMerge', { tasks: list.map((t) => t.id).join(','), base: check.base }, (fn) => this.engine.mutate(fn));
+    const hm = await runHooks(root, this.engine.store, 'BeforeMerge', { tasks: list.map((t) => t.id).join(','), base: check.base, branches: list.map((t) => branches[t.id] ?? this.engine.store.listAttempts(t.id).filter((x) => x.branch).at(-1)?.branch ?? '').filter(Boolean).join(',') }, (fn) => this.engine.mutate(fn));
     if (!hm.allowed) return [...out, `aceite vetado: ${hm.reason}`, 'nada foi integrado; o seu projeto não mudou.'];
     for (const t of list) {
       try {

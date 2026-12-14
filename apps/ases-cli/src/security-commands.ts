@@ -113,6 +113,22 @@ export function handleSecurity(engine: Engine, cmd: string, sub: string | undefi
   }
   if (!sub) return s.listExtensions().map((e) => `${e.id} ${e.kind.padEnd(6)} ${e.state.padEnd(10)} ${(e.verdict ?? '?').padEnd(6)} ${e.name} · ${compat(e)}`).join('\n') || '(registry vazio: /ext discover)';
   if (sub === 'discover') return discover(engine);
+  if (sub === 'catalogo' || sub === 'catalog') {
+    // PHASE-43 (EVR-032): catálogo do eureka42.org; só lista ou instala por comando, sempre conferindo o hash
+    return (async () => {
+      const cat = await import('./catalog.ts');
+      const entries = await cat.loadCatalog();
+      if (rest[0] !== 'instalar' && rest[0] !== 'install') {
+        return [`catálogo ${cat.CATALOG_URL} (${entries.length} item(ns)):`, ...entries.map((x) => `  ${x.id.padEnd(26)} ${x.kind === 'hook' ? `hook ${x.event}` : 'skill'} v${x.version} · ${x.license}${x.network ? '' : ' · sem rede'} · revisão humana ${x.review.human === 'PENDING' ? 'pendente' : x.review.human}
+    ${x.summary['pt-BR'] ?? x.summary['en-US'] ?? ''}`), 'instalar: /ext catalogo instalar <id> (nada roda sem a sua aprovação)'].join('\n');
+      }
+      const entry = entries.find((x) => x.id === rest[1]);
+      if (!entry) return `item não encontrado no catálogo: ${rest[1] ?? '(vazio)'}`;
+      const r = await cat.installCatalogEntry(engine.projectRoot, entry);
+      engine.mutate((st) => st.appendEvent({ eventType: 'CatalogInstalled', payload: { id: entry.id, kind: entry.kind, version: entry.version, files: entry.files.map((f) => ({ path: f.path, sha256: f.sha256 })), written: r.written } }));
+      return [`${entry.id} ${entry.version} instalado (hash conferido): ${r.written.join(', ')}`, `próximo passo: ${r.next}`].join('\n');
+    })();
+  }
   if (sub === 'sugerir') {
     // PHASE-38 (EVR-030): Skills aprovadas e conferidas que combinam com a tarefa; aplicar é explícito (--ext)
     const t = s.getTask(rest[0] ?? '');

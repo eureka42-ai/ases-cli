@@ -1,6 +1,6 @@
 # STATUS
 
-Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1528 (ApprovalGranted, 2026-12-14T17:12:30.768Z)
+Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1550 (ApprovalGranted, 2026-12-14T17:29:24.644Z)
 
 ## Fases
 | Fase | Título | Estado |
@@ -42,11 +42,12 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | PHASE-35 | EVO-04: scheduler adaptativo, DAG e orçamento | COMPLETED |
 | PHASE-36 | EVO-05: Smart Merge e integração verificável | COMPLETED |
 | PHASE-37 | EVO-06: Evidence Engine e revisão crítica | COMPLETED |
-| PHASE-38 | EVO-07: lifecycle, skills e extensões | RUNNING |
+| PHASE-38 | EVO-07: lifecycle, skills e extensões | COMPLETED |
 | PHASE-39 | EVO-08: Code Intelligence e busca contextual | COMPLETED |
 | PHASE-40 | EVO-09: Council e Session Fork | COMPLETED |
-| PHASE-41 | EVO-10: Mission Control | RUNNING |
+| PHASE-41 | EVO-10: Mission Control | COMPLETED |
 | PHASE-42 | EVO-11: hardening e release | COMPLETED |
+| PHASE-43 | Pendências do DONE: catálogo e verificação visual | PLANNED |
 
 ## Tarefas
 | Tarefa | Fase | Título | Estado | Último teste | Evidência |
@@ -187,7 +188,7 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | TAR-0134 | PHASE-38 | EVR-029 catálogo de eventos de ciclo de vida e hooks onde o runtime controla | COMPLETED | — | .ases/evidence/PHASE-38-EVO-07-verify.md |
 | TAR-0135 | PHASE-38 | EVR-030 Skills: sugestão por tarefa, aplicação explícita | COMPLETED | — | .ases/evidence/PHASE-38-EVO-07-verify.md |
 | TAR-0136 | PHASE-38 | EVR-031 hooks aprovados por hash, isolados, fail-closed e revogáveis | COMPLETED | — | .ases/evidence/PHASE-38-EVO-07-verify.md |
-| TAR-0137 | PHASE-38 | EVR-032 catálogo comunitário opcional no eureka42.org | BLOCKED | — | — |
+| TAR-0137 | PHASE-38 | EVR-032 catálogo comunitário opcional no eureka42.org | COMPLETED | — | .ases/evidence/PHASE-43-EVR-032-catalogo.md |
 | TAR-0138 | PHASE-39 | EVR-033 índice local incremental por hash do git | COMPLETED | — | .ases/evidence/PHASE-39-EVO-08-verify.md |
 | TAR-0139 | PHASE-39 | EVR-034 grafo requisito-código (extraído x manual) | COMPLETED | — | .ases/evidence/PHASE-39-EVO-08-verify.md |
 | TAR-0140 | PHASE-39 | EVR-035 recuperação com citação arquivo:linha:hash e invalidação por mudança | COMPLETED | — | .ases/evidence/PHASE-39-EVO-08-verify.md |
@@ -198,7 +199,7 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | TAR-0145 | PHASE-40 | EVR-040 escolha explícita, integração verificada, rejeitadas registradas | COMPLETED | — | .ases/evidence/PHASE-40-EVO-09-verify.md |
 | TAR-0146 | PHASE-41 | EVR-041 monitor com filtro por IA, dependências e últimos eventos | COMPLETED | — | .ases/evidence/PHASE-41-EVO-10-verify.md |
 | TAR-0147 | PHASE-41 | EVR-042 progresso por estados, replay e reconexão sem perder/duplicar | COMPLETED | — | .ases/evidence/PHASE-41-EVO-10-verify.md |
-| TAR-0148 | PHASE-41 | EVR-043 artefatos de verificação visual opcionais | BLOCKED | — | — |
+| TAR-0148 | PHASE-41 | EVR-043 artefatos de verificação visual opcionais | COMPLETED | — | .ases/evidence/PHASE-44-EVR-043-visual.md |
 | TAR-0149 | PHASE-41 | EVR-044 avaliação de extensão IDE/desktop por ADR | COMPLETED | — | .ases/evidence/PHASE-41-EVO-10-verify.md |
 | TAR-0150 | PHASE-42 | EVR-045 revisão de segurança de subprocessos, sandbox, IPC, injeção, merge e sync | COMPLETED | — | .ases/evidence/PHASE-42-EVO-11-hardening.md |
 | TAR-0151 | PHASE-42 | EVR-046 regressão, pack/smoke, migração com backup, interrupção e replay | COMPLETED | — | .ases/evidence/PHASE-42-EVO-11-hardening.md |

@@ -5,7 +5,7 @@
 |---|---|
 | task_id | TAR-0137 |
 | phase_id | PHASE-38 |
-| estado | BLOCKED (v2) |
+| estado | COMPLETED (v10) |
 | prioridade / risco | 50 / MODERATE |
 | provider | — |
 | dependências | — |
@@ -25,7 +25,7 @@ EVR-032 catálogo comunitário opcional no eureka42.org
 - nenhum (validação NÃO concluída)
 
 ## Evidências, revisões e handoffs
-- nenhuma
+- EVIDENCE .ases/evidence/PHASE-43-EVR-032-catalogo.md (sha256 30eccfd28404…) — EVR-032
 
 ## Critério de saída
 COMPLETED só com evidência ou test run aprovado, depois de REVIEW → APPROVED → MERGING (o engine recusa o contrário).

@@ -37,6 +37,7 @@ const SPECS: Record<string, Pos[]> = {
   '/modelo': [providers, opts('padrão')],
   '/fila': [opts('reenviar', 'limpar')],
   '/indice': [opts('apagar')],
+  '/visual': [opts('http://localhost:5173/'), opts('--larguras', '--trace', '--rede')],
   '/fork': [(c) => [{ value: 'comparar' }, { value: 'escolher' }, ...tasks((s) => s === 'PLANNED' || s === 'READY')(c, [])], (c, p) => (p[0] === 'comparar' || p[0] === 'escolher' ? tasks((s) => s === 'BLOCKED')(c, p) : c.providers.map((value) => ({ value })))],
   '/hooks': [opts('aprovar', 'revogar'), (c, p) => (p[0] === 'aprovar' || p[0] === 'revogar' ? (c.hooks ?? []).map((value) => ({ value })) : [])],
   '/passaporte': [opts('exportar', 'importar'), (c, p) => (p[0] === 'importar' ? (c.passports ?? []).map((value) => ({ value })) : [])],
@@ -88,7 +89,7 @@ const SPECS: Record<string, Pos[]> = {
   '/gate': [opts('G0', 'G1')],
   '/spec': [opts('answer', 'propose', 'validate', 'open', 'na', 'change', 'decisions')],
   '/approval': [opts('grant', 'deny'), (c, p) => (p[0] === 'grant' || p[0] === 'deny' ? c.approvals.map((a) => ({ value: a.id })) : [])],
-  '/ext': [(c) => [...['discover', 'approve', 'install', 'reject', 'sugerir'].map((value) => ({ value })), ...c.extensions.map((e) => ({ value: e.id, desc: e.name }))], (c, p) => (['approve', 'install', 'reject'].includes(p[0] ?? '') ? c.extensions.map((e) => ({ value: e.id, desc: e.name })) : p[0] === 'sugerir' ? c.tasks.map((x) => ({ value: x.id, desc: x.title })) : [])],
+  '/ext': [(c) => [...['discover', 'approve', 'install', 'reject', 'sugerir', 'catalogo'].map((value) => ({ value })), ...c.extensions.map((e) => ({ value: e.id, desc: e.name }))], (c, p) => (['approve', 'install', 'reject'].includes(p[0] ?? '') ? c.extensions.map((e) => ({ value: e.id, desc: e.name })) : p[0] === 'sugerir' ? c.tasks.map((x) => ({ value: x.id, desc: x.title })) : p[0] === 'catalogo' ? [{ value: 'instalar' }] : [])],
 };
 
 export interface ArgCompletion {

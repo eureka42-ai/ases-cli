@@ -37,6 +37,10 @@ export const EVENT_TYPES = [
   'CouncilHeld',
   'ForkCreated',
   'ForkChosen',
+  // PHASE-43 (EVR-032): item do catálogo eureka42.org instalado (hash conferido; não ativado)
+  'CatalogInstalled',
+  // PHASE-44 (EVR-043): capturas visuais com hash, rede só local salvo autorização
+  'VisualCaptured',
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 

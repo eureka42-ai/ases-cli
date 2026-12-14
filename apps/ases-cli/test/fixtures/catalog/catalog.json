@@ -1,0 +1,88 @@
+{
+  "schema": "aer-catalog/1",
+  "origin": "https://eureka42.org",
+  "entries": [
+    {
+      "id": "requisitos-verificaveis",
+      "kind": "skill",
+      "version": "1.0.0",
+      "license": "CC-BY-NC-ND-4.0",
+      "network": false,
+      "summary": {
+        "pt-BR": "Critérios de aceite verificáveis, com um teste positivo e um negativo por requisito.",
+        "en-US": "Verifiable acceptance criteria, with one positive and one negative test per requirement.",
+        "es-ES": "Criterios de aceptación verificables, con una prueba positiva y una negativa por requisito."
+      },
+      "tests": "front matter válido (name, description); sem código executável",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "url": "https://eureka42.org/aer/skills/requisitos-verificaveis/SKILL.md",
+          "sha256": "20fc240608ca4d6a81169b9b2f32da83e645db3c96ec3e244811bc06583e6fbc",
+          "bytes": 1391
+        }
+      ],
+      "publisher": "Eureka42",
+      "review": {
+        "agent": "REVIEWED",
+        "human": "PENDING",
+        "at": "2026-12-14"
+      }
+    },
+    {
+      "id": "migracao-reversivel",
+      "kind": "skill",
+      "version": "1.0.0",
+      "license": "CC-BY-NC-ND-4.0",
+      "network": false,
+      "summary": {
+        "pt-BR": "Migrações de banco reversíveis, com backup, teste de ida e volta e sem perda de dados.",
+        "en-US": "Reversible database migrations, with backup, round-trip test and no data loss.",
+        "es-ES": "Migraciones de base de datos reversibles, con copia de seguridad, prueba de ida y vuelta y sin pérdida de datos."
+      },
+      "tests": "front matter válido (name, description); sem código executável",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "url": "https://eureka42.org/aer/skills/migracao-reversivel/SKILL.md",
+          "sha256": "8435150c9e0b044dee036dc5d757702ef97db8066b46b88e4a5c43419a0eef96",
+          "bytes": 1148
+        }
+      ],
+      "publisher": "Eureka42",
+      "review": {
+        "agent": "REVIEWED",
+        "human": "PENDING",
+        "at": "2026-12-14"
+      }
+    },
+    {
+      "id": "bloquear-segredos",
+      "kind": "hook",
+      "event": "BeforeMerge",
+      "version": "1.0.0",
+      "license": "CC-BY-NC-ND-4.0",
+      "network": false,
+      "summary": {
+        "pt-BR": "Veta o merge se o que vai entrar tem .env, chave privada ou token aparente (nunca mostra o valor).",
+        "en-US": "Vetoes the merge if incoming changes contain a .env file, private key or apparent token (never prints the value).",
+        "es-ES": "Veta el merge si los cambios traen un .env, una clave privada o un token aparente (nunca muestra el valor)."
+      },
+      "tests": "branch limpa passa (exit 0); .env e chave sk- vetam (exit 1); sem AER_BASE/AER_BRANCHES veta",
+      "files": [
+        {
+          "path": "bloquear-segredos.mjs",
+          "url": "https://eureka42.org/aer/hooks/bloquear-segredos.mjs",
+          "sha256": "44c7def080e1e9a59c9c831aa3af75022f9b9bed1bfa681d3f2c1ed5e5ba5de0",
+          "bytes": 2013
+        }
+      ],
+      "publisher": "Eureka42",
+      "review": {
+        "agent": "REVIEWED",
+        "human": "PENDING",
+        "at": "2026-12-14"
+      }
+    }
+  ]
+}

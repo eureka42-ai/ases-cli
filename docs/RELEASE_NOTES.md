@@ -1,5 +1,10 @@
 # AER 1.x: notas de versão
 
+## Ainda não publicado: catálogo e verificação visual
+- **`/ext catalogo`** lista as Skills e os hooks revisados publicados em eureka42.org; **`/ext catalogo instalar <id>`** baixa só de lá, confere o hash de cada arquivo antes de gravar e nunca sobrescreve. Nada passa a valer sozinho: a Skill segue o `/ext` de sempre e o hook entra pendente até `/hooks aprovar`. Primeiro hook do catálogo: `bloquear-segredos` (veta o merge com `.env`, chave privada ou token aparente, sem mostrar o valor).
+- **`/visual http://localhost:PORTA/…`** tira capturas da sua aplicação em várias larguras (padrão 1280 e 390), num navegador isolado, avisa se a página rola para o lado ou dá erro no console, e grava em `.ases/visual/` com o hash de cada arquivo. Só endereço local, salvo `--rede`; `--trace` grava o trace. Precisa de `playwright-core` no projeto (usa o Chrome/Edge instalado).
+- Hooks BeforeMerge recebem `AER_BRANCHES` (as branches que vão entrar).
+
 ## 1.12.0 — EVO-10 (PHASE-41): Mission Control
 - **`ases-tar --history`:** replay do histórico inteiro (ou desde `--from-seq`), em ordem, pelo token de monitor; com `--format jsonl` serve para auditoria e scripts. Para com erro se faltar algum evento.
 - **`ases-tar --agent <ia>`:** mostra só as tarefas e os eventos de uma IA (`codex` casa com `codex:modelo`), na TUI e no modo linha.

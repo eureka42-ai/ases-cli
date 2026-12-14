@@ -44,7 +44,7 @@ export const CHAT_ALIASES: Record<string, string> = {
 };
 
 /** Comandos do menu do `/` (nome interno em português; o menu mostra o nome no idioma atual). */
-const MENU_CMDS = ['/ajuda', '/iniciar-projeto', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/modelo', '/config', '/sincronizar', '/conectar', '/atualizar', '/licoes', '/problemas', '/metricas', '/verificar', '/conformidade', '/hooks', '/busca', '/conselho', '/fork', '/passaporte', '/fila', '/sobre', '/sair'];
+const MENU_CMDS = ['/ajuda', '/iniciar-projeto', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/modelo', '/config', '/sincronizar', '/conectar', '/atualizar', '/licoes', '/problemas', '/metricas', '/verificar', '/conformidade', '/hooks', '/busca', '/conselho', '/fork', '/visual', '/passaporte', '/fila', '/sobre', '/sair'];
 
 export interface MenuItem { cmd: string; name: string; desc: string }
 export const slashMenu = (): MenuItem[] => MENU_CMDS.map((cmd) => ({ cmd, name: cmdName(cmd), desc: t(`menu.${cmd}`) }));
@@ -83,7 +83,7 @@ export const chatHelp = (): string => [
   t('help.advanced'),
 ].join('\n');
 
-export const CHAT_COMMANDS = new Set(['/modelo', '/ajuda', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/config', '/sobre', '/sair', '/atualizar', '/sincronizar', '/conectar', '/licao', '/licoes', '/verificar', '/metricas', '/problema', '/problemas', '/fila', '/passaporte', '/conformidade', '/hooks', '/indice', '/busca', '/simbolo', '/impacto', '/grafo', '/conselho', '/fork']);
+export const CHAT_COMMANDS = new Set(['/modelo', '/ajuda', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/config', '/sobre', '/sair', '/atualizar', '/sincronizar', '/conectar', '/licao', '/licoes', '/verificar', '/metricas', '/problema', '/problemas', '/fila', '/passaporte', '/conformidade', '/hooks', '/indice', '/busca', '/simbolo', '/impacto', '/grafo', '/conselho', '/fork', '/visual']);
 
 /** `12` → `TAR-0012`; `TAR-0012` fica igual. */
 export function resolveTaskRef(ref: string): string {
@@ -165,6 +165,22 @@ export async function handleChat(engine: Engine, cmd: string, args: string[], ad
       return a === 'avançado' || a === 'avancado' || a === 'advanced' || a === 'avanzado' ? advancedHelp() : chatHelp();
     case '/sobre':
       return aboutText(VERSIONS.app);
+    case '/visual': {
+      // PHASE-44 (EVR-043): capturas e trace num navegador isolado; só endereço local, salvo --rede
+      const all = [a, b, ...rest].filter(Boolean) as string[];
+      const url = all.find((x) => !x.startsWith('--') && /^https?:\/\//.test(x));
+      if (!url) return 'uso: /visual http://localhost:PORTA/caminho [--larguras 1280,390] [--trace] [--rede]';
+      const li = all.indexOf('--larguras');
+      const widths = li >= 0 ? (all[li + 1] ?? '').split(',').map(Number) : undefined;
+      const { captureVisual } = await import('./visual.ts');
+      const n = engine.store.eventsSince(0, 1_000_000).filter((e) => e.eventType === 'VisualCaptured').length + 1;
+      const r = await captureVisual(engine.projectRoot, { id: `VIS-${String(n).padStart(4, '0')}`, url, ...(widths ? { widths } : {}), trace: all.includes('--trace'), allowNetwork: all.includes('--rede') });
+      engine.mutate((s) => s.appendEvent({ eventType: 'VisualCaptured', payload: { id: r.id, url: url.split('?')[0], files: r.files, blocked: r.blocked, network: all.includes('--rede') ? 'AUTHORIZED' : 'LOCAL_ONLY', problems: r.consoleErrors.length } }));
+      return [`${r.id}: ${r.files.map((f) => `${f.path} (${Math.round(f.bytes / 1024)} KB)`).join(', ')} em ${r.dir}/`,
+        r.blocked.length ? `bloqueado (rede não autorizada): ${r.blocked.join(', ')}` : 'nenhum acesso fora da origem',
+        r.consoleErrors.length ? `problemas: ${r.consoleErrors.join(' | ')}` : 'sem erros no console nem rolagem horizontal',
+        ...(all.includes('--trace') ? [`trace: npx playwright-core show-trace ${r.dir}/trace.zip`] : [])].join('\n');
+    }
     case '/conselho': {
       // PHASE-40 (EVR-037/038): pareceres independentes por perfil, depois moderação; a decisão é humana
       const { COUNCIL_PROFILES, runCouncil } = await import('@aer/scheduler');
