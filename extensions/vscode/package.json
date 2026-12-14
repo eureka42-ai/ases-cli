@@ -1,0 +1,129 @@
+{
+  "name": "ases-vscode",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "0.1.0",
+  "publisher": "eureka42",
+  "license": "SEE LICENSE IN LICENSE",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/eureka42-ai/ases-cli"
+  },
+  "homepage": "https://eureka42.org/pt-BR/ases-cli",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "ases",
+    "aer",
+    "eureka42",
+    "agents",
+    "monitor"
+  ],
+  "main": "./out/extension.js",
+  "l10n": "./l10n",
+  "activationEvents": [
+    "workspaceContains:.ases/MANIFEST.json"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "ases",
+          "title": "ASES",
+          "icon": "media/ases.svg"
+        }
+      ]
+    },
+    "views": {
+      "ases": [
+        {
+          "id": "asesTasks",
+          "name": "%view.tasks%"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "ases.refresh",
+        "title": "%cmd.refresh%",
+        "category": "ASES",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "ases.openChat",
+        "title": "%cmd.openChat%",
+        "category": "ASES",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "ases.openMonitor",
+        "title": "%cmd.openMonitor%",
+        "category": "ASES",
+        "icon": "$(pulse)"
+      },
+      {
+        "command": "ases.showEvents",
+        "title": "%cmd.showEvents%",
+        "category": "ASES",
+        "icon": "$(output)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "ases.openChat",
+          "when": "view == asesTasks",
+          "group": "navigation@1"
+        },
+        {
+          "command": "ases.showEvents",
+          "when": "view == asesTasks",
+          "group": "navigation@2"
+        },
+        {
+          "command": "ases.refresh",
+          "when": "view == asesTasks",
+          "group": "navigation@3"
+        },
+        {
+          "command": "ases.openMonitor",
+          "when": "view == asesTasks"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "ASES",
+      "properties": {
+        "ases.tarPath": {
+          "type": "string",
+          "default": "ases-tar",
+          "markdownDescription": "%cfg.tarPath%",
+          "scope": "machine"
+        },
+        "ases.asesPath": {
+          "type": "string",
+          "default": "ases",
+          "markdownDescription": "%cfg.asesPath%",
+          "scope": "machine"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "test:vscode": "npm run build && node test/run.mjs",
+    "package": "npm run build && vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "@types/vscode": "1.100.0",
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "4.1.1",
+    "typescript": "6.0.3"
+  }
+}

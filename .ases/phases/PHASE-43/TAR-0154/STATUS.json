@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0154",
+  "phaseId": "PHASE-43",
+  "title": "EVR-044 extensão do VS Code somente leitura sobre o ases-tar",
+  "state": "COMPLETED",
+  "version": 9,
+  "reqs": [
+    "AER-REQ-294"
+  ],
+  "dependsOn": [],
+  "evidence": [
+    {
+      "path": ".ases/evidence/PHASE-43-EVR-044-vscode.md",
+      "sha256": "e389d19fcdb6325c5d72c4d8ef49472a38c9212904f433bab84567f07c1aeb0e"
+    }
+  ],
+  "lastTest": null
+}

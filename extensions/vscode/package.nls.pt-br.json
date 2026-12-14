@@ -1,0 +1,11 @@
+{
+  "displayName": "ASES: tarefas e agentes",
+  "description": "Painel somente leitura do ASES Engineering Runtime: fases, tarefas, qual IA está em cada uma e eventos ao vivo. Usa o monitor ases-tar; nunca altera o projeto.",
+  "view.tasks": "Tarefas",
+  "cmd.refresh": "Atualizar",
+  "cmd.openChat": "Abrir o chat (ases) num terminal",
+  "cmd.openMonitor": "Abrir o monitor ao vivo (ases-tar) num terminal",
+  "cmd.showEvents": "Mostrar eventos ao vivo",
+  "cfg.tarPath": "Caminho do `ases-tar` (monitor somente leitura). Padrão: encontrado no PATH.",
+  "cfg.asesPath": "Caminho do `ases` (chat), aberto num terminal só quando você clica."
+}

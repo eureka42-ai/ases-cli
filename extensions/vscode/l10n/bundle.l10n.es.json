@@ -1,0 +1,14 @@
+{
+  "{0} · {1} of {2} tasks completed": "{0} · {1} de {2} tareas completadas",
+  "State": "Estado",
+  "AI": "IA",
+  "Requirements": "Requisitos",
+  "Depends on": "Depende de",
+  "ases-tar not found. Install ASES: npm install -g @eureka42-ai/aer": "No se encontró ases-tar. Instale ASES: npm install -g @eureka42-ai/aer",
+  "This folder is not an ASES project yet. Open the chat to start one.": "Esta carpeta aún no es un proyecto de ASES. Abra el chat para empezar.",
+  "ASES is not running in this project. Open the chat to start it; the panel connects by itself.": "ASES no se está ejecutando en este proyecto. Abra el chat para iniciarlo; el panel se conecta solo.",
+  "Reconnecting…": "Reconectando…",
+  "no tasks": "sin tareas",
+  "ASES monitor (read only). Click to open the panel.": "Monitor de ASES (solo lectura). Haga clic para abrir el panel.",
+  "Open a folder to see its ASES tasks.": "Abra una carpeta para ver sus tareas de ASES."
+}

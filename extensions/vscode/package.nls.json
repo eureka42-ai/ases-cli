@@ -1,0 +1,11 @@
+{
+  "displayName": "ASES: tasks and agents",
+  "description": "Read-only panel for the ASES Engineering Runtime: phases, tasks, which AI is on each one and live events. Uses the ases-tar monitor; never changes the project.",
+  "view.tasks": "Tasks",
+  "cmd.refresh": "Refresh",
+  "cmd.openChat": "Open the chat (ases) in a terminal",
+  "cmd.openMonitor": "Open the live monitor (ases-tar) in a terminal",
+  "cmd.showEvents": "Show live events",
+  "cfg.tarPath": "Path to `ases-tar` (read-only monitor). Default: found on PATH.",
+  "cfg.asesPath": "Path to `ases` (chat), opened in a terminal only when you click."
+}
