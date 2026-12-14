@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { boundaryViolations } from '../src/boundaries.ts';
 
-describe('limites de escrita por tipo de tarefa (PHASE-26, boundaries do ESAA)', () => {
+describe('limites de escrita por tipo de tarefa (PHASE-26, boundaries)', () => {
   it('docs only touch documentation', () => {
     expect(boundaryViolations('docs', ['README.md', 'docs/guia.md', 'CHANGELOG', 'notas.txt'])).toEqual([]);
     expect(boundaryViolations('docs', ['README.md', 'src/app.ts'])).toEqual(['src/app.ts']);

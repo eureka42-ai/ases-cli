@@ -52,7 +52,7 @@ describe('chat with the main IA, end to end with real processes (PHASE-18)', () 
       expect(accepted).toMatch(/TAR-0001: integrada/);
       expect(g('log', '--oneline')).toMatch(/TAR-0001/);
       const about = await say('/sobre', /Licença CC BY-NC-ND 4\.0/);
-      expect(about).toContain('O Eureka42 é uma iniciativa dos Professores Raul el Greco, Giuseppe Favato e Elzo Brito.');
+      expect(about).toContain('O Eureka42 é uma iniciativa dos Professores Raul el Greco e Giuseppe Favato.');
       await tar.waitFor('stdout', (s) => jsonl(s).some((e) => e.eventType === 'PlanProposed'), 30_000);
       expect(jsonl(tar.out.stdout).some((e) => e.eventType === 'ChatMessageAdded')).toBe(true);
       tar.child.kill();

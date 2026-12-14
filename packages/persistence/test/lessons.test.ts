@@ -12,7 +12,7 @@ const code = (fn: () => unknown) => {
   return 'NO_ERROR';
 };
 
-describe('lições aprendidas (PHASE-25, inspiradas no ESAA)', () => {
+describe('lições aprendidas (PHASE-25)', () => {
   it('a lesson is proposed, approved by a person, archived; every step is an event', () => {
     const s = openStore(path.join(dir, 'l.sqlite'));
     const id = s.addLesson({ text: 'Rode os testes antes de entregar', source: 'TAR-0003' });

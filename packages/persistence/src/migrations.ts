@@ -352,7 +352,7 @@ CREATE TRIGGER events_append_only_delete BEFORE DELETE ON events
   {
     version: 7,
     name: 'event-chain-and-issues',
-    // PHASE-27 (cadeia do ESAA): hash encadeado de cada evento; preenchido pelo store (o SQL não calcula SHA-256)
+    // PHASE-27 (cadeia): hash encadeado de cada evento; preenchido pelo store (o SQL não calcula SHA-256)
     sql: `
   CREATE TABLE event_chain (
     seq INTEGER PRIMARY KEY,

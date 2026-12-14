@@ -1,7 +1,7 @@
 # Eureka42 · ASES Engineering Runtime (AER)
 
 Dois comandos no mesmo pacote: **`ases`** (console: motor local + TUI) e **`ases-tar`** (monitor read-only em outro terminal).
-Licença: CC BY-NC-ND 4.0 (ver `LICENSE`). · eureka42.org · O Eureka42 é uma iniciativa dos Professores Raul el Greco, Giuseppe Favato e Elzo Brito.
+Licença: CC BY-NC-ND 4.0 (ver `LICENSE`). · eureka42.org · O Eureka42 é uma iniciativa dos Professores Raul el Greco e Giuseppe Favato.
 
 > **Versão 1.1.0.** Suportado: macOS Apple Silicon (verificado na máquina do responsável), Windows x64/arm64 e Linux x64/arm64 (CI, incluindo a TUI no ConPTY do Windows). macOS Intel está fora do escopo (CHANGE-0001). Matriz por alvo: `docs/MATRIZ_SUPORTE.md`.
 

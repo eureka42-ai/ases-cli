@@ -33,7 +33,7 @@ export interface PromptPackInput {
   /** texto dos requisitos citados pela tarefa (só os dela, AER-REQ-177) */
   requirements: { id: string; title: string; acceptance: string }[];
   handoff?: { path: string; text: string } | undefined;
-  /** PHASE-25: lições ACTIVE do projeto (ESAA) */
+  /** PHASE-25: lições ACTIVE do projeto */
   lessons?: { id: string; text: string }[];
   budgetChars?: number;
 }

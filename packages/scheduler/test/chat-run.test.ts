@@ -48,7 +48,7 @@ describe('plan execution and quality loop (PHASE-18, TAR-0085)', () => {
     expect(r.tasks[0]!.reason).toMatch(/TESTS_FAILING_AFTER_2_REWORKS/);
   });
 
-  it('a test task that changes non-test files is blocked; a docs task writing .md passes (PHASE-26, ESAA boundaries)', async () => {
+  it('a test task that changes non-test files is blocked; a docs task writing .md passes (PHASE-26, boundaries)', async () => {
     const { s, run } = await setup([{ ...task('T', 'simulator-2'), kind: 'test' }, { ...task('D', 'simulator-3'), kind: 'docs' }]);
     const r = await run();
     expect(s.listLessons()).toMatchObject([{ state: 'PROPOSED', source: 'TAR-0001', text: 'Tarefas de teste só alteram arquivos de teste; outras mudanças vão numa tarefa "code".' }]);

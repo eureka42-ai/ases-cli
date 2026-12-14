@@ -9,17 +9,15 @@
 - Quem roda do repositório (`git pull && npm run build`) não é consultado, e o CI também não (`CI` definido).
 - AER-REQ-174 continua valendo: a consulta não leva nada do projeto. O npm só vê o pedido da versão.
 
-## 1.7.0 (27/11/2026): ESAA: cadeia, problemas e exportação
+## 1.7.0 (27/11/2026): cadeia e problemas
 - **Cadeia de integridade:** cada evento passa a carregar o SHA-256 do anterior (tabela `event_chain`, também só de acréscimo). O `/verificar` refaz a cadeia e aponta o primeiro evento alterado. `/verificar fixar` guarda o elo atual na configuração pessoal, fora do projeto, e detecta até a reescrita completa do histórico. Bancos antigos ganham a cadeia ao abrir: a migração 7 roda com backup.
 - **Registro de problemas** (`/problemas`, `/problema`):
   - todo bloqueio num plano (fora do limite, ou testes falhando depois de 2 refações) vira um problema, com sintoma e como reproduzir;
   - a IA principal vê os problemas abertos;
-  - `/problema corrigir ISS-XXXX` pede a correção à principal, como o *hotfix* do ESAA;
+  - `/problema corrigir ISS-XXXX` pede a correção à principal;
   - `/problema resolver ISS-XXXX <como>` fecha o problema, o que só uma pessoa faz.
-- **`/exportar-esaa`:** grava `.ases/esaa/.roadmap/activity.jsonl` no formato do próprio ESAA (log 0.4.2), com as tarefas (`task.create`, `claim`, `complete`, `review`), os problemas (`issue.report`, `issue.resolve`) e as lições. Para auditar: `esaa --root .ases/esaa project` e `esaa --root .ases/esaa verify`.
 
-## 1.6.0 (27/11/2026): integração com o ESAA
-Peças do [ESAA](https://github.com/elzobrito/ESAA-Core), do Prof. Elzo Brito, agora dentro do AER:
+## 1.6.0 (27/11/2026): governança das IAs
 - **Lições sugeridas:** a IA principal sugere lições num bloco `aer-licao`. O ASES também sugere quando uma tarefa é bloqueada, por sair do limite ou por testes falhando depois de 2 refações. A lição sugerida fica **PROPOSED** e só vale depois de `/licao aprovar LES-XXXX`. `/licoes` mostra as sugeridas e de onde vieram.
 - **Limites de escrita por tipo de tarefa:**
   - `docs` só altera documentação;
@@ -31,12 +29,12 @@ Peças do [ESAA](https://github.com/elzobrito/ESAA-Core), do Prof. Elzo Brito, a
 - **`/metricas` (`/metrics`):** tentativas, % de acerto, refações, tempo médio e tokens de cada IA, calculados do histórico do projeto.
 - A 1.5.0 não chegou a ser publicada no npm; a 1.6.0 traz tudo dela.
 
-## 1.5.0 (26/11/2026): lições aprendidas (ESAA) e as bases do projeto
-- **Lições aprendidas**, a primeira peça do [ESAA](https://github.com/elzobrito/ESAA-Core), do Prof. Elzo Brito:
+## 1.5.0 (26/11/2026): lições aprendidas e a base do projeto
+- **Lições aprendidas:**
   - `/licao <texto>` registra uma lição. Ela entra nas instruções de **toda tarefa** e da **IA principal**, e as IAs param de repetir o mesmo erro.
   - `/licoes` lista as lições, e `/licao arquivar LES-0001` tira uma lição de uso.
   - Cada passo vira evento no histórico. O banco migra para a versão 6, com backup automático.
-- **`/sobre` e README:** o ASES-300/500 é dos Profs. Raul el Greco e Giuseppe Favato, e o ESAA, do Prof. Elzo Brito. Há uma nova seção, "As bases: ASES-300/500 e ESAA", sobre o que cada um é e por que juntar os dois.
+- **`/sobre` e README:** o ASES-300/500 é dos Profs. Raul el Greco e Giuseppe Favato. Há uma nova seção, "A base: ASES-300/500", sobre o que ele é.
 - **`ases update`:** passa a pedir a versão ao registro do npm, sem usar o cache local. Antes, logo depois de uma publicação, ele dava "No matching version found".
 
 ## 1.4.0 (26/11/2026): projetos em qualquer máquina

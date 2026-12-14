@@ -1,6 +1,6 @@
 import { git } from '@aer/git-bridge';
 
-// PHASE-26 (boundaries do ESAA): cada tipo de tarefa só pode alterar o que lhe cabe. Docs não mexe em código,
+// PHASE-26 (boundaries): cada tipo de tarefa só pode alterar o que lhe cabe. Docs não mexe em código,
 // teste não mexe no código de produção e revisão não altera nada. code/other seguem livres dentro da worktree.
 
 export type TaskKind = 'code' | 'test' | 'docs' | 'review' | 'other';

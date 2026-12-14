@@ -6,7 +6,7 @@ let seq = 0;
 const ev = (eventType: string, t: string, payload: Record<string, unknown>, ids: { taskId?: string; attemptId?: string } = {}) =>
   ({ seq: ++seq, eventType, occurredAt: `2026-11-27T10:00:${t}.000Z`, taskId: ids.taskId ?? null, attemptId: ids.attemptId ?? null, payload }) as unknown as EventEnvelope;
 
-describe('métricas por IA (PHASE-26, runner metrics do ESAA)', () => {
+describe('métricas por IA (PHASE-26, runner metrics)', () => {
   const events = [
     ev('AttemptStarted', '00', { providerId: 'codex' }, { taskId: 'TAR-0001', attemptId: 'ATT-0001' }),
     ev('ProviderUsageObserved', '05', { metric: 'output_tokens', value: 1200, unit: 'tokens', source: 'x' }, { taskId: 'TAR-0001', attemptId: 'ATT-0001' }),

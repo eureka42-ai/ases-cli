@@ -5,7 +5,7 @@ import { openStore, tempDir } from './helpers.ts';
 
 const dir = tempDir();
 
-describe('/verificar: o estado refeito a partir do histórico (PHASE-26, ESAA verify/replay)', () => {
+describe('/verificar: o estado refeito a partir do histórico (PHASE-26, verify/replay)', () => {
   it('a project used only through the store verifies clean', () => {
     const s = openStore(path.join(dir, 'ok.sqlite'));
     const p = s.createPhase('Fase');
@@ -29,7 +29,7 @@ describe('/verificar: o estado refeito a partir do histórico (PHASE-26, ESAA ve
   });
 });
 
-describe('cadeia de integridade dos eventos (PHASE-27, chain do ESAA)', () => {
+describe('cadeia de integridade dos eventos (PHASE-27, chain)', () => {
   it('each event carries the hash of the previous one; the head moves forward', () => {
     const s = openStore(path.join(dir, 'cadeia.sqlite'));
     const h1 = s.chainHead();

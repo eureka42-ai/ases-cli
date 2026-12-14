@@ -134,9 +134,9 @@ Digite `/` no `ases` para abrir o menu. Cada comando em português tem o equival
 | `/config` | tema, logo, modo, limites, teste, autorizações | `/atualizar` | atualiza o AER |
 | `/sobre` | quem faz o Eureka42 | `/ajuda avançado` | fases, tarefas, gates, requisitos |
 | `/iniciar-projeto` | metodologia guiada do zero (ASES-500 → ASES-300 → GitHub) | `/modelo` | modelo de cada IA |
-| `/licao <texto>` | registra uma lição que toda IA passa a seguir (ESAA) | `/licoes` | lições do projeto (e as sugeridas, para aprovar) |
-| `/verificar` | confere o projeto contra o histórico e a cadeia de integridade (ESAA) | `/metricas` | quanto cada IA rende neste projeto |
-| `/problemas` | problemas registrados, com sintoma e como reproduzir (ESAA) | `/exportar-esaa` | histórico no formato do ESAA |
+| `/licao <texto>` | registra uma lição que toda IA passa a seguir | `/licoes` | lições do projeto (e as sugeridas, para aprovar) |
+| `/verificar` | confere o projeto contra o histórico e a cadeia de integridade | `/metricas` | quanto cada IA rende neste projeto |
+| `/problemas` | problemas registrados, com sintoma e como reproduzir | | |
 | `/sincronizar` | leva o projeto a outra máquina: GitHub, nuvem ou os dois | `/sync` | o mesmo, em inglês |
 
 ## 🤖 IAs suportadas
@@ -202,9 +202,7 @@ node scripts/pack.mjs && node scripts/pack-smoke.mjs   # pacote e instalação d
 
 Os testes usam processos reais, pty, ConPTY no Windows e um simulador de IA. Nenhuma IA real é chamada nos testes.
 
-## 📚 As bases: ASES-300/500 e ESAA
-
-O AER junta duas linhas de trabalho dos professores do Eureka42. Uma define **o que** construir e **com que critério**; a outra garante **como** as IAs trabalham sem atropelar umas às outras.
+## 📚 A base: ASES-300/500
 
 ### ASES-300 e ASES-500: Profs. Raul el Greco e Giuseppe Favato
 
@@ -222,40 +220,16 @@ O **ASES** é a metodologia de **Engenharia de Software Orientada a Agentes** de
 
 No AER, tudo isso roda com o `/iniciar-projeto`.
 
-### ESAA: Prof. Elzo Brito
+### Governança das IAs no AER
 
-O **ESAA** (*Event Sourcing for Autonomous Agents*) é a arquitetura de governança para agentes de código criada pelo **Prof. Elzo Brito** (Elzo Brito dos Santos Filho). Há [artigo publicado no arXiv](https://arxiv.org/abs/2602.23193) e [código aberto (MIT)](https://github.com/elzobrito/ESAA-Core).
-
-**Por que nasceu:** nas palavras do próprio projeto, agentes de código "são bons em produzir artefatos e ruins em disciplina operacional". Sem governança, um fluxo com várias IAs sofre de:
-- **estado mágico:** arquivos mudam sem registro de quem, quando e por quê;
-- **histórico invisível:** decisões se perdem no meio de um prompt;
-- **colapso de etapas:** o agente reivindica, executa e aprova tudo de uma vez;
-- **retrabalho:** o mesmo erro se repete, porque nada registra a lição.
-
-**A ideia central:** todo avanço é um **evento imutável**, validado por um **único escritor**. Os agentes só **emitem intenções**, e o estado do projeto pode ser **reconstruído e verificado** a partir do histórico. Somam-se a isso:
-- limites de escrita por tipo de tarefa;
-- revisão por um agente diferente do que executou;
-- **lições aprendidas** que passam a valer em toda tarefa seguinte.
-
-### Por que juntar os dois
-
-| Sozinho, o ASES… | Sozinho, o ESAA… | Juntos, no AER |
-|---|---|---|
-| diz *o que* construir e como provar que está certo | garante que cada agente siga o protocolo e deixe rastro | cada tarefa nasce de um **requisito aprovado**, roda numa **IA governada** e termina com **evidência** |
-| depende de quem executa respeitar o método | não sabe *quais* requisitos o sistema precisa | a metodologia alimenta o plano, e a governança impede atalhos |
-| registra decisões humanas | registra o trabalho das máquinas | **um só histórico**, do pedido do usuário à linha de código, auditável de ponta a ponta |
-
-**O que do ESAA já roda dentro do AER (1.7.0):**
-
-| Peça do ESAA | No AER | Comando |
+| Peça | No AER | Comando |
 |---|---|---|
 | **Lições aprendidas** | Uma lição aprovada entra nas instruções de toda tarefa, das revisões e da IA principal. A própria IA sugere lições, e o ASES também sugere quando uma tarefa é bloqueada. **Nada vale sem a sua aprovação.** | `/licao <texto>`, `/licoes`, `/licao aprovar LES-0001`, `/licao arquivar LES-0001` |
 | **Limites de escrita por tipo de tarefa** | Tarefa de documentação só altera documentação, a de teste só arquivos de teste, e a revisão não altera nada. Fora disso, a entrega é bloqueada antes dos testes, com a lista dos arquivos | automático nos planos |
 | **Verificação pelo histórico** (*verify/replay*) | Refaz o estado de fases, tarefas e lições a partir dos eventos, confere a sequência e o hash de cada evento e aponta qualquer edição feita por fora | `/verificar` |
 | **Métricas por IA** (*runner metrics*) | Tentativas, % de acerto, refações, tempo médio e tokens de cada IA no projeto, tudo tirado do histórico | `/metricas` |
 | **Cadeia de integridade** (*hash chain*) | Cada evento carrega o hash do anterior. Alterar, apagar ou reordenar qualquer ponto do histórico quebra a cadeia, e o `/verificar` aponta onde. O ponto fixado fica na sua configuração pessoal, fora do projeto | `/verificar`, `/verificar fixar` |
-| **Registro de problemas** (*issues*) | Todo bloqueio num plano vira um problema, com sintoma e como reproduzir. A IA principal vê os problemas abertos. `/problema corrigir` pede a correção (como o *hotfix* do ESAA), e só uma pessoa dá o problema por resolvido | `/problemas`, `/problema <título> :: <sintoma> [:: como reproduzir]`, `/problema corrigir ISS-0001`, `/problema resolver ISS-0001 <como>` |
-| **Formato do ESAA** | O histórico do AER sai como `activity.jsonl` 0.4.2 do ESAA (tarefas, problemas e lições), para auditar com o próprio `esaa verify` | `/exportar-esaa` |
+| **Registro de problemas** (*issues*) | Todo bloqueio num plano vira um problema, com sintoma e como reproduzir. A IA principal vê os problemas abertos. `/problema corrigir` pede a correção, e só uma pessoa dá o problema por resolvido | `/problemas`, `/problema <título> :: <sintoma> [:: como reproduzir]`, `/problema corrigir ISS-0001`, `/problema resolver ISS-0001 <como>` |
 
 ## 👥 Autores
 
@@ -273,17 +247,11 @@ Professor · Eureka42<br/><sub>coautor do ASES-300/500</sub><br/>
 </td>
 </tr>
 <tr>
-<td align="center" width="50%">
+<td align="center" colspan="2">
 <img src="branding/references/Emblema%20Tecnol%C3%B3gico%20Eureka42%20AI%20Framework.png" alt="Emblema Eureka42" width="120"/><br/>
 <h3>Giuseppe Favato</h3>
 Professor · Eureka42<br/><sub>coautor do ASES-300/500</sub><br/>
 <a href="mailto:giuseppefavato@eureka42.org">giuseppefavato@eureka42.org</a>
-</td>
-<td align="center" width="50%">
-<img src="branding/references/Emblema%20Tecnol%C3%B3gico%20Eureka42%20AI%20Framework.png" alt="Emblema Eureka42" width="120"/><br/>
-<h3>Elzo Brito</h3>
-Professor · Eureka42<br/><sub>autor do <a href="https://github.com/elzobrito/ESAA-Core">ESAA</a></sub><br/>
-<a href="mailto:elzobrito@eureka42.org">elzobrito@eureka42.org</a>
 </td>
 </tr>
 </table>
@@ -302,9 +270,9 @@ Os avisos das bibliotecas de terceiros embutidas acompanham o pacote em `THIRD_P
 | Versão | Data | Destaques |
 |---|---|---|
 | **1.8.0** | 27/11/2026 | **Atualização automática**: uma vez por dia o `ases` vê se há versão nova e a instala ao sair (`/config atualizacao auto\|avisar\|off`) |
-| 1.7.0 | 27/11/2026 | ESAA: **cadeia de integridade** dos eventos (`/verificar fixar`); **registro de problemas** (`/problemas`, `/problema corrigir`); **`/exportar-esaa`** no formato do ESAA |
-| 1.6.0 | 27/11/2026 | Integração com o ESAA: a IA e o ASES **sugerem lições** (você aprova); **limites de escrita** por tipo de tarefa; **`/verificar`** pelo histórico; **`/metricas`** por IA |
-| 1.5.0 | 26/11/2026 | **Lições aprendidas** do ESAA (`/licao`, `/licoes`) em toda tarefa e na principal; seção "As bases: ASES-300/500 e ESAA"; `/sobre` com os autores; `ases update` sem cache velho |
+| 1.7.0 | 27/11/2026 | **Cadeia de integridade** dos eventos (`/verificar fixar`); **registro de problemas** (`/problemas`, `/problema corrigir`) |
+| 1.6.0 | 27/11/2026 | A IA e o ASES **sugerem lições** (você aprova); **limites de escrita** por tipo de tarefa; **`/verificar`** pelo histórico; **`/metricas`** por IA |
+| 1.5.0 | 26/11/2026 | **Lições aprendidas** (`/licao`, `/licoes`) em toda tarefa e na principal; seção "A base: ASES-300/500"; `/sobre` com os autores; `ases update` sem cache velho |
 | 1.4.0 | 26/11/2026 | Projetos em outra máquina: **Novo projeto** em `~/Projetos Eureka42`, guardado só local, no GitHub, na nuvem (Google Drive, OneDrive, Mega… pelo rclone) ou nos dois, com o contexto junto; **Abrir de outra máquina**; `/sincronizar`; pedidos de aprovação da IA em `/approval`; cores na marca Eureka42; interface no idioma da máquina (pt/en/es); modelo da principal no cabeçalho |
 | 1.3.1 | 25/11/2026 | `/modelo` com as listas atuais: Claude 5.5/Fable 5.2, Codex GPT-6/5.6, Kimi K3.1 |
 | 1.3.0 | 25/11/2026 | `/iniciar-projeto`: ASES-500 guiada → requisitos → ASES-300 → G1 → repositório no GitHub (privado por padrão) |

@@ -127,10 +127,10 @@ describe('chat engine and simple commands (PHASE-18, TAR-0086)', () => {
   });
 
   it('/sobre prints the literal about text', async () => {
-    expect(await say('/sobre')).toBe('⌘ Eureka42 · ASES Engineering Runtime (AER) 1.8.0\nO Eureka42 é uma iniciativa dos Professores Raul el Greco, Giuseppe Favato e Elzo Brito.\nASES-300/500: metodologia dos Profs. Raul el Greco e Giuseppe Favato. ESAA: governança de agentes do Prof. Elzo Brito.\nJuntos: a metodologia diz o que construir e com que critério; o ESAA garante que cada IA mexa só no que deve e aprenda com os erros.\neureka42.org · Licença CC BY-NC-ND 4.0');
+    expect(await say('/sobre')).toBe('⌘ Eureka42 · ASES Engineering Runtime (AER) 1.8.0\nO Eureka42 é uma iniciativa dos Professores Raul el Greco e Giuseppe Favato.\nASES-300/500: metodologia dos Profs. Raul el Greco e Giuseppe Favato.\neureka42.org · Licença CC BY-NC-ND 4.0');
   });
 
-  it('/verificar rebuilds the state from the history; /metricas summarizes each AI (PHASE-26, ESAA)', async () => {
+  it('/verificar rebuilds the state from the history; /metricas summarizes each AI (PHASE-26)', async () => {
     expect(await say('/verificar')).toMatch(/^Verificação: OK · \d+ eventos · \d+ itens conferidos com o histórico/);
     expect(await say('/verificar')).toMatch(/cadeia de integridade íntegra até o evento \d+ \([0-9a-f]{12}…\)/);
     expect(await say('/verificar fixar')).toMatch(/ponto fixado no evento \d+/);
@@ -138,7 +138,7 @@ describe('chat engine and simple commands (PHASE-18, TAR-0086)', () => {
     expect(await say('/metricas')).toMatch(/nenhuma tarefa executada|Métricas por IA/);
   });
 
-  it('/problema reports, /problemas lists, /problema resolver closes it (PHASE-27, ESAA issues)', async () => {
+  it('/problema reports, /problemas lists, /problema resolver closes it (PHASE-27, issues)', async () => {
     expect(await say('/problemas')).toMatch(/nenhum problema/);
     expect(await say('/problema Login falha :: senha certa dá erro 500 :: entrar com admin/admin')).toMatch(/ISS-0001 registrado/);
     expect(await say('/problema sem sintoma')).toMatch(/uso:/);
@@ -154,15 +154,8 @@ describe('chat engine and simple commands (PHASE-18, TAR-0086)', () => {
     await say('/cancel');
   });
 
-  it('/exportar-esaa writes the history as the ESAA activity.jsonl (PHASE-27)', async () => {
-    const out = await say('/exportar-esaa');
-    expect(out).toMatch(/\d+ eventos em \.ases\/esaa\/\.roadmap\/activity\.jsonl/);
-    expect(out).toMatch(/esaa --root \.ases\/esaa project/);
-    const { existsSync } = await import('node:fs');
-    expect(existsSync(path.join(engine.projectRoot, '.ases', 'esaa', '.roadmap', 'activity.jsonl'))).toBe(true);
-  });
 
-  it('/licao records an approved lesson; /licoes lists; /licao arquivar removes it from the prompts (PHASE-25, ESAA)', async () => {
+  it('/licao records an approved lesson; /licoes lists; /licao arquivar removes it from the prompts (PHASE-25)', async () => {
     expect(await say('/licoes')).toMatch(/nenhuma lição/);
     expect(await say('/licao Sempre rode os testes antes de entregar')).toMatch(/LES-0001 aprovada/);
     expect(engine.store.activeLessons().map((l) => l.text)).toEqual(['Sempre rode os testes antes de entregar']);

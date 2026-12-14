@@ -12,7 +12,7 @@ const code = (fn: () => unknown) => {
   return 'NO_ERROR';
 };
 
-describe('registro de problemas (PHASE-27, issues do ESAA)', () => {
+describe('registro de problemas (PHASE-27, issues)', () => {
   it('a problem is reported with symptom and repro, then resolved by a person; both are events and survive /verificar', () => {
     const s = openStore(path.join(dir, 'i.sqlite'));
     const id = s.reportIssue({ title: 'Testes falham', symptom: 'npm test sai com 1', repro: 'rode npm test na branch', taskId: 'TAR-0002' });

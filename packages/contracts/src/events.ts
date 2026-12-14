@@ -15,9 +15,9 @@ export const EVENT_TYPES = [
   'MethodologySourceImported', 'RequirementCreated', 'RequirementUpdated', 'DecisionRecorded', 'ChangeRecorded',
   // PHASE-18: chat com a IA principal e planos
   'ConversationStarted', 'ChatMessageAdded', 'MainProviderChanged', 'PlanProposed', 'PlanDecided', 'ChatTurnFailed', 'RestorePointCreated', 'RestorePointApplied',
-  // PHASE-25: lições aprendidas (do ESAA, de Elzo Brito)
+  // PHASE-25: lições aprendidas
   'LessonRecorded', 'LessonUpdated',
-  // PHASE-27: registro de problemas (issues do ESAA)
+  // PHASE-27: registro de problemas (issues)
   'IssueReported', 'IssueResolved',
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];

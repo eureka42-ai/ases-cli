@@ -1,6 +1,5 @@
 import os from 'node:os';
 import { metricsText } from './metrics.ts';
-import { writeEsaaExport } from './esaa-export.ts';
 import { VERSIONS } from '@aer/contracts';
 import { repoRoot } from '@aer/git-bridge';
 import { aboutText, LOGO_MODES, THEME_CHOICES } from '@aer/branding';
@@ -18,7 +17,7 @@ export const CHAT_ALIASES: Record<string, string> = {
   '/help': '/ajuda', '/agent': '/ia', '/agents': '/ias', '/plan': '/plano', '/diff': '/ver',
   '/accept': '/aceitar', '/redo': '/refazer', '/assign': '/trocar', '/undo': '/desfazer', '/stop': '/parar', '/new': '/nova',
   '/settings': '/config', '/about': '/sobre', '/exit': '/sair', '/update': '/atualizar', '/models': '/modelo',
-  '/lessons': '/licoes', '/lecciones': '/licoes', '/lesson': '/licao', '/leccion': '/licao', '/metrics': '/metricas', '/verify': '/verificar', '/issues': '/problemas', '/issue': '/problema', '/esaa-export': '/exportar-esaa',
+  '/lessons': '/licoes', '/lecciones': '/licoes', '/lesson': '/licao', '/leccion': '/licao', '/metrics': '/metricas', '/verify': '/verificar', '/issues': '/problemas', '/issue': '/problema',
   // 1.4.0: /model é o seletor de modelos (como /modelo); a IA principal é /agent (/ia)
   '/model': '/modelo', '/sync': '/sincronizar', '/connect': '/conectar',
   // nomes do menu em inglês e espanhol (i18n.ts), aceitos em qualquer idioma
@@ -26,7 +25,7 @@ export const CHAT_ALIASES: Record<string, string> = {
 };
 
 /** Comandos do menu do `/` (nome interno em português; o menu mostra o nome no idioma atual). */
-const MENU_CMDS = ['/ajuda', '/iniciar-projeto', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/modelo', '/config', '/sincronizar', '/conectar', '/atualizar', '/licoes', '/problemas', '/metricas', '/verificar', '/exportar-esaa', '/sobre', '/sair'];
+const MENU_CMDS = ['/ajuda', '/iniciar-projeto', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/modelo', '/config', '/sincronizar', '/conectar', '/atualizar', '/licoes', '/problemas', '/metricas', '/verificar', '/sobre', '/sair'];
 
 export interface MenuItem { cmd: string; name: string; desc: string }
 export const slashMenu = (): MenuItem[] => MENU_CMDS.map((cmd) => ({ cmd, name: cmdName(cmd), desc: t(`menu.${cmd}`) }));
@@ -48,7 +47,7 @@ export const chatHelp = (): string => [
   t('help.advanced'),
 ].join('\n');
 
-export const CHAT_COMMANDS = new Set(['/modelo', '/ajuda', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/config', '/sobre', '/sair', '/atualizar', '/sincronizar', '/conectar', '/licao', '/licoes', '/verificar', '/metricas', '/problema', '/problemas', '/exportar-esaa']);
+export const CHAT_COMMANDS = new Set(['/modelo', '/ajuda', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/config', '/sobre', '/sair', '/atualizar', '/sincronizar', '/conectar', '/licao', '/licoes', '/verificar', '/metricas', '/problema', '/problemas']);
 
 /** `12` → `TAR-0012`; `TAR-0012` fica igual. */
 export function resolveTaskRef(ref: string): string {
@@ -113,7 +112,7 @@ export async function handleChat(engine: Engine, cmd: string, args: string[], ad
     case '/sobre':
       return aboutText(VERSIONS.app);
     case '/verificar': {
-      // PHASE-26/27 (verify/replay e cadeia do ESAA): o estado do banco tem de ser o que o histórico diz
+      // PHASE-26/27 (verify/replay e cadeia): o estado do banco tem de ser o que o histórico diz
       const { chainPin, setChainPin } = await import('@aer/project-store');
       const pid = engine.store.projectId;
       if (a === 'fixar') {
@@ -131,7 +130,7 @@ export async function handleChat(engine: Engine, cmd: string, args: string[], ad
       ].join('\n');
     }
     case '/problemas': {
-      // PHASE-27 (issues do ESAA): bloqueios viram problemas com sintoma e como reproduzir
+      // PHASE-27 (issues): bloqueios viram problemas com sintoma e como reproduzir
       const all = engine.store.listIssues();
       if (!all.length) return 'nenhum problema registrado. Bloqueios nos planos viram problemas sozinhos; /problema <título> :: <sintoma> [:: como reproduzir] registra um.';
       return all.map((x) => [`${x.id} ${x.state} · ${x.title}${x.taskId ? ` (${x.taskId})` : ''}`, `    sintoma: ${x.symptom}`, ...(x.repro ? [`    reproduzir: ${x.repro}`] : []), ...(x.resolution ? [`    resolvido por ${x.resolvedBy}: ${x.resolution}`] : [])].join('\n'))
@@ -150,7 +149,7 @@ export async function handleChat(engine: Engine, cmd: string, args: string[], ad
           const x = engine.store.listIssues().find((i) => i.id === b);
           if (!x) return `erro NOT_FOUND: ${b} não existe`;
           if (x.state !== 'OPEN') return `${b} já está resolvido`;
-          // como o hotfix do ESAA: o problema vira pedido à principal, que planeja a correção; fechar é decisão sua
+          // o problema vira pedido à principal, que planeja a correção; fechar é decisão sua
           const out = await chatMessage(engine, `Corrija o problema ${x.id}: ${x.title}.\nSintoma: ${x.symptom}${x.repro ? `\nComo reproduzir: ${x.repro}` : ''}${x.taskId ? `\nOrigem: ${x.taskId}` : ''}\nSe for grande, divida em tarefas. No fim, diga como confirmar que foi resolvido.`);
           return `${out}\nDepois de conferir: /problema resolver ${x.id} <como foi resolvido>`;
         }
@@ -162,15 +161,10 @@ export async function handleChat(engine: Engine, cmd: string, args: string[], ad
         return `erro ${(err as { code?: string }).code ?? ''}: ${(err as Error).message}`;
       }
     }
-    case '/exportar-esaa': {
-      // PHASE-27: formato escolhido = o activity.jsonl do próprio ESAA, para o `esaa verify` do Prof. Elzo Brito auditar
-      const r = writeEsaaExport(engine.store, engine.projectRoot);
-      return [`${r.events} eventos em .ases/esaa/.roadmap/activity.jsonl (formato ESAA 0.4.2).`, 'Para auditar com o ESAA (pip install esaa-core):', '  esaa --root .ases/esaa project', '  esaa --root .ases/esaa verify'].join('\n');
-    }
     case '/metricas':
       return metricsText(engine.store.eventsSince(0, 1_000_000));
     case '/licoes': {
-      // PHASE-25 (ESAA): as lições ACTIVE entram nas instruções de toda tarefa e da principal
+      // PHASE-25: as lições ACTIVE entram nas instruções de toda tarefa e da principal
       const all = engine.store.listLessons();
       return all.length ? all.map((l) => `${l.id} ${l.state} · ${l.text}${l.state === 'PROPOSED' ? ` (sugerida em ${l.source ?? '?'}; /licao aprovar ${l.id})` : l.approvedBy ? ` (aprovada por ${l.approvedBy})` : ''}`).join('\n') : 'nenhuma lição ainda. /licao <texto> registra uma (ex.: /licao sempre rode os testes antes de entregar)';
     }

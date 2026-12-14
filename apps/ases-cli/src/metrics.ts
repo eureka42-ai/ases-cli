@@ -1,6 +1,6 @@
 import type { EventEnvelope } from '@aer/contracts';
 
-// PHASE-26 (runner metrics do ESAA): quem rende mais em cada projeto, só a partir do histórico de eventos.
+// PHASE-26 (runner metrics): quem rende mais em cada projeto, só a partir do histórico de eventos.
 
 export interface ProviderMetrics { provider: string; attempts: number; ok: number; failed: number; reworks: number; avgSeconds: number; tokens: number }
 

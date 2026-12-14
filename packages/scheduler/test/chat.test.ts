@@ -54,7 +54,7 @@ describe('chat turn of the main IA (PHASE-18, TAR-0084)', () => {
     expect(r).toMatchObject({ ok: true, restore: { files: ['SIMULATED/CHAT.md'] } });
   });
 
-  it('a lesson suggested by the main AI is stored as PROPOSED, never active by itself (PHASE-26, ESAA)', async () => {
+  it('a lesson suggested by the main AI is stored as PROPOSED, never active by itself (PHASE-26)', async () => {
     const { s, d, cnv } = await setup();
     const r = await turn(d, cnv, 'aprendi que o build quebrou');
     expect(s.listLessons()).toMatchObject([{ id: 'LES-0001', state: 'PROPOSED', text: 'Rode o build antes de entregar', source: cnv }]);
@@ -132,12 +132,12 @@ describe('chat turn of the main IA (PHASE-18, TAR-0084)', () => {
     expect(q.pending).toBe(0);
   });
 
-  it('the main AI sees the open problems (PHASE-27, ESAA issues)', () => {
+  it('the main AI sees the open problems (PHASE-27, issues)', () => {
     const p = buildMainPrompt({ project: 'p', phases: [], openTasks: [], ready: [], main: 'claude', history: [], message: 'oi', issues: [{ id: 'ISS-0002', title: 'Login falha' }] });
     expect(p).toContain('Problemas abertos: ISS-0002 Login falha');
   });
 
-  it('the main AI also receives the approved lessons (PHASE-25, ESAA)', () => {
+  it('the main AI also receives the approved lessons (PHASE-25)', () => {
     const p = buildMainPrompt({ project: 'p', phases: [], openTasks: [], ready: [], main: 'claude', history: [], message: 'oi', lessons: [{ id: 'LES-0002', text: 'Use pnpm, não npm' }] });
     expect(p).toContain('## Lições do projeto (aprovadas)\n- LES-0002: Use pnpm, não npm');
   });

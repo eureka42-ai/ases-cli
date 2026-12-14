@@ -38,7 +38,7 @@
 - **Texto do `/sobre`** (literal, três linhas):
   ```
   ⌘ Eureka42 · ASES Engineering Runtime (AER) <versão>
-  O Eureka42 é uma iniciativa dos Professores Raul el Greco, Giuseppe Favato e Elzo Brito.
+  O Eureka42 é uma iniciativa dos Professores Raul el Greco e Giuseppe Favato.
   eureka42.org · Licença CC BY-NC-ND 4.0
   ```
 - **Comandos:** em português, cada um com o alias em inglês do §5.4 do spec. O número curto `12` é igual a `TAR-0012`.
@@ -107,7 +107,7 @@ it('auto resolves to green at 24/8 bits', () => {
   expect(resolveTheme('auto', 8)).toBe('green');
 });
 it('about text is the literal approved by the owner', () => {
-  expect(aboutText('1.1.0')).toBe('⌘ Eureka42 · ASES Engineering Runtime (AER) 1.1.0\nO Eureka42 é uma iniciativa dos Professores Raul el Greco, Giuseppe Favato e Elzo Brito.\neureka42.org · Licença CC BY-NC-ND 4.0');
+  expect(aboutText('1.1.0')).toBe('⌘ Eureka42 · ASES Engineering Runtime (AER) 1.1.0\nO Eureka42 é uma iniciativa dos Professores Raul el Greco e Giuseppe Favato.\neureka42.org · Licença CC BY-NC-ND 4.0');
 });
 ```
 `contrast` é o helper WCAG que o teste já usa para o blue/gold.

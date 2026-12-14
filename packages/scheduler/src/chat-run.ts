@@ -91,7 +91,7 @@ export async function executePlan(d: WorkerDeps, o: {
     return b;
   };
 
-  // PHASE-26 (lições do ESAA): um bloqueio vira sugestão de lição (PROPOSED); só vale depois que uma pessoa aprova
+  // PHASE-26 (lições): um bloqueio vira sugestão de lição (PROPOSED); só vale depois que uma pessoa aprova
   const suggest = (text: string, source: string) => d.mutate((s) => (s.listLessons().some((l) => l.text === text) ? undefined : s.addLesson({ text, source })));
   release();
   while (!o.signal.aborted) {
@@ -101,7 +101,7 @@ export async function executePlan(d: WorkerDeps, o: {
       if (x.done || !x.released) continue;
       const t = task(x.taskId);
       if (t.state === 'REVIEW') {
-        // 0) limites de escrita do tipo da tarefa (boundaries do ESAA): fora do limite, a entrega não segue
+        // 0) limites de escrita do tipo da tarefa (boundaries): fora do limite, a entrega não segue
         const kind = plan.tasks[x.i]!.kind;
         if (kind === 'docs' || kind === 'test' || kind === 'review') {
           const atts = read((s) => s.listAttempts(x.taskId));

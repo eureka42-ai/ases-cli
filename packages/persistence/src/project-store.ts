@@ -947,7 +947,7 @@ export class ProjectStore {
     if (!c.targets.includes(target)) throw new StoreError('CHANGE_REQUIRED', `${changeId} does not cite ${target}`);
   }
 
-  /** PHASE-25 (lições do ESAA): uma lição nasce PROPOSED e só entra nas instruções das IAs depois que uma pessoa a aprova. */
+  /** PHASE-25 (lições): uma lição nasce PROPOSED e só entra nas instruções das IAs depois que uma pessoa a aprova. */
   addLesson(i: { text: string; source?: string }): string {
     if (!i.text.trim()) throw new StoreError('INVALID_INPUT', 'lesson text is required');
     return this.inWriteTx(() => {
@@ -972,7 +972,7 @@ export class ProjectStore {
   }
 
   /**
-   * PHASE-26 (verify/replay do ESAA): refaz o estado de fases, tarefas e lições a partir dos eventos e compara com o banco;
+   * PHASE-26 (verify/replay): refaz o estado de fases, tarefas e lições a partir dos eventos e compara com o banco;
    * também confere a sequência e o hash de cada evento. Itens importados do legado sem eventos não têm o que conferir.
    */
   verifyState(o: { pin?: { seq: number; hash: string } } = {}): { events: number; checked: number; problems: string[]; head: { seq: number; hash: string } } {
@@ -1021,7 +1021,7 @@ export class ProjectStore {
     return { events, checked, problems, head: this.chainHead() };
   }
 
-  /** PHASE-27 (issues do ESAA): problema com sintoma e passos para reproduzir; só uma pessoa o dá por resolvido. */
+  /** PHASE-27 (issues): problema com sintoma e passos para reproduzir; só uma pessoa o dá por resolvido. */
   reportIssue(i: { title: string; symptom: string; repro?: string; taskId?: string }): string {
     if (!i.title.trim() || !i.symptom.trim()) throw new StoreError('INVALID_INPUT', 'issue title and symptom are required');
     return this.inWriteTx(() => {

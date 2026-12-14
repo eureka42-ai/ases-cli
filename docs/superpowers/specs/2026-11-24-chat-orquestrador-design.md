@@ -174,7 +174,7 @@ O plano mestre já previa esse chat. Ele ficou sem fase marcada para fazer (AER-
 - **Comando `/sobre`** (alias `/about`) no `ases`, e `ases about` / `ases-tar --about` fora da sessão:
   ```
   ⌘ Eureka42 · ASES Engineering Runtime (AER) <versão>
-  O Eureka42 é uma iniciativa dos Professores Raul el Greco, Giuseppe Favato e Elzo Brito.
+  O Eureka42 é uma iniciativa dos Professores Raul el Greco e Giuseppe Favato.
   eureka42.org · Licença CC BY-NC-ND 4.0
   ```
   O texto é o literal do responsável. A grafia dos nomes deve ser confirmada antes do release.
