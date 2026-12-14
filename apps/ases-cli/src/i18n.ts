@@ -90,6 +90,11 @@ export const CMD_NAMES: Record<string, { en: string; es: string }> = {
   '/passaporte': { en: '/passport', es: '/pasaporte' },
   '/conformidade': { en: '/compliance', es: '/conformidad' },
   '/hooks': { en: '/hooks', es: '/hooks' },
+  '/busca': { en: '/search', es: '/buscar' },
+  '/indice': { en: '/index', es: '/indice' },
+  '/simbolo': { en: '/symbol', es: '/simbolo' },
+  '/impacto': { en: '/impact', es: '/impacto' },
+  '/grafo': { en: '/graph', es: '/grafo' },
   '/sair': { en: '/exit', es: '/salir' },
 };
 
@@ -129,6 +134,7 @@ add('menu./problemas', 'problemas registrados e como reproduzir', 'reported prob
 add('menu./metricas', 'quanto cada IA rende neste projeto', 'how each AI performs in this project', 'cuánto rinde cada IA en este proyecto');
 add('menu./verificar', 'confere o projeto contra o histórico', 'checks the project against its history', 'verifica el proyecto contra el historial');
 add('menu./sobre', 'quem faz o Eureka42', 'who makes Eureka42', 'quién hace Eureka42');
+add('menu./busca', 'busca no código com arquivo:linha (também /simbolo, /impacto, /grafo, /indice)', 'search the code with file:line (also /symbol, /impact, /graph, /index)', 'busca en el código con archivo:línea (también /simbolo, /impacto, /grafo, /indice)');
 add('menu./hooks', 'scripts do projeto em eventos (antes do merge, do teste…), aprovados por hash', 'project scripts on events (before merge, test…), approved by hash', 'scripts del proyecto en eventos (antes del merge, test…), aprobados por hash');
 add('menu./conformidade', 'rastreabilidade e estado de cada requisito (PASS/FAIL/BLOCKED/UNKNOWN)', 'traceability and status of each requirement (PASS/FAIL/BLOCKED/UNKNOWN)', 'trazabilidad y estado de cada requisito (PASS/FAIL/BLOCKED/UNKNOWN)');
 add('menu./passaporte', 'exporta/importa o contexto para outra IA ou máquina', 'export/import the context for another AI or machine', 'exporta/importa el contexto para otra IA o máquina');

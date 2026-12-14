@@ -1,6 +1,6 @@
 # STATUS
 
-Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1367 (ApprovalGranted, 2026-12-14T16:25:31.034Z)
+Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1410 (ApprovalGranted, 2026-12-14T16:28:45.887Z)
 
 ## Fases
 | Fase | Título | Estado |
@@ -43,6 +43,7 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | PHASE-36 | EVO-05: Smart Merge e integração verificável | COMPLETED |
 | PHASE-37 | EVO-06: Evidence Engine e revisão crítica | COMPLETED |
 | PHASE-38 | EVO-07: lifecycle, skills e extensões | RUNNING |
+| PHASE-39 | EVO-08: Code Intelligence e busca contextual | COMPLETED |
 
 ## Tarefas
 | Tarefa | Fase | Título | Estado | Último teste | Evidência |
@@ -184,5 +185,9 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | TAR-0135 | PHASE-38 | EVR-030 Skills: sugestão por tarefa, aplicação explícita | COMPLETED | — | .ases/evidence/PHASE-38-EVO-07-verify.md |
 | TAR-0136 | PHASE-38 | EVR-031 hooks aprovados por hash, isolados, fail-closed e revogáveis | COMPLETED | — | .ases/evidence/PHASE-38-EVO-07-verify.md |
 | TAR-0137 | PHASE-38 | EVR-032 catálogo comunitário opcional no eureka42.org | BLOCKED | — | — |
+| TAR-0138 | PHASE-39 | EVR-033 índice local incremental por hash do git | COMPLETED | — | .ases/evidence/PHASE-39-EVO-08-verify.md |
+| TAR-0139 | PHASE-39 | EVR-034 grafo requisito-código (extraído x manual) | COMPLETED | — | .ases/evidence/PHASE-39-EVO-08-verify.md |
+| TAR-0140 | PHASE-39 | EVR-035 recuperação com citação arquivo:linha:hash e invalidação por mudança | COMPLETED | — | .ases/evidence/PHASE-39-EVO-08-verify.md |
+| TAR-0141 | PHASE-39 | EVR-036 comandos de busca, símbolo, impacto e grafo; exclusão de segredos | COMPLETED | — | .ases/evidence/PHASE-39-EVO-08-verify.md |
 
 COMPLETED exige evidência ou test run aprovado (o engine recusa o contrário). NOT_RUN ≠ PASS.

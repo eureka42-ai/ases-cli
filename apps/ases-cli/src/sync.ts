@@ -24,7 +24,7 @@ export const CLOUD_BASE = PROJECTS_DIR_NAME;
 /** Tópico que marca no GitHub os repositórios que são projetos do ASES (para listar na outra máquina). */
 export const GITHUB_TOPIC = 'ases-project';
 /** Estado local que não viaja: banco vivo, IPC, worktrees das tarefas, dependências instaladas. */
-export const CLOUD_EXCLUDES = ['.ases/db/**', '.ases/ipc/**', '.ases/runtime/**', '.ases/locks/**', '.ases/worktrees/**', '.ases/backups/**', 'node_modules/**'];
+export const CLOUD_EXCLUDES = ['.ases/db/**', '.ases/ipc/**', '.ases/runtime/**', '.ases/locks/**', '.ases/worktrees/**', '.ases/backups/**', '.ases/index/**', 'node_modules/**'];
 
 /**
  * PHASE-33 (S2): segredos nunca saem da máquina pelo /sincronizar (nem para o GitHub, nem para a nuvem), mesmo fora do

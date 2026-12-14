@@ -44,7 +44,7 @@ export const CHAT_ALIASES: Record<string, string> = {
 };
 
 /** Comandos do menu do `/` (nome interno em português; o menu mostra o nome no idioma atual). */
-const MENU_CMDS = ['/ajuda', '/iniciar-projeto', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/modelo', '/config', '/sincronizar', '/conectar', '/atualizar', '/licoes', '/problemas', '/metricas', '/verificar', '/conformidade', '/hooks', '/passaporte', '/fila', '/sobre', '/sair'];
+const MENU_CMDS = ['/ajuda', '/iniciar-projeto', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/modelo', '/config', '/sincronizar', '/conectar', '/atualizar', '/licoes', '/problemas', '/metricas', '/verificar', '/conformidade', '/hooks', '/busca', '/passaporte', '/fila', '/sobre', '/sair'];
 
 export interface MenuItem { cmd: string; name: string; desc: string }
 export const slashMenu = (): MenuItem[] => MENU_CMDS.map((cmd) => ({ cmd, name: cmdName(cmd), desc: t(`menu.${cmd}`) }));
@@ -83,7 +83,7 @@ export const chatHelp = (): string => [
   t('help.advanced'),
 ].join('\n');
 
-export const CHAT_COMMANDS = new Set(['/modelo', '/ajuda', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/config', '/sobre', '/sair', '/atualizar', '/sincronizar', '/conectar', '/licao', '/licoes', '/verificar', '/metricas', '/problema', '/problemas', '/fila', '/passaporte', '/conformidade', '/hooks']);
+export const CHAT_COMMANDS = new Set(['/modelo', '/ajuda', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/config', '/sobre', '/sair', '/atualizar', '/sincronizar', '/conectar', '/licao', '/licoes', '/verificar', '/metricas', '/problema', '/problemas', '/fila', '/passaporte', '/conformidade', '/hooks', '/indice', '/busca', '/simbolo', '/impacto', '/grafo']);
 
 /** `12` → `TAR-0012`; `TAR-0012` fica igual. */
 export function resolveTaskRef(ref: string): string {
@@ -165,6 +165,42 @@ export async function handleChat(engine: Engine, cmd: string, args: string[], ad
       return a === 'avançado' || a === 'avancado' || a === 'advanced' || a === 'avanzado' ? advancedHelp() : chatHelp();
     case '/sobre':
       return aboutText(VERSIONS.app);
+    case '/indice':
+    case '/busca':
+    case '/simbolo':
+    case '/impacto':
+    case '/grafo': {
+      // PHASE-39 (EVO-08): índice local do código, incremental pelo hash do git; nada sai da máquina
+      const ci = await import('./code-index.ts');
+      if (cmd === '/indice' && a === 'apagar') {
+        const { rmSync } = await import('node:fs');
+        rmSync(path.join(engine.projectRoot, '.ases', 'index'), { recursive: true, force: true });
+        return 'índice apagado (é só um cache local; volta a ser montado quando você usar /busca, /simbolo, /impacto ou /grafo)';
+      }
+      const t0 = Date.now();
+      const { index, reread, removed } = ci.updateIndex(engine.projectRoot);
+      const files = Object.keys(index.files).length;
+      const cite = (h: { file: string; line: number; blob: string }) => `${h.file}:${h.line} @${h.blob.slice(0, 8)}`;
+      if (cmd === '/indice') return `índice: ${files} arquivo(s), ${Object.values(index.files).reduce((n, e) => n + e.symbols.length, 0)} símbolo(s) · relidos ${reread}, removidos ${removed} · ${Date.now() - t0} ms · commit ${index.commit?.slice(0, 12) ?? '—'} · /indice apagar remove`;
+      const q = [a, b, ...rest].filter(Boolean).join(' ');
+      if (!q) return `uso: ${cmd} <${cmd === '/grafo' ? 'REQ-…' : cmd === '/impacto' ? 'caminho/do/arquivo' : 'texto'}>`;
+      if (cmd === '/busca') {
+        const hits = ci.search(engine.projectRoot, index, q);
+        return hits.length ? [`${hits.length} resultado(s) para "${q}" (arquivo:linha @hash):`, ...hits.map((h) => `  ${cite(h)}  ${h.text}`)].join('\n') : `nada encontrado para "${q}"`;
+      }
+      if (cmd === '/simbolo') {
+        const s = ci.findSymbol(index, q);
+        return s.length ? s.map((x) => `  ${x.kind.padEnd(8)} ${x.name}  ${cite(x)}`).join('\n') : `símbolo não encontrado: ${q}`;
+      }
+      if (cmd === '/impacto') {
+        const who = ci.importers(index, q.replace(/^\.\//, ''));
+        return who.length ? [`quem importa ${q} (${who.length}):`, ...who.map((f) => `  ${f}`)].join('\n') : `nenhum arquivo importa ${q} (busca por import relativo)`;
+      }
+      const refs = ci.requirementRefs(index, q.toUpperCase());
+      const tasks = engine.store.listTasks().filter((t) => t.reqs.includes(q.toUpperCase()));
+      return [`${q.toUpperCase()} no código (citado no texto, extraído): ${refs.length ? '' : 'nenhuma citação'}`, ...refs.map((r) => `  ${cite(r)}`),
+        `${q.toUpperCase()} nas tarefas (ligação manual): ${tasks.length ? tasks.map((t) => `${t.id} ${t.state}`).join(', ') : 'nenhuma'}`].join('\n');
+    }
     case '/hooks': {
       // PHASE-38 (EVR-029/031): hooks do projeto (.ases/hooks.json), só rodam aprovados pelo hash exato
       const { HOOK_EVENTS, HOOKS_SCHEMA, hookStates } = await import('@aer/scheduler');

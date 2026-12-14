@@ -146,6 +146,7 @@ Digite `/` no `ases` para abrir o menu. Cada comando em português tem o equival
 | `/aceitar` | integra só depois de juntar e testar o conjunto numa cópia à parte | `/aceitar TAR-… --arquivos a,b` | aceita só alguns arquivos da tarefa |
 | `/conformidade` | estado de cada requisito com prova do runtime (PASS/FAIL/BLOCKED/UNKNOWN) | `/review TAR-… <ia> --perfil segurança` | revisão crítica; achado CRÍTICO bloqueia o aceite |
 | `/hooks` | scripts do projeto antes do merge, do teste, da tarefa… (aprovados por hash, podem vetar) | `/ext sugerir TAR-…` | Skills aprovadas que combinam com a tarefa |
+| `/busca <texto>` | busca no código com `arquivo:linha` (também `/simbolo`, `/impacto`, `/grafo REQ-…`) | `/indice` | índice local, incremental, fora do git |
 
 Digitando `/` e um espaço depois de qualquer comando, a TUI mostra as opções do argumento (IAs, tarefas, fases, estados, subcomandos): ↑↓ escolhe, Tab completa, Enter completa e executa.
 

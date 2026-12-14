@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0141",
+  "phaseId": "PHASE-39",
+  "title": "EVR-036 comandos de busca, símbolo, impacto e grafo; exclusão de segredos",
+  "state": "COMPLETED",
+  "version": 9,
+  "reqs": [
+    "AER-REQ-286"
+  ],
+  "dependsOn": [],
+  "evidence": [
+    {
+      "path": ".ases/evidence/PHASE-39-EVO-08-verify.md",
+      "sha256": "0ec7581e404e6a01c542a7d1b229c77b38c370c0e2224543c97e7c22ac76f933"
+    }
+  ],
+  "lastTest": null
+}

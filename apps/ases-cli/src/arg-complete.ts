@@ -36,6 +36,7 @@ const SPECS: Record<string, Pos[]> = {
   '/ia': [providers],
   '/modelo': [providers, opts('padrão')],
   '/fila': [opts('reenviar', 'limpar')],
+  '/indice': [opts('apagar')],
   '/hooks': [opts('aprovar', 'revogar'), (c, p) => (p[0] === 'aprovar' || p[0] === 'revogar' ? (c.hooks ?? []).map((value) => ({ value })) : [])],
   '/passaporte': [opts('exportar', 'importar'), (c, p) => (p[0] === 'importar' ? (c.passports ?? []).map((value) => ({ value })) : [])],
   '/verificar': [opts('fixar')],

@@ -1,5 +1,10 @@
 # AER 1.x: notas de versão
 
+## Ainda não publicado (PHASE-39 / EVO-08): busca e mapa do código
+- **`/busca <texto>`**, **`/simbolo <nome>`**, **`/impacto <arquivo>`** (quem importa) e **`/grafo REQ-…`** (onde o requisito é citado no código × quais tarefas o cobrem). Todo resultado cita `arquivo:linha @hash`.
+- **Índice local e incremental** (`/indice` mostra, `/indice apagar` remove): usa o hash que o git já calcula; arquivo que não mudou nem é lido. No próprio AER: 315 arquivos em 100 ms na primeira vez e 19 ms depois.
+- Só arquivos versionados; nunca segredos, binários, arquivos acima de 1 MB nem `.ases/`. O índice fica em `.ases/index/`, fora do git e da nuvem. Nada sai da máquina (ADR-0022).
+
 ## Ainda não publicado (PHASE-38 / EVO-07): hooks e skills
 - **Hooks de ciclo de vida** em `.ases/hooks.json` (`aer-hooks/1`): scripts do projeto que rodam em BeforePlan, BeforeTask, BeforeTest, BeforeReview, BeforeMerge (podem **vetar**) e AfterTask, OnProviderFailure (só registram). Sempre argv, nunca shell.
 - **Nada roda sem aprovação:** `/hooks` lista; `/hooks aprovar <id>` fixa o hash exato da declaração e do script; se qualquer um mudar, o hook volta a PENDENTE. `/hooks revogar <id>` desliga.

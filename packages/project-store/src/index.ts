@@ -92,7 +92,7 @@ export function initProject(root: string, adapter: PlatformAdapter, name = path.
     writeIfAbsent(p.manifest, json(ManifestSchema.parse(manifest)), created, root);
   }
   writeIfAbsent(path.join(p.ases, 'VERSION'), `${VERSIONS.projectSchema}\n`, created, root);
-  writeIfAbsent(path.join(p.ases, '.gitignore'), '# estado privado (MD mestre §4.3)\ndb/\nipc/\nruntime/\nlocks/\nworktrees/\nbackups/\n', created, root);
+  writeIfAbsent(path.join(p.ases, '.gitignore'), '# estado privado (MD mestre §4.3)\ndb/\nipc/\nruntime/\nlocks/\nworktrees/\nindex/\nbackups/\n', created, root);
   writeIfAbsent(path.join(p.ases, 'CONFIG.json'), json({
     schemaVersion: 1, project: { name, locale: 'pt-BR' },
     security: { defaultPolicy: 'deny-unclassified', storeRawPrompts: false, allowOutsideRepo: false },
