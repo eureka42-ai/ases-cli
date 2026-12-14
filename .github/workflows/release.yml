@@ -1,0 +1,51 @@
+# Publicação no npm por trusted publishing (OIDC): sem token nem código 2FA guardado no repositório.
+# Pré-requisito único, feito por uma pessoa em npmjs.com (pacote @eureka42-ai/aer → Settings → Trusted Publisher):
+# GitHub Actions, organização/usuário eureka42-ai, repositório ases-cli, workflow release.yml.
+# Só roda à mão (Actions → release → Run workflow) e só publica uma tag vX.Y.Z que bate com o package.json.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'tag já enviada ao GitHub, por exemplo v1.9.1'
+        required: true
+
+permissions:
+  contents: read
+  id-token: write # OIDC para o npm (trusted publishing) e procedência (provenance)
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: tag no formato vX.Y.Z (antes de qualquer uso)
+        run: '[[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "tag inválida: $TAG"; exit 1; }'
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+          registry-url: 'https://registry.npmjs.org'
+      # trusted publishing exige npm 11.5.1 ou mais novo
+      - run: npm install -g npm@^11.5.1
+      - name: a tag bate com a versão do pacote
+        run: |
+          v="v$(node -p "require('./package.json').version")"
+          [ "$v" = "$TAG" ] || { echo "tag $TAG diferente do package.json $v"; exit 1; }
+      - run: npm ci
+      - name: lint + typecheck + build + testes
+        run: npm run verify
+      - name: pacote único e instalação de teste
+        run: |
+          node scripts/pack.mjs
+          node scripts/pack-smoke.mjs
+      - name: publicar no npm (com procedência)
+        run: npm publish ".pack/eureka42-ai-aer-${TAG#v}.tgz" --access public --provenance
