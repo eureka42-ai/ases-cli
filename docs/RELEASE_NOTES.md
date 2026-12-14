@@ -1,5 +1,11 @@
 # AER 1.x: notas de versão
 
+## Ainda não publicado (PHASE-35 / EVO-04): scheduler com histórico e orçamento
+- **Escolha de IA pelo histórico, por tipo de tarefa:** entre as IAs igualmente ocupadas, vence a de melhor desempenho em code, test, docs, review… (acertos suavizados, refações pesam contra). Com menos de 3 tentativas naquele tipo, a escolha é neutra. Não existe mais ordem fixa por marca. O plano explica cada escolha ("codex: melhor histórico em code (5 de 5 tentativas ok, 0 refações)").
+- **Orçamento por plano:** `/config orçamento tentativas|tokens|minutos <n|off>`. Ao atingir o limite, o plano não faz nova troca, refação nem libera tarefa dependente (`BUDGET_EXCEEDED`). O resumo mostra o consumo; IA que não informa tokens aparece como **UNKNOWN**, nunca como zero.
+- **Contas compartilhadas:** `/config conta <ia> <grupo>` (ex.: OpenCode usando a conta da Anthropic). Quando a cota de uma conta acaba, a troca automática não passa para outra IA da mesma conta.
+- **Caminho crítico** no `/schedule`: a maior cadeia de dependências que ainda falta.
+
 ## Ainda não publicado (PHASE-34 / EVO-03): passaporte de contexto
 - **`/passaporte`** mostra o que seria levado; **`/passaporte exportar`** grava um arquivo em `.ases/passports/` com tarefas, critérios de aceite, decisões, lições aprovadas, problemas abertos, testes e os arquivos recentes (só caminho e hash, nunca conteúdo), além de um resumo da conversa marcado como não normativo.
 - **`/passaporte importar <arquivo>`** em outra máquina ou com outra IA principal: confere integridade (SHA-256 por seção e do pacote), esquema, tamanho (até 1 MB) e caminhos (sem `..`, sem segredos). Recusa o que foi alterado depois de exportado. Aponta o que mudou desde a exportação (commit e arquivos).

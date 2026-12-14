@@ -199,9 +199,13 @@ export interface ChatConfig {
   testCommand?: string[];
   /** IAs com consentimento gravado (`/config consentir <ia> --save`) */
   consent: string[];
+  /** PHASE-35 (EVR-019): orçamento de cada plano; ausente = sem limite além dos de sempre (2 trocas, 2 refações) */
+  budget?: { attempts?: number; tokens?: number; minutes?: number };
+  /** PHASE-35 (EVR-020): grupo de conta declarado por IA (ex.: opencode usando a conta da Anthropic = "anthropic") */
+  accounts?: Record<string, string>;
 }
 type ChatKey = keyof ChatConfig;
-const CHAT_KEYS: ChatKey[] = ['main', 'mode', 'limits', 'crossReview', 'testCommand', 'consent'];
+const CHAT_KEYS: ChatKey[] = ['main', 'mode', 'limits', 'crossReview', 'testCommand', 'consent', 'budget', 'accounts'];
 
 function readChat(file: string): Partial<ChatConfig> {
   if (!existsSync(file)) return {};
@@ -240,6 +244,16 @@ function readChat(file: string): Partial<ChatConfig> {
   if (o.consent !== undefined) {
     if (!Array.isArray(o.consent) || o.consent.some((x) => typeof x !== 'string')) throw bad('consent', 'must be a list of provider ids');
     out.consent = o.consent as string[];
+  }
+  if (o.budget !== undefined) {
+    const b = o.budget as Record<string, unknown>;
+    const okN = (v: unknown, max: number) => v === undefined || (Number.isInteger(v) && (v as number) >= 1 && (v as number) <= max);
+    if (!b || typeof b !== 'object' || Array.isArray(b) || Object.keys(b).some((k) => !['attempts', 'tokens', 'minutes'].includes(k)) || !okN(b.attempts, 100) || !okN(b.tokens, 100_000_000) || !okN(b.minutes, 1440)) throw bad('budget', 'must be { attempts?: 1..100, tokens?: 1..1e8, minutes?: 1..1440 }');
+    out.budget = b as NonNullable<ChatConfig['budget']>;
+  }
+  if (o.accounts !== undefined) {
+    if (!o.accounts || typeof o.accounts !== 'object' || Object.values(o.accounts).some((v) => typeof v !== 'string' || !/^[a-z0-9][a-z0-9._-]{0,40}$/.test(v as string))) throw bad('accounts', 'must map provider → account group (a-z, 0-9, . _ -)');
+    out.accounts = o.accounts as Record<string, string>;
   }
   return out;
 }

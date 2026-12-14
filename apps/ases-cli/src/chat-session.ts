@@ -221,6 +221,7 @@ export class ChatSession {
       planId, ready,
       main: c.main, limits: cfg.limits, crossReview: cfg.crossReview, ...(cfg.testCommand ? { testCommand: cfg.testCommand } : {}), testsApproved: this.testApproved(cfg.testCommand),
       platform: this.engine.platform, signal, controllers, modelFor: (p: string) => withModel(p, chosenModels()), ...(this.events.onProgress ? { onProgress: this.events.onProgress } : {}),
+      ...(cfg.budget ? { budget: cfg.budget } : {}), ...(cfg.accounts ? { accounts: cfg.accounts } : {}),
     }));
     const summary = await this.send(summaryMessage(result));
     return { result, summary };

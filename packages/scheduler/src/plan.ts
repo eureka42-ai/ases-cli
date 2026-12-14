@@ -72,3 +72,24 @@ export function plan(tasks: TaskRow[], leases: Lease[]): { eligible: Candidate[]
   });
   return { eligible, waiting };
 }
+
+/**
+ * PHASE-35 (EVR-018): caminho crítico das tarefas em aberto — a maior cadeia de dependências que ainda falta (peso 1 por
+ * tarefa; sem estimativa de duração inventada). Ciclos já são recusados na criação da dependência.
+ */
+export function criticalPath(tasks: readonly { id: string; state: string; dependsOn: readonly string[] }[]): string[] {
+  const open = new Map(tasks.filter((t) => t.state !== 'COMPLETED' && t.state !== 'CANCELLED').map((t) => [t.id, t]));
+  const memo = new Map<string, string[]>();
+  const longest = (id: string, seen: Set<string>): string[] => {
+    if (memo.has(id)) return memo.get(id)!;
+    if (seen.has(id)) return [id]; // defesa: ciclo (não deveria existir)
+    seen.add(id);
+    const deps = (open.get(id)?.dependsOn ?? []).filter((d) => open.has(d)).map((d) => longest(d, seen));
+    const best = deps.reduce<string[]>((a, b) => (b.length > a.length ? b : a), []);
+    seen.delete(id);
+    const r = [...best, id];
+    memo.set(id, r);
+    return r;
+  };
+  return [...open.keys()].sort().map((id) => longest(id, new Set())).reduce<string[]>((a, b) => (b.length > a.length ? b : a), []);
+}

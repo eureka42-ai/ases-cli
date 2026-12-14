@@ -46,3 +46,4 @@ export function metricsText(events: EventEnvelope[]): string {
     return `  ${r.provider} · ${r.attempts} tentativa(s) · ${done ? Math.round((r.ok / done) * 100) : 0}% ok · ${r.reworks} refação(ões) · média ${r.avgSeconds} s · ${n(r.tokens)} tokens`;
   })].join('\n');
 }
+

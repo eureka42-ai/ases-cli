@@ -83,6 +83,22 @@ describe('plan execution and quality loop (PHASE-18, TAR-0085)', () => {
     expect(s.listArtifacts(r.tasks[0]!.taskId).some((a) => a.relativePath.startsWith('.ases/handoffs/'))).toBe(true);
   });
 
+  it('same declared account: a rate-limit does not swap to an IA of the same account (PHASE-35, EVR-020)', async () => {
+    const { run } = await setup([task('A', 'simulator-2:rate-limit')]);
+    const r = await run({ accounts: { 'simulator-2': 'conta-x', 'simulator-3': 'conta-x' } });
+    expect(r.tasks[0]).toMatchObject({ provider: 'simulator-2', swaps: 0 });
+    expect(r.tasks[0]!.reason).toMatch(/^RATE_LIMITED/);
+  });
+
+  it('budget: once the plan used its attempts there is no swap; usage reports UNKNOWN tokens, never 0 (PHASE-35, EVR-019)', async () => {
+    const { run } = await setup([task('A', 'simulator-2:rate-limit')]);
+    const r = await run({ budget: { attempts: 1 } });
+    expect(r.tasks[0]).toMatchObject({ swaps: 0 });
+    expect(r.tasks[0]!.reason).toBe('BUDGET_EXCEEDED: 1 tentativa(s) de 1');
+    expect(r.usage).toMatchObject({ attempts: 1 });
+    expect(summaryMessage(r)).toMatch(/consumo: 1 tentativa\(s\)/);
+  });
+
   it('cross review runs with a non-author IA and records the verdict', async () => {
     const { s, run } = await setup([task('A', 'simulator-2')]);
     const r = await run({ crossReview: true });

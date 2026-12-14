@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0123",
+  "phaseId": "PHASE-35",
+  "title": "EVR-018 caminho crítico no /schedule",
+  "state": "COMPLETED",
+  "version": 9,
+  "reqs": [
+    "AER-REQ-268"
+  ],
+  "dependsOn": [],
+  "evidence": [
+    {
+      "path": ".ases/evidence/PHASE-35-EVO-04-verify.md",
+      "sha256": "3dac3459c67ea099d089a75b66b9dfaf3929b82f2b10e999749beaca9dc58d42"
+    }
+  ],
+  "lastTest": null
+}

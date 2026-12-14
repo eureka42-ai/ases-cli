@@ -1,6 +1,6 @@
 # STATUS
 
-Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1196 (ApprovalGranted, 2026-12-14T12:16:03.946Z)
+Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1238 (ApprovalGranted, 2026-12-14T12:23:24.579Z)
 
 ## Fases
 | Fase | Título | Estado |
@@ -39,6 +39,7 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | PHASE-32 | EVO-02: experiência fluida no terminal | RUNNING |
 | PHASE-33 | Correções de segurança S2 e S3; Codex 0.177 | COMPLETED |
 | PHASE-34 | EVO-03: Context Passport e continuidade | COMPLETED |
+| PHASE-35 | EVO-04: scheduler adaptativo, DAG e orçamento | COMPLETED |
 
 ## Tarefas
 | Tarefa | Fase | Título | Estado | Último teste | Evidência |
@@ -164,5 +165,9 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | TAR-0119 | PHASE-34 | EVR-014 compactação por prioridade dentro do limite | COMPLETED | — | .ases/evidence/PHASE-34-EVO-03-verify.md |
 | TAR-0120 | PHASE-34 | EVR-015 exportar/importar com validação de esquema, integridade, caminhos e segredos | COMPLETED | — | .ases/evidence/PHASE-34-EVO-03-verify.md |
 | TAR-0121 | PHASE-34 | EVR-016 retomada entre IAs/máquinas e contexto desatualizado | COMPLETED | — | .ases/evidence/PHASE-34-EVO-03-verify.md |
+| TAR-0122 | PHASE-35 | EVR-017 escolha de IA pelo histórico por tipo de tarefa, sem ranking por marca | COMPLETED | — | .ases/evidence/PHASE-35-EVO-04-verify.md |
+| TAR-0123 | PHASE-35 | EVR-018 caminho crítico no /schedule | COMPLETED | — | .ases/evidence/PHASE-35-EVO-04-verify.md |
+| TAR-0124 | PHASE-35 | EVR-019 orçamento por plano (tentativas, tokens, minutos; UNKNOWN não é zero) | COMPLETED | — | .ases/evidence/PHASE-35-EVO-04-verify.md |
+| TAR-0125 | PHASE-35 | EVR-020 troca por cota respeita conta compartilhada declarada | COMPLETED | — | .ases/evidence/PHASE-35-EVO-04-verify.md |
 
 COMPLETED exige evidência ou test run aprovado (o engine recusa o contrário). NOT_RUN ≠ PASS.

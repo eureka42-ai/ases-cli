@@ -4,7 +4,7 @@ import path from 'node:path';
 import { createRestorePoint, markTurnEnd, repoRoot, resolveInside, turnDiff } from '@aer/git-bridge';
 import type { ChatMessageRow, PhaseRow, TaskRow } from '@aer/persistence';
 import { redactText, type AgentStreamEvent } from '@aer/provider-sdk';
-import { assignProviders, extractLessons, parseMainReply } from './chat-plan.ts';
+import { assignProviders, extractLessons, parseMainReply, providerHistory } from './chat-plan.ts';
 import { lessonsBlock } from './continuity.ts';
 import { parseProviderSpec, type WorkerDeps } from './worker.ts';
 
@@ -194,7 +194,9 @@ export async function runChatTurn(d: WorkerDeps, o: { conversationId: string; me
   if (!parsed.plan) return { ok: true, reply: parsed.reply, ...(restore ? { restore } : {}) };
   const busy: Record<string, number> = {};
   for (const t of read((s) => s.listTasks())) if (t.provider && ['RESERVED', 'RUNNING'].includes(t.state)) busy[t.provider.split(':')[0]!] = (busy[t.provider.split(':')[0]!] ?? 0) + 1;
-  const a = assignProviders(parsed.plan, { ready: o.ready, main: o.main, busy, limits: o.limits ?? {}, consented: d.consented ? new Set(d.consented) : new Set() });
+  // PHASE-35 (EVR-017): o histórico por tipo de tarefa entra na escolha (explicada no plano)
+  const perKind = providerHistory(read((s) => s.eventsSince(0, 1_000_000)));
+  const a = assignProviders(parsed.plan, { ready: o.ready, main: o.main, busy, limits: o.limits ?? {}, consented: d.consented ? new Set(d.consented) : new Set(), history: perKind });
   const planId = d.mutate((s) => s.proposePlan(cnv, a.tasks, a.reasons));
   return { ok: true, reply: parsed.reply, planId, ...(restore ? { restore } : {}) };
 }

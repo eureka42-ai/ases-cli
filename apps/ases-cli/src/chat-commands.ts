@@ -4,7 +4,7 @@ import { VERSIONS } from '@aer/contracts';
 import { repoRoot } from '@aer/git-bridge';
 import { aboutText, LOGO_MODES, THEME_CHOICES } from '@aer/branding';
 import type { PlanRow, PlannedTask } from '@aer/persistence';
-import { saveChatConfig, saveUiConfig, setLanguagePreference, setUpdatePrefs, updatePrefs, type ChatMode } from '@aer/project-store';
+import { chatConfig, saveChatConfig, saveUiConfig, setLanguagePreference, setUpdatePrefs, updatePrefs, type ChatMode } from '@aer/project-store';
 import type { ChatTurnResult, PlanResult } from '@aer/scheduler';
 import { ChatSession, decidePlanMode } from './chat-session.ts';
 import { changesText } from './chat-format.ts';
@@ -433,6 +433,37 @@ function config(engine: Engine, chat: ChatSession, a: string, b: string, rest: s
       }
       chat.revokeConsent(b);
       return `${b} revogada: não roda mais sem nova autorização`;
+    case 'orcamento':
+    case 'orçamento': {
+      // PHASE-35 (EVR-019): orçamento de cada plano; UNKNOWN (IA que não informa tokens) nunca conta como zero
+      const keyMap: Record<string, 'attempts' | 'tokens' | 'minutes'> = { tentativas: 'attempts', tokens: 'tokens', minutos: 'minutes' };
+      const cur = { ...(chatConfig(root).budget ?? {}) };
+      if (!b) return `orçamento por plano: ${Object.keys(cur).length ? Object.entries(cur).map(([k, v]) => `${({ attempts: 'tentativas', tokens: 'tokens', minutes: 'minutos' } as Record<string, string>)[k]} ${v}`).join(' · ') : 'sem limite (além de 2 trocas e 2 refações por tarefa)'}\nuso: /config orçamento tentativas|tokens|minutos <n|off>`;
+      const k = keyMap[b];
+      const v = rest[0];
+      if (!k || !v) return 'uso: /config orçamento tentativas|tokens|minutos <n|off>';
+      if (v === 'off') delete cur[k];
+      else {
+        const n = Number(v);
+        const max = { attempts: 100, tokens: 100_000_000, minutes: 1440 }[k];
+        if (!Number.isInteger(n) || n < 1 || n > max) return `valor inválido para ${b}: use 1..${max} ou off`;
+        cur[k] = n;
+      }
+      saveChatConfig('project', root, { budget: cur });
+      return `orçamento de ${b}: ${v === 'off' ? 'sem limite' : v} (vale para os próximos planos)`;
+    }
+    case 'conta': {
+      // PHASE-35 (EVR-020): IAs que usam a mesma conta (cota) não se substituem quando a cota acaba
+      const accounts = { ...(chatConfig(root).accounts ?? {}) };
+      if (!b) return Object.keys(accounts).length ? `contas declaradas: ${Object.entries(accounts).map(([p, g]) => `${p}=${g}`).join(' · ')}` : 'nenhuma conta compartilhada declarada · uso: /config conta <ia> <grupo|nenhum> (ex.: /config conta opencode anthropic)';
+      const g = rest[0];
+      if (!(b in engine.providers) || !g) return 'uso: /config conta <ia> <grupo|nenhum>';
+      if (g === 'nenhum' || g === 'none') delete accounts[b];
+      else if (!/^[a-z0-9][a-z0-9._-]{0,40}$/.test(g)) return 'grupo inválido: use letras minúsculas, números, . _ -';
+      else accounts[b] = g;
+      saveChatConfig('global', undefined, { accounts });
+      return g === 'nenhum' || g === 'none' ? `${b}: sem grupo de conta` : `${b} usa a conta "${g}": quando a cota dessa conta acabar, a troca automática não passa para outra IA da mesma conta (config pessoal)`;
+    }
     case 'limite': {
       const n = Number(rest[0]);
       if (!(b in engine.providers) || !Number.isInteger(n) || n < 1 || n > 8) return 'uso: /config limite <ia> <1..8> [--sim]';

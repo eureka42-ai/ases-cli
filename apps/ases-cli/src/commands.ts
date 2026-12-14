@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { PHASE_STATES, TASK_STATES, type PhaseState, type TaskState } from '@aer/contracts';
-import { plan } from '@aer/scheduler';
+import { criticalPath, plan } from '@aer/scheduler';
 import type { Engine } from './engine.ts';
 import { METHODOLOGY_COMMANDS, METHODOLOGY_HELP, handleMethodology } from './methodology-commands.ts';
 import { SECURITY_COMMANDS, SECURITY_HELP, handleSecurity } from './security-commands.ts';
@@ -162,6 +162,9 @@ function handleLineCore(engine: Engine, line: string, unicode = true): string | 
         ...r.eligible.map((c, i) => `${i + 1}. ${c.explanation}`),
         ...r.waiting.map((w) => `   ${w.taskId} espera: ${w.reason}`),
       ];
+      // PHASE-35 (EVR-018): a cadeia de dependências mais longa que ainda falta
+      const cp = criticalPath(s.listTasks());
+      if (cp.length > 1) lines.push(`caminho crítico (${cp.length} tarefas em sequência): ${cp.join(' → ')}`);
       return lines.length ? lines.join('\n') : 'nenhuma tarefa READY (use /task move TAR-XXXX READY)';
     }
     case '/run': {

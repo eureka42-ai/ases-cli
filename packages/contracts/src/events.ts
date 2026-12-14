@@ -22,6 +22,8 @@ export const EVENT_TYPES = [
   // PHASE-34 (EVO-03): Context Passport exportado/importado (o import não altera histórico nem permissões)
   'PassportExported',
   'PassportImported',
+  // PHASE-35 (EVO-04): tipo da tarefa do plano (code/test/docs/review/other), base do histórico por tipo
+  'TaskKindAssigned',
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
