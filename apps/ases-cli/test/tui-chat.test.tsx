@@ -67,6 +67,23 @@ describe('ases chat TUI (PHASE-18, TAR-0087)', () => {
     await e.stop();
   });
 
+  it('argument completion: /config mo + Tab → modo, then a + Enter runs /config modo auto (PHASE-32)', async () => {
+    const { e } = await project({ main: 'simulator', crossReview: false });
+    const r = await renderForTest(<UiContext.Provider value={ui()}><AsesApp engine={e} onExit={() => {}} /></UiContext.Provider>, 100, 30);
+    await until(r, (s) => s.includes('principal: simulator'));
+    await type(r, '/config mo');
+    await until(r, (s) => /› modo/.test(s));
+    await r.press(KEYS.tab);
+    await until(r, (s) => s.includes('/config modo ') && s.includes('hybrid'));
+    await type(r, 'a');
+    await r.press(KEYS.enter);
+    await until(r, (s) => s.includes('modo padrão: auto'));
+    await type(r, '/ia ');
+    await until(r, (s) => /› simulator/.test(s));
+    r.unmount();
+    await e.stop();
+  }, 60_000);
+
   it('Ctrl+K opens the palette; @ suggests AIs and Tab completes; history survives reopening; Ctrl+R searches (PHASE-32)', async () => {
     const { e } = await project({ main: 'simulator', crossReview: false });
     const app = () => <UiContext.Provider value={ui()}><AsesApp engine={e} onExit={() => {}} /></UiContext.Provider>;
@@ -94,7 +111,7 @@ describe('ases chat TUI (PHASE-18, TAR-0087)', () => {
   }, 60_000);
 
   it('typing / opens the menu and /a filters to /ajuda /aceitar /auto', async () => {
-    expect(filterMenu('/a').map((m) => m.cmd)).toEqual(['/ajuda', '/auto', '/aceitar', '/atualizar']);
+    expect(filterMenu('/a').map((m) => m.cmd)).toEqual(['/ajuda', '/auto', '/aceitar', '/atualizar', '/approval']);
     const { e } = await project({ main: 'simulator', crossReview: false });
     const r = await renderForTest(<UiContext.Provider value={ui()}><AsesApp engine={e} onExit={() => {}} /></UiContext.Provider>, 100, 30);
     await type(r, '/');

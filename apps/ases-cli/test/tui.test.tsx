@@ -58,7 +58,9 @@ describe('ases TUI (TAR-0017)', () => {
     await r.press(KEYS.backspace);
     expect(txt(r)).toMatch(/> \/statu█/);
     await r.press(KEYS.enter);
-    expect(txt(r)).toContain('comando desconhecido: /statu');
+    // PHASE-32: /status está no menu do / (comandos técnicos); Enter roda a opção destacada, não o texto incompleto
+    expect(txt(r).match(/projeto tui · seq/g)?.length).toBe(2);
+    expect(txt(r)).not.toContain('comando desconhecido');
     await type(r, 'olá agente');
     await r.press(KEYS.enter);
     expect(txt(r)).not.toContain('ainda não implementado'); // PHASE-18: texto livre vai para a IA principal

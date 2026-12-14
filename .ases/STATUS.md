@@ -1,6 +1,6 @@
 # STATUS
 
-Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1120 (ApprovalGranted, 2026-12-14T04:15:27.743Z)
+Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1130 (ApprovalGranted, 2026-12-14T11:28:25.757Z)
 
 ## Fases
 | Fase | Título | Estado |
@@ -155,5 +155,6 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | TAR-0112 | PHASE-32 | EVR-010 fila de mensagens que sobrevive a reinício (/fila) | COMPLETED | — | .ases/evidence/PHASE-32-EVO-02-r1-verify.md |
 | TAR-0113 | PHASE-32 | EVR-011 histórico persistente com busca Ctrl+R | COMPLETED | — | .ases/evidence/PHASE-32-EVO-02-r1-verify.md |
 | TAR-0114 | PHASE-32 | Segunda rodada: diff por arquivo/trecho, modos, notificações e anexos | PLANNED | — | — |
+| TAR-0115 | PHASE-32 | Autocompletar dos argumentos de todo /comando (chat e técnicos) | COMPLETED | — | .ases/evidence/PHASE-32-EVO-02-r1-verify.md |
 
 COMPLETED exige evidência ou test run aprovado (o engine recusa o contrário). NOT_RUN ≠ PASS.

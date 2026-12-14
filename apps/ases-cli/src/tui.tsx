@@ -2,7 +2,7 @@ import { Box, Text, render, useApp, useInput } from 'ink';
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { BrandHeader, HelpOverlay, KeyHints, Pane, StateText, StatusBadge, UiContext, symbols, useAccent, useTerminalSize, useUi, type Ui } from '@aer/tui-shared';
 import { handleLine } from './commands.ts';
-import { chatSession, filterMenu } from './chat-commands.ts';
+import { argCompletionFor, chatSession, filterMenu } from './chat-commands.ts';
 import { activityText, parseOutput, renderEntries, thinkingParts, type Color, type Entry, type Thinking } from './chat-format.ts';
 import { useNow } from './ticker.ts';
 import { onboarding } from './onboarding.ts';
@@ -30,7 +30,7 @@ const MAX_LOG = 1000;
 const KEYS: [string, string][] = [
   ['Enter', 'envia a mensagem à principal ou executa o /comando; com plano pendente e prompt vazio, executa o plano'],
   ['Ctrl+E / Ctrl+N', 'com plano pendente: editar o item 1 / descartar o plano'],
-  ['/', 'abre o menu de comandos (↑↓ escolhe, Tab completa)'],
+  ['/', 'abre o menu de comandos (↑↓ escolhe, Tab completa); depois do comando e de um espaço, as opções de cada argumento (Tab ou Enter escolhe)'],
   ['↑ ↓', 'histórico de comandos (prompt) / seleção (tarefas)'],
   ['Tab', 'alterna foco: prompt / tarefas'],
   ['Enter (tarefas)', 'mostra o detalhe da tarefa selecionada'],
@@ -59,6 +59,8 @@ export function AsesApp({ engine, onExit, sync, notice }: { engine: EngineLike; 
   // PHASE-32 (EVR-011): o histórico sobrevive ao fechar (fica em .ases/runtime, privado desta máquina)
   const [history, setHistory] = useState<string[]>(() => loadHistory(engine.projectRoot));
   const searchTerm = useRef<string | undefined>(undefined);
+  /** o usuário navegou na lista de argumentos (↑↓): Enter escolhe mesmo sem ter digitado nada */
+  const argNav = useRef(false);
   const [hIdx, setHIdx] = useState(-1);
   const [focus, setFocus] = useState<'prompt' | 'tasks'>('prompt');
   const [sel, setSel] = useState(0);
@@ -193,6 +195,32 @@ export function AsesApp({ engine, onExit, sync, notice }: { engine: EngineLike; 
       if (key.ctrl && ch === 'n') return run('/cancel');
       if (key.ctrl && ch === 'e') return setInput('/plano editar 1 provider=');
     }
+    // PHASE-32 (EVR-009): argumentos de qualquer `/comando`: ↑↓ escolhe, Tab completa, Enter completa (e executa se acabou)
+    const args = focus === 'prompt' && input.startsWith('/') && input.includes(' ') ? argCompletionFor(engine as Engine, input) : undefined;
+    if (args?.items.length) {
+      const pick = args.items[Math.min(menuSel, args.items.length - 1)]!;
+      const done = `${input.slice(0, input.length - args.token.length)}${pick.value}`;
+      if (key.upArrow) {
+        argNav.current = true;
+        return setMenuSel((i) => Math.max(0, i - 1));
+      }
+      if (key.downArrow) {
+        argNav.current = true;
+        return setMenuSel((i) => Math.min(args.items.length - 1, i + 1));
+      }
+      if (key.tab || (key.return && (args.token !== '' || argNav.current))) {
+        setMenuSel(0);
+        argNav.current = false;
+        if (key.return && !args.more) {
+          setInput('');
+          setHIdx(-1);
+          setHistory((h) => [...h.filter((x) => x !== done), done].slice(-200));
+          run(done);
+          return;
+        }
+        return setInput(`${done} `);
+      }
+    }
     // PHASE-32 (EVR-009): `@` no fim do texto sugere arquivos, tarefas e IAs; ↑↓ escolhe, Tab completa
     const refs = refItemsFor(input);
     if (focus === 'prompt' && refs.length) {
@@ -280,6 +308,7 @@ export function AsesApp({ engine, onExit, sync, notice }: { engine: EngineLike; 
         setInput(parts.at(-1) ?? '');
       } else {
         setMenuSel(0);
+        argNav.current = false;
         setInput((s) => s + ch.replace(/[\u0000-\u001f\u007f]/g, ''));
       }
     }
@@ -295,10 +324,11 @@ export function AsesApp({ engine, onExit, sync, notice }: { engine: EngineLike; 
   const pendingPlan = conv ? engine.store.pendingPlan(conv.id) : undefined;
   const menuItems = focus === 'prompt' && input.startsWith('/') && !input.includes(' ') && !consentAsk ? filterMenu(input).slice(0, Math.max(3, Math.min(12, rows - 14))) : [];
   const refItems = focus === 'prompt' && !consentAsk ? refItemsFor(input) : [];
+  const argItems = focus === 'prompt' && !consentAsk && input.startsWith('/') && input.includes(' ') ? (argCompletionFor(engine as Engine, input)?.items ?? []) : [];
   // banner grande só com espaço: 72+ colunas e altura para ainda caber a sessão
   const bannerOn = columns >= 72 && rows >= 24;
   const headerRows = (bannerOn ? 8 : 1) + (syncLine ? 1 : 0);
-  const extraRows = menuItems.length + refItems.length + (consentAsk ? 1 : 0) + (pendingPlan && !consentAsk ? 1 : 0) + (thinking ? 1 : 0) + 2; // +2: moldura do prompt
+  const extraRows = menuItems.length + refItems.length + argItems.length + (consentAsk ? 1 : 0) + (pendingPlan && !consentAsk ? 1 : 0) + (thinking ? 1 : 0) + 2; // +2: moldura do prompt
   const bodyRows = Math.max(3, rows - 3 - headerRows - extraRows); // cabeçalho + prompt + rodapé + margem
   const visible = Math.max(1, bodyRows - 3);
   const sideWidth = Math.min(48, Math.floor(columns * 0.38));
@@ -350,6 +380,7 @@ export function AsesApp({ engine, onExit, sync, notice }: { engine: EngineLike; 
       {header}
       {syncBar}
       {body}
+      {argItems.map((a, i) => <Text key={a.value} wrap="truncate-end" inverse={ui.color && i === Math.min(menuSel, argItems.length - 1)}>{`${i === Math.min(menuSel, argItems.length - 1) ? (ui.unicode ? '›' : '>') : ' '} ${a.value.padEnd(16)} ${a.desc ?? ''}`}</Text>)}
       {refItems.map((r, i) => <Text key={r} wrap="truncate-end" inverse={ui.color && i === Math.min(menuSel, refItems.length - 1)}>{`${i === Math.min(menuSel, refItems.length - 1) ? (ui.unicode ? '›' : '>') : ' '} @${r}`}</Text>)}
       {menuItems.map((m, i) => <Text key={m.cmd} wrap="truncate-end" inverse={ui.color && i === Math.min(menuSel, menuItems.length - 1)}>{`${i === Math.min(menuSel, menuItems.length - 1) ? (ui.unicode ? '›' : '>') : ' '} ${m.name.padEnd(16)} ${m.desc}`}</Text>)}
       {consentAsk ? <Text wrap="truncate-end" bold>{`Autorizar o uso da sua conta ${consentAsk.provider}? Ela usa a SUA cota. [s] só nesta sessão  [a] sempre, todas as IAs  [n] não`}</Text> : null}

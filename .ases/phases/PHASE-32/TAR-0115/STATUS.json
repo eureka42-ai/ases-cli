@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0115",
+  "phaseId": "PHASE-32",
+  "title": "Autocompletar dos argumentos de todo /comando (chat e técnicos)",
+  "state": "COMPLETED",
+  "version": 9,
+  "reqs": [
+    "AER-REQ-259"
+  ],
+  "dependsOn": [],
+  "evidence": [
+    {
+      "path": ".ases/evidence/PHASE-32-EVO-02-r1-verify.md",
+      "sha256": "9fc718dd78c7f04bf43de40ebd2b98ced0501150684da353748e3ba06ea2b2ab"
+    }
+  ],
+  "lastTest": null
+}

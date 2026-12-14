@@ -141,6 +141,8 @@ Digite `/` no `ases` para abrir o menu. Cada comando em português tem o equival
 | `@arquivo` · `@TAR-…` · `@REQ-…` · `@ia` | anexa o arquivo, a tarefa, o requisito ou a preferência de IA à mensagem (Tab completa; segredos e arquivos fora do projeto nunca vão) | `/fila` | mensagens que ficaram na fila quando o ases fechou: reenviar ou limpar |
 | `Ctrl+K` | paleta de comandos | `Ctrl+R` | busca no histórico (que sobrevive ao fechar o ases) |
 
+Digitando `/` e um espaço depois de qualquer comando, a TUI mostra as opções do argumento (IAs, tarefas, fases, estados, subcomandos): ↑↓ escolhe, Tab completa, Enter completa e executa.
+
 ## 🤖 IAs suportadas
 
 | IA | Como o AER usa | Contrato |

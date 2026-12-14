@@ -11,6 +11,7 @@
 | TAR-0112 — EVR-010 fila de mensagens que sobrevive a reinício (/fila) | COMPLETED | — | — | AER-REQ-260 |
 | TAR-0113 — EVR-011 histórico persistente com busca Ctrl+R | COMPLETED | — | — | AER-REQ-261 |
 | TAR-0114 — Segunda rodada: diff por arquivo/trecho, modos, notificações e anexos | PLANNED | — | — | AER-REQ-261, AER-REQ-262 |
+| TAR-0115 — Autocompletar dos argumentos de todo /comando (chat e técnicos) | COMPLETED | — | — | AER-REQ-259 |
 
 ## Critérios
 - **Entrada:** tarefas com requisitos ligados e dependências sem ciclo.

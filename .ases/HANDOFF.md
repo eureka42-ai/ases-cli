@@ -1,9 +1,9 @@
 # Handoff AER
 
 <!-- AUTO:BEGIN (gerado pelo engine do AER; não editar) -->
-- Último evento válido: seq 1120 em 2026-12-14T04:15:27.743Z
-- Git: branch `main`, HEAD `b0ca8ae`
-- Concluídas: 112 de 114
+- Último evento válido: seq 1130 em 2026-12-14T11:28:25.757Z
+- Git: branch `main`, HEAD `0de040c`
+- Concluídas: 113 de 115
 - Abertas: TAR-0114 (PLANNED)
 - Comando para retomar: `ases` nesta pasta (ou `ases --no-tui` em scripts); monitor: `ases-tar`
 <!-- AUTO:END -->

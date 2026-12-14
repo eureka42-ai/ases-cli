@@ -14,3 +14,9 @@ Requisitos: AER-REQ-259 (EVR-009), 260 (EVR-010), 261 (EVR-011, parte do histór
 - `apps/ases-cli/test/chat-commands.test.ts`: `@README.md` com prévia; `/fila`, `/fila limpar`.
 - `apps/ases-cli/test/tui-chat.test.tsx`: Ctrl+K, `@gr` → `@grok` com Tab, histórico após reabrir a TUI, Ctrl+R.
 - `npm run verify` exit 0: Test Files 76 passed, 2 skipped; Tests 506 passed, 8 skipped (só-Windows).
+
+## Adendo (14/12/2026): autocompletar dos argumentos de todo `/comando` (TAR-0115, AER-REQ-259)
+- `apps/ases-cli/src/arg-complete.ts`: tabela de argumentos por comando e posição (chat e técnicos); valores fixos ou do projeto (IAs, tarefas filtradas por estado, fases, estados, lições PROPOSED, problemas OPEN, extensões, aprovações, nuvens). `argCompletionFor` aceita os apelidos em inglês/espanhol.
+- TUI: ↑↓ escolhe, Tab completa, Enter completa e executa quando não há próximo argumento; Enter com o argumento vazio só escolhe se o usuário navegou com ↑↓ (`/ia ` + Enter continua mostrando a principal).
+- Menu do `/` com os comandos técnicos depois dos do chat. Teste antigo ajustado: `/statu` + Enter agora roda `/status`, a opção destacada.
+- Testes: `apps/ases-cli/test/arg-complete.test.ts` (4) e `tui-chat.test.tsx` (`/config mo` + Tab → `modo`; `a` + Enter → `/config modo auto`; `/ia ` → simulator). `npm run verify` exit 0: 77 arquivos, 511 testes (8 só-Windows pulados).

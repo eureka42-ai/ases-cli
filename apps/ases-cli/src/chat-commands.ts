@@ -11,6 +11,8 @@ import { changesText } from './chat-format.ts';
 import type { Engine } from './engine.ts';
 import { LANGS, cmdName, lang, machineLang, parseLang, setLang, t, translatedAliases } from './i18n.ts';
 import { expandRefs, type RefSource } from './refs.ts';
+import { TECH_MENU, argCompletion, type ArgCompletion } from './arg-complete.ts';
+import { CLOUD_PROVIDERS } from './sync.ts';
 
 // PHASE-18: comandos simples em português (aprovados pelo responsável), com alias em inglês e número curto de tarefa.
 
@@ -36,8 +38,23 @@ export const SLASH_MENU = slashMenu();
 /** Filtra o menu do `/` pelo que foi digitado, no nome mostrado ou no nome em português (`/mod` → /model). */
 export const filterMenu = (prefix: string): MenuItem[] => {
   const p = prefix.toLowerCase();
-  return slashMenu().filter((m) => m.name.startsWith(p) || m.cmd.startsWith(p));
+  // PHASE-32: os comandos técnicos também aparecem, depois dos do chat
+  const tech = TECH_MENU.map((m) => ({ cmd: m.cmd, name: m.cmd, desc: m.desc }));
+  return [...slashMenu(), ...tech].filter((m) => m.name.startsWith(p) || m.cmd.startsWith(p));
 };
+
+/** PHASE-32 (EVR-009): sugestões do argumento em edição de `/cmd …` (apelidos em inglês/espanhol incluídos). */
+export function argCompletionFor(engine: Engine, input: string): ArgCompletion | undefined {
+  const m = /^(\/\S+)\s([\s\S]*)$/.exec(input);
+  if (!m) return undefined;
+  const raw = m[1]!.toLowerCase();
+  const s = engine.store;
+  return argCompletion(CHAT_ALIASES[raw] ?? raw, m[2]!, {
+    providers: Object.keys(engine.providers).filter((p) => !/^simulator-\d+$/.test(p)),
+    tasks: s.listTasks(), phases: s.listPhases(), lessons: s.listLessons(), issues: s.listIssues(),
+    extensions: s.listExtensions(), approvals: s.listApprovals(), clouds: CLOUD_PROVIDERS.map((c) => c.id),
+  });
+}
 
 export const chatHelp = (): string => [
   t('help.intro', { undo: cmdName('/desfazer') }),
