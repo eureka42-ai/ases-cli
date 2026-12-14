@@ -1,6 +1,6 @@
 # STATUS
 
-Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1485 (ApprovalGranted, 2026-12-14T16:36:05.183Z)
+Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1517 (ApprovalGranted, 2026-12-14T16:37:13.391Z)
 
 ## Fases
 | Fase | Título | Estado |
@@ -46,6 +46,7 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | PHASE-39 | EVO-08: Code Intelligence e busca contextual | COMPLETED |
 | PHASE-40 | EVO-09: Council e Session Fork | COMPLETED |
 | PHASE-41 | EVO-10: Mission Control | RUNNING |
+| PHASE-42 | EVO-11: hardening e release | RUNNING |
 
 ## Tarefas
 | Tarefa | Fase | Título | Estado | Último teste | Evidência |
@@ -199,5 +200,9 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | TAR-0147 | PHASE-41 | EVR-042 progresso por estados, replay e reconexão sem perder/duplicar | COMPLETED | — | .ases/evidence/PHASE-41-EVO-10-verify.md |
 | TAR-0148 | PHASE-41 | EVR-043 artefatos de verificação visual opcionais | BLOCKED | — | — |
 | TAR-0149 | PHASE-41 | EVR-044 avaliação de extensão IDE/desktop por ADR | COMPLETED | — | .ases/evidence/PHASE-41-EVO-10-verify.md |
+| TAR-0150 | PHASE-42 | EVR-045 revisão de segurança de subprocessos, sandbox, IPC, injeção, merge e sync | COMPLETED | — | .ases/evidence/PHASE-42-EVO-11-hardening.md |
+| TAR-0151 | PHASE-42 | EVR-046 regressão, pack/smoke, migração com backup, interrupção e replay | COMPLETED | — | .ases/evidence/PHASE-42-EVO-11-hardening.md |
+| TAR-0152 | PHASE-42 | EVR-047 docs, release notes e inventário de dependências/licenças | COMPLETED | — | .ases/evidence/PHASE-42-EVO-11-hardening.md |
+| TAR-0153 | PHASE-42 | EVR-048 decisão de licença pelos titulares e publicação autorizada | PLANNED | — | — |
 
 COMPLETED exige evidência ou test run aprovado (o engine recusa o contrário). NOT_RUN ≠ PASS.

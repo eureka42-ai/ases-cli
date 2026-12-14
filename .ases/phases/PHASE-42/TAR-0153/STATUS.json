@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0153",
+  "phaseId": "PHASE-42",
+  "title": "EVR-048 decisão de licença pelos titulares e publicação autorizada",
+  "state": "PLANNED",
+  "version": 1,
+  "reqs": [
+    "AER-REQ-298"
+  ],
+  "dependsOn": [],
+  "evidence": [],
+  "lastTest": null
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0150",
+  "phaseId": "PHASE-42",
+  "title": "EVR-045 revisão de segurança de subprocessos, sandbox, IPC, injeção, merge e sync",
+  "state": "COMPLETED",
+  "version": 9,
+  "reqs": [
+    "AER-REQ-295"
+  ],
+  "dependsOn": [],
+  "evidence": [
+    {
+      "path": ".ases/evidence/PHASE-42-EVO-11-hardening.md",
+      "sha256": "b0034ad54716a83e950fde50ed64bed71b79a2e46d5188d0d40d22175e04442e"
+    }
+  ],
+  "lastTest": null
+}
