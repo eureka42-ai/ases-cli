@@ -129,7 +129,7 @@ export async function chatMessage(engine: Engine, text: string): Promise<string>
   // PHASE-32 (EVR-009): `@arquivo`, `@TAR-…`, `@REQ-…`, `@<ia>` viram contexto anexado; a prévia mostra o que foi
   const { text: expanded, notes, images } = expandRefs(refSource(engine), text);
   const chat = chatSession(engine);
-  // PHASE-36 (EVR-012): imagem só vai para IA que recebe imagem pelo AER (ACP com suporte anunciado, codex)
+  // PHASE-32 (EVR-012): imagem só vai para IA que recebe imagem pelo AER (ACP com suporte anunciado, codex)
   const main = (await chat.conversation()).main.split(':')[0]!;
   const IMAGE_CAPABLE = ['codex', 'kimi', 'opencode', 'google', 'grok', 'muse'];
   if (images.length && !IMAGE_CAPABLE.includes(main)) notes.push(`imagem não enviada: ${main} não recebe imagens pelo AER (troque a principal com /ia)`);
@@ -359,8 +359,13 @@ export async function handleChat(engine: Engine, cmd: string, args: string[], ad
       const t = await chat.tasks();
       return t.length ? t.map((x) => `  ${x.id} ${(x.provider ?? '—').padEnd(14)} ${x.state.padEnd(10)} ${x.title}`).join('\n') : 'nenhuma tarefa nesta conversa ainda';
     }
-    case '/aceitar':
-      return (await chat.accept(a ? resolveTaskRef(a) : undefined)).join('\n');
+    case '/aceitar': {
+      // PHASE-36 (EVR-024): /aceitar TAR-… --arquivos a.ts,b.ts integra só esses arquivos da tarefa
+      const fi = [a, b, ...rest].indexOf('--arquivos');
+      const files = fi >= 0 ? ([a, b, ...rest][fi + 1] ?? '').split(',').map((f) => f.trim()).filter(Boolean) : undefined;
+      if (fi >= 0 && (!a || a === '--arquivos' || !files?.length)) return 'uso: /aceitar TAR-XXXX --arquivos caminho1,caminho2';
+      return (await chat.accept(a && a !== '--arquivos' ? resolveTaskRef(a) : undefined, files)).join('\n');
+    }
     case '/refazer': {
       const id = resolveTaskRef(a);
       const why = [b, ...rest].join(' ').trim() || 'refazer a pedido do usuário';
@@ -444,7 +449,7 @@ function config(engine: Engine, chat: ChatSession, a: string, b: string, rest: s
       return b === 'on' ? 'notificações ligadas: aviso quando um plano termina ou a principal responde depois de 30 s (texto fixo, sem conteúdo do projeto)' : 'notificações desligadas';
     }
     case 'visual': {
-      // PHASE-36 (EVR-011): normal | compacto (sem as linhas de atividade) | debug (eventos técnicos) | iniciante (dicas)
+      // PHASE-32 (EVR-011): normal | compacto (sem as linhas de atividade) | debug (eventos técnicos) | iniciante (dicas)
       if (!b) return `modo visual: ${viewMode()} · uso: /config visual ${VIEW_MODES.join('|')}`;
       if (!(VIEW_MODES as readonly string[]).includes(b)) return `modo inválido; use ${VIEW_MODES.join('|')}`;
       setViewMode(b as (typeof VIEW_MODES)[number]);

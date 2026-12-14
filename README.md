@@ -143,6 +143,7 @@ Digite `/` no `ases` para abrir o menu. Cada comando em português tem o equival
 | `/passaporte exportar` | leva o contexto (tarefas, critérios, decisões, lições) para outra IA ou máquina | `/passaporte importar <arquivo>` | continua de onde parou, com integridade conferida |
 | `/diff TAR-…` | diff navegável por arquivo e trecho (↑↓ arquivo, ←→ trecho) | `/config visual` | normal, compacto, debug ou iniciante |
 | `@tela.png` | anexa imagem para IAs com suporte (Codex e ACP que anunciam) | `/config notificações on` | aviso do sistema quando um plano termina |
+| `/aceitar` | integra só depois de juntar e testar o conjunto numa cópia à parte | `/aceitar TAR-… --arquivos a,b` | aceita só alguns arquivos da tarefa |
 
 Digitando `/` e um espaço depois de qualquer comando, a TUI mostra as opções do argumento (IAs, tarefas, fases, estados, subcomandos): ↑↓ escolhe, Tab completa, Enter completa e executa.
 

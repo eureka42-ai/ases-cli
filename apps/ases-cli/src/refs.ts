@@ -9,7 +9,7 @@ import { resolveInside } from '@aer/git-bridge';
 const SECRET = /(^|\/)(\.env(\..*)?|\.npmrc|\.netrc|id_[a-z0-9]+|[^/]*\.(pem|key|p12|pfx|keystore)|credentials[^/]*|\.ases\/(db|ipc|runtime|locks|backups)(\/.*)?)$/i;
 export const MAX_FILE_BYTES = 16_000;
 export const MAX_REFS = 5;
-/** PHASE-36 (EVR-012): imagens anexadas com @ (só vão para IAs com suporte) */
+/** PHASE-32 (EVR-012): imagens anexadas com @ (só vão para IAs com suporte) */
 export const MAX_IMAGE_BYTES = 5_000_000;
 export const MAX_IMAGES = 3;
 const IMAGE = /\.(png|jpe?g|gif|webp)$/i;

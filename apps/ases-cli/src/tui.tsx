@@ -88,7 +88,7 @@ export function AsesApp({ engine, onExit, sync, notice }: { engine: EngineLike; 
       onProgress: (p) => add({ kind: 'progress', text: `  ${p.taskId} ${p.provider.padEnd(12)} ${p.state}${p.note ? ` · ${p.note}` : ''}` }),
       // cada coisa que a IA faz aparece na hora na conversa ("● Lendo src/app.ts") e na linha de "pensando"
       onAgentEvent: (ev) => {
-        // PHASE-36 (EVR-011): debug mostra também os eventos técnicos; compacto não mostra a atividade na conversa
+        // PHASE-32 (EVR-011): debug mostra também os eventos técnicos; compacto não mostra a atividade na conversa
         const mode = viewMode();
         if (mode === 'debug' && ev.type === 'status') add({ kind: 'system', text: `· ${ev.status}${ev.detail ? ` ${ev.detail}` : ''}` });
         const what = activityText(ev);
@@ -120,7 +120,7 @@ export function AsesApp({ engine, onExit, sync, notice }: { engine: EngineLike; 
       void Promise.all(ids.map((p) => chat.models(p))).then(setPicker, (err: Error) => add({ kind: 'error', text: `erro: ${err.message}` }));
       return;
     }
-    // PHASE-36 (EVR-012): /diff TAR-… e /ver TAR-… abrem o diff navegável (no modo linha continuam texto)
+    // PHASE-32 (EVR-012): /diff TAR-… e /ver TAR-… abrem o diff navegável (no modo linha continuam texto)
     const dv = /^\/(diff|ver)\s+(\S+)(?:\s+(ATT-\d+))?\s*$/i.exec(line.trim());
     if (dv) {
       let id: string;
@@ -355,7 +355,7 @@ export function AsesApp({ engine, onExit, sync, notice }: { engine: EngineLike; 
   // banner grande só com espaço: 72+ colunas e altura para ainda caber a sessão
   const bannerOn = columns >= 72 && rows >= 24;
   const headerRows = (bannerOn ? 8 : 1) + (syncLine ? 1 : 0);
-  // PHASE-36 (EVR-011): no modo iniciante, uma linha de dicas fica acima do prompt
+  // PHASE-32 (EVR-011): no modo iniciante, uma linha de dicas fica acima do prompt
   const beginnerTip = viewMode() === 'iniciante' && !menuItems.length && !refItems.length && !argItems.length ? 'dica: escreva o que quer em texto livre · / abre os comandos · @ anexa arquivo, tarefa ou IA · ? ajuda · /config visual normal tira esta linha' : undefined;
   const extraRows = (beginnerTip ? 1 : 0) + menuItems.length + refItems.length + argItems.length + (consentAsk ? 1 : 0) + (pendingPlan && !consentAsk ? 1 : 0) + (thinking ? 1 : 0) + 2; // +2: moldura do prompt
   const bodyRows = Math.max(3, rows - 3 - headerRows - extraRows); // cabeçalho + prompt + rodapé + margem

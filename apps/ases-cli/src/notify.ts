@@ -1,4 +1,4 @@
-// PHASE-36 (EVO-02 r2, EVR-011): notificação nativa OPCIONAL (/config notificacoes on). Só textos fixos, sem nada do
+// PHASE-32 (EVO-02 r2, EVR-011): notificação nativa OPCIONAL (/config notificacoes on). Só textos fixos, sem nada do
 // projeto (nome de arquivo, conteúdo, mensagem da IA): a notificação aparece na tela de bloqueio e em espelhamentos.
 import { execFile } from 'node:child_process';
 import { notifyEnabled } from '@aer/project-store';

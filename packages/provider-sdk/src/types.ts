@@ -54,7 +54,7 @@ export interface AgentRunRequest {
   resumeReference?: string;
   /** sha256 das operações que o usuário já aprovou para esta tarefa (/approval grant); uso único, consumidas nesta tentativa */
   approvedOperations?: string[];
-  /** PHASE-36 (EVR-012): imagens anexadas com @ (caminhos absolutos validados pelo AER); só providers com suporte as enviam */
+  /** PHASE-32 (EVR-012): imagens anexadas com @ (caminhos absolutos validados pelo AER); só providers com suporte as enviam */
   images?: string[];
   timeoutMs: number;
   signal: AbortSignal;

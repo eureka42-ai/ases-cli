@@ -60,7 +60,7 @@ describe('@ references (EVR-009)', () => {
   });
 });
 
-describe('image attachments (PHASE-36, EVR-012)', () => {
+describe('image attachments (PHASE-32, EVR-012)', () => {
   it('@image attaches the path (not the bytes) inside the project; too big, outside and over 3 are refused', () => {
     writeFileSync(path.join(root, 'foto.png'), Buffer.alloc(2000, 1));
     writeFileSync(path.join(root, 'grande.jpg'), Buffer.alloc(5_000_001, 1));

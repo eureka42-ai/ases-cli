@@ -185,7 +185,7 @@ export class AcpSession {
     return [{ type: 'error', code: 'SECURITY_VIOLATION', userMessage: 'o agente executou um comando de shell sem permissão do AER; o AER não permite shell para agentes' }];
   }
 
-  /** PHASE-36 (EVR-012): texto + imagens, só se o agente anunciou suporte; sem suporte, a IA é avisada no texto. */
+  /** PHASE-32 (EVR-012): texto + imagens, só se o agente anunciou suporte; sem suporte, a IA é avisada no texto. */
   private promptBlocks(): Json[] {
     const imgs = this.req.images ?? [];
     if (!imgs.length) return [{ type: 'text', text: this.prompt }];

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0127",
+  "phaseId": "PHASE-36",
+  "title": "EVR-022 integração simulada em worktree à parte com base fixada",
+  "state": "COMPLETED",
+  "version": 9,
+  "reqs": [
+    "AER-REQ-272"
+  ],
+  "dependsOn": [],
+  "evidence": [
+    {
+      "path": ".ases/evidence/PHASE-36-EVO-05-verify.md",
+      "sha256": "fc62d78d301d82859711e89216edf813e83299acb6d518279736cd988e2f3dbd"
+    }
+  ],
+  "lastTest": null
+}

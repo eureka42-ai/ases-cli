@@ -55,7 +55,7 @@ async function testRun(engine: Engine, taskId: string, argv: string[]): Promise<
 }
 
 /** Diff entre refs (base...branch): o git não toca a worktree nem o índice (AER-REQ-097). */
-/** Diff da tentativa (a última com branch, ou a pedida) contra a base; PHASE-36: também alimenta o diff navegável. */
+/** Diff da tentativa (a última com branch, ou a pedida) contra a base; PHASE-32: também alimenta o diff navegável. */
 export async function taskDiff(engine: Engine, taskId: string, attemptId?: string): Promise<{ title: string; text: string } | { error: string }> {
   const attempts = engine.store.listAttempts(taskId).filter((a) => a.branch && a.baseCommit);
   const a = attemptId ? attempts.find((x) => x.id === attemptId) : attempts.at(-1);

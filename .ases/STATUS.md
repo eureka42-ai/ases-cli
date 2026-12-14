@@ -1,6 +1,6 @@
 # STATUS
 
-Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1249 (ApprovalGranted, 2026-12-14T12:28:38.573Z)
+Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1291 (ApprovalGranted, 2026-12-14T12:42:13.257Z)
 
 ## Fases
 | Fase | Título | Estado |
@@ -40,6 +40,7 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | PHASE-33 | Correções de segurança S2 e S3; Codex 0.177 | COMPLETED |
 | PHASE-34 | EVO-03: Context Passport e continuidade | COMPLETED |
 | PHASE-35 | EVO-04: scheduler adaptativo, DAG e orçamento | COMPLETED |
+| PHASE-36 | EVO-05: Smart Merge e integração verificável | COMPLETED |
 
 ## Tarefas
 | Tarefa | Fase | Título | Estado | Último teste | Evidência |
@@ -169,5 +170,9 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | TAR-0123 | PHASE-35 | EVR-018 caminho crítico no /schedule | COMPLETED | — | .ases/evidence/PHASE-35-EVO-04-verify.md |
 | TAR-0124 | PHASE-35 | EVR-019 orçamento por plano (tentativas, tokens, minutos; UNKNOWN não é zero) | COMPLETED | — | .ases/evidence/PHASE-35-EVO-04-verify.md |
 | TAR-0125 | PHASE-35 | EVR-020 troca por cota respeita conta compartilhada declarada | COMPLETED | — | .ases/evidence/PHASE-35-EVO-04-verify.md |
+| TAR-0126 | PHASE-36 | EVR-021 escopo de escrita e reservas (já existentes, conferidos) | COMPLETED | — | .ases/evidence/PHASE-36-EVO-05-verify.md |
+| TAR-0127 | PHASE-36 | EVR-022 integração simulada em worktree à parte com base fixada | COMPLETED | — | .ases/evidence/PHASE-36-EVO-05-verify.md |
+| TAR-0128 | PHASE-36 | EVR-023 gate de integração no /aceitar (conflito, testes do conjunto, base) | COMPLETED | — | .ases/evidence/PHASE-36-EVO-05-verify.md |
+| TAR-0129 | PHASE-36 | EVR-024 aceite seletivo por arquivo | COMPLETED | — | .ases/evidence/PHASE-36-EVO-05-verify.md |
 
 COMPLETED exige evidência ou test run aprovado (o engine recusa o contrário). NOT_RUN ≠ PASS.

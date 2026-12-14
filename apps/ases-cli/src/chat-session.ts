@@ -1,8 +1,8 @@
-import { currentBranch, repoRoot, restoreFromPoint } from '@aer/git-bridge';
+import { git, currentBranch, repoRoot, restoreFromPoint } from '@aer/git-bridge';
 import type { ConversationRow, PlanRow, PlannedTask } from '@aer/persistence';
 import { chatConfig, chosenModels, consentAllGranted, setConsentAll, type ChatConfig, type ChatMode } from '@aer/project-store';
 import type { AgentStreamEvent, ProviderProbeResult } from '@aer/provider-sdk';
-import { ChatQueue, executePlan, mergeTask, runChatTurn, summaryMessage, type ChatTurnResult, type PlanProgress, type PlanResult, type WorkerDeps } from '@aer/scheduler';
+import { ChatQueue, executePlan, mergeTask, selectiveBranch, simulateIntegration, runChatTurn, summaryMessage, type ChatTurnResult, type PlanProgress, type PlanResult, type WorkerDeps } from '@aer/scheduler';
 import type { Engine } from './engine.ts';
 import { loadQueue, saveQueue } from './prompt-history.ts';
 import { notify } from './notify.ts';
@@ -43,7 +43,7 @@ export class ChatSession {
   /** PHASE-34 (EVO-03): contexto de um passaporte importado; entra uma vez, na próxima mensagem à principal */
   importedContext: string | undefined;
   private queued: string[] = [];
-  /** PHASE-36 (EVR-012): imagens de cada mensagem na fila */
+  /** PHASE-32 (EVR-012): imagens de cada mensagem na fila */
   private imagesFor = new Map<string, string[]>();
   private turnAbort: AbortController | undefined;
   private currentTurn: Promise<unknown> | undefined;
@@ -205,7 +205,7 @@ export class ChatSession {
     const t0 = Date.now();
     try {
       const r = await p;
-      if (Date.now() - t0 > 30_000) notify('replyReady'); // PHASE-36: só respostas demoradas (texto fixo)
+      if (Date.now() - t0 > 30_000) notify('replyReady'); // PHASE-32: só respostas demoradas (texto fixo)
       return r;
     } finally {
       if (this.turnAbort === ac) this.turnAbort = undefined;
@@ -254,16 +254,37 @@ export class ChatSession {
   }
 
   /** /aceitar: REVIEW → APPROVED → merge no branch atual. Checkout sujo ou conflito param com o motivo. */
-  async accept(only?: string): Promise<string[]> {
+  async accept(only?: string, files?: string[]): Promise<string[]> {
     // APPROVED também: uma recusa anterior (checkout sujo, branch errado) deixa a tarefa aprovada e ela pode ser repetida
     const list = (await this.tasks()).filter((t) => (t.state === 'REVIEW' || t.state === 'APPROVED') && (!only || t.id === only));
     if (!list.length) return [only ? `${only} não está pronta (precisa estar em REVIEW)` : 'nenhuma tarefa pronta para aceitar'];
     const out: string[] = [];
-    const target = await currentBranch(this.engine.projectRoot);
+    const root = this.engine.projectRoot;
+    const target = await currentBranch(root);
+    // PHASE-36 (EVR-024): aceite seletivo monta uma branch só com os arquivos escolhidos
+    const branches: Record<string, string> = {};
+    let rejected: string[] = [];
+    if (files?.length && only) {
+      try {
+        const sel = await selectiveBranch(this.engine.store, root, only, files);
+        branches[only] = sel.branch;
+        rejected = sel.rejected;
+      } catch (err) {
+        return [`${only}: ${(err as Error).message}`];
+      }
+    }
+    // PHASE-36 (EVR-022/023): gate de integração — o conjunto é integrado e testado numa worktree à parte ANTES do merge
+    const cfg = this.config();
+    const check = await simulateIntegration(this.engine.store, root, list.map((t) => t.id), { target, platform: this.engine.platform, ...(cfg.testCommand ? { testCommand: cfg.testCommand } : {}), testsApproved: this.testApproved(cfg.testCommand), branches });
+    this.engine.mutate(() => undefined); // publica o evento da checagem
+    if (!check.ok) return [`integração recusada: ${check.reason}`, 'nada foi integrado; o seu projeto não mudou.'];
+    out.push(`integração conferida (${check.tests === 'PASS' ? 'testes do conjunto passaram' : check.reason}) · base ${check.base.slice(0, 12)} · diff ${check.diffSha256.slice(0, 12)}`);
+    if ((await git(root, ['rev-parse', target])) !== check.base) return [...out, 'o projeto mudou durante a checagem; rode /aceitar de novo (nada foi integrado)'];
     for (const t of list) {
       try {
         if (t.state === 'REVIEW') this.engine.mutate((s) => s.transitionTask(t.id, 'APPROVED', s.getTask(t.id)!.version, 'aceita pelo usuário (/aceitar)'));
-        const r = await mergeTask(this.engine.store, this.engine.projectRoot, t.id, { ownerId: `ases:${process.pid}`, target });
+        const r = await mergeTask(this.engine.store, root, t.id, { ownerId: `ases:${process.pid}`, target, ...(branches[t.id] ? { branch: branches[t.id] } : {}) });
+        if (branches[t.id]) this.engine.mutate((s) => s.appendEvent({ eventType: 'TaskPartiallyAccepted', phaseId: t.phaseId, taskId: t.id, payload: { accepted: files ?? [], rejected } }));
         this.engine.mutate(() => undefined); // publica os eventos do merge
         out.push(r.status === 'CONFLICT' ? `${t.id}: conflito em ${r.files.join(', ')}; resolva e rode /aceitar ${Number(t.id.slice(4))} de novo`
           : r.status === 'COMPLETED' ? `${t.id}: integrada e concluída (${r.commit.slice(0, 12)})`
@@ -274,6 +295,7 @@ export class ChatSession {
           : `${t.id}: ${e.code ? `${e.code} ` : ''}${e.message}`);
       }
     }
+    if (rejected.length) out.push(`não aceitos (continuam só na branch da tarefa): ${rejected.join(', ')}`);
     return out;
   }
 }

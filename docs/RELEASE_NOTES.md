@@ -1,5 +1,11 @@
 # AER 1.x: notas de versão
 
+## Ainda não publicado (PHASE-36 / EVO-05): integração verificável antes do aceite
+- **Gate de integração no `/aceitar`:** antes de tocar no seu projeto, o AER junta as tarefas aceitas numa worktree à parte, a partir do commit atual do seu branch, e roda o teste autorizado do projeto ali. Conflito entre tarefas ou testes do conjunto falhando recusam o aceite (nada é integrado). O resultado fica no histórico com a base e o hash do diff. Se o seu branch andar durante a checagem, o aceite pede para repetir.
+- **Sem teste autorizado:** a integração é conferida só por conflito, e o `/aceitar` diz isso (nunca um "PASS" falso).
+- **Aceite seletivo:** `/aceitar TAR-… --arquivos a.ts,b.ts` integra só esses arquivos da tarefa (o resto fica apenas na branch dela e é listado). Seleção por trecho dentro do arquivo ainda não existe.
+- A worktree de integração é do AER e é removida no fim; o seu checkout só muda no merge final, que continua exigindo a árvore limpa.
+
 ## Ainda não publicado (PHASE-32 / EVO-02, segunda rodada): diff, modos, notificações e imagens
 - **Diff navegável:** na TUI, `/diff TAR-…` (ou `/ver TAR-…`) abre a tela do diff: ↑↓ escolhe o arquivo (com +/− e o número de trechos), ←→ ou n/p percorre os trechos, linhas + em verde e − em vermelho, binários marcados. O rodapé mostra o que está pendente (`/aceitar` ou `/refazer`). No modo linha continua o texto.
 - **Modos de exibição:** `/config visual normal|compacto|debug|iniciante` (config pessoal). Compacto tira as linhas de atividade das IAs; debug mostra também os eventos técnicos; iniciante deixa uma linha de dicas acima do prompt.

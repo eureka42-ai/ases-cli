@@ -51,7 +51,7 @@ export async function isCleanForMerge(cwd: string): Promise<boolean> {
 }
 
 const TASK_RE = /^TAR-\d{4,}$/;
-const ATT_RE = /^(ATT|REV|TST)-\d{4,}$/; // REV: revisão read-only; TST: worktree de teste (PHASE-11)
+const ATT_RE = /^(ATT|REV|TST|INT|SEL)-\d{4,}$/; // REV: revisão read-only; TST: teste (PHASE-11); INT: integração; SEL: aceite seletivo (PHASE-36)
 
 export interface Worktree {
   path: string;

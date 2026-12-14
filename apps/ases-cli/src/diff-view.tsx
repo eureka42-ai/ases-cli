@@ -2,7 +2,7 @@ import { Box, Text, useInput } from 'ink';
 import { useState, type ReactElement } from 'react';
 import { useUi } from '@aer/tui-shared';
 
-// PHASE-36 (EVO-02 r2, EVR-012, AER-REQ-262): diff navegável por arquivo e por trecho, só leitura. As ações (aceitar,
+// PHASE-32 (EVO-02 r2, EVR-012, AER-REQ-262): diff navegável por arquivo e por trecho, só leitura. As ações (aceitar,
 // refazer) continuam sendo comandos explícitos; a tela só mostra quais estão pendentes.
 
 export interface DiffHunk { header: string; lines: string[] }

@@ -34,7 +34,7 @@ export function codexArgs(req: Pick<AgentRunRequest, 'mode' | 'modelPreference' 
   // desligado, o codex usou o MCP `node_repl` (dos plugins do app do ChatGPT) para rodar `ls` via child_process.
   const args = ['exec', '--json', '--ephemeral', '--skip-git-repo-check', '--ignore-user-config', '-C', req.workingDirectory, '-s', req.mode === 'READ_ONLY' ? 'read-only' : 'workspace-write', '-c', 'approval_policy="never"', '--disable', 'shell_tool', '--disable', 'unified_exec', '--disable', 'plugins'];
   if (req.modelPreference) args.push('-m', req.modelPreference);
-  for (const img of req.images ?? []) args.push('-i', img); // PHASE-36 (EVR-012): `codex exec -i`
+  for (const img of req.images ?? []) args.push('-i', img); // PHASE-32 (EVR-012): `codex exec -i`
   args.push('--', prompt);
   return args;
 }

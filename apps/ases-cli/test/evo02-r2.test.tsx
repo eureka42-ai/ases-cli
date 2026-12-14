@@ -7,7 +7,7 @@ import { notifyEnabled, setNotify, setViewMode, viewMode } from '@aer/project-st
 import { DiffViewer, parseUnifiedDiff } from '../src/diff-view.tsx';
 import { notifyCommand } from '../src/notify.ts';
 
-// PHASE-36 (EVO-02 segunda rodada): diff navegável, modos de exibição e notificação opcional
+// PHASE-32 (EVO-02 segunda rodada): diff navegável, modos de exibição e notificação opcional
 const DIFF = `diff --git a/src/a.ts b/src/a.ts
 index 1..2 100644
 --- a/src/a.ts

@@ -24,6 +24,9 @@ export const EVENT_TYPES = [
   'PassportImported',
   // PHASE-35 (EVO-04): tipo da tarefa do plano (code/test/docs/review/other), base do histórico por tipo
   'TaskKindAssigned',
+  // PHASE-36 (EVO-05): integração simulada antes do aceite; aceite seletivo por arquivo
+  'IntegrationChecked',
+  'TaskPartiallyAccepted',
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 

@@ -239,7 +239,7 @@ describe('AcpSession against REAL captured output (TAR-0041)', () => {
     expect(ev[0]).toEqual({ type: 'status', status: 'INIT', detail: 'gemini-cli 0.70.0' });
     expect(s.state.phase).toBe('done');
   });
-  it('images (PHASE-36, EVR-012): sent as image blocks only when the agent announced image support; otherwise a note in the text', () => {
+  it('images (PHASE-32, EVR-012): sent as image blocks only when the agent announced image support; otherwise a note in the text', () => {
     const img = path.join(root, 'foto.png');
     writeFileSync(img, Buffer.from([137, 80, 78, 71]));
     const run1 = (image: boolean) => {
