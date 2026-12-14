@@ -1,6 +1,6 @@
 # AER 1.x: notas de versão
 
-## Ainda não publicado (PHASE-32 / EVO-02, primeira rodada): terminal mais fluido
+## 1.11.0 (14/12/2026): terminal mais fluido (PHASE-32 / EVO-02, primeira rodada)
 - **Referências `@` no chat:** `@arquivo` anexa o conteúdo do arquivo à mensagem (até 16 KB, no máximo 5 referências), `@TAR-0001` a tarefa, `@REQ-301` o requisito e `@grok` (ou outra IA) a preferência de quem faz. Tudo é resolvido no seu computador, antes de ir para a IA, e aparece numa linha de prévia. Arquivos fora do projeto (inclusive por link simbólico), segredos (`.env`, chaves, credenciais) e binários nunca são anexados. Digitando `@`, a TUI sugere arquivos, tarefas e IAs; Tab completa.
 - **Autocompletar em todo `/`:** depois do comando e de um espaço, a TUI lista as opções de cada argumento: subcomandos (`/config modo` → manual, auto, hybrid), IAs instaladas, tarefas no estado certo (`/aceitar` só as em revisão), fases, estados, lições sugeridas, problemas abertos, extensões e aprovações. ↑↓ escolhe, Tab completa, Enter completa e já executa quando não falta argumento. O menu do `/` passa a incluir também os comandos técnicos (`/task`, `/phase`, `/run`, `/req`…).
 - **Ctrl+K** abre a paleta de comandos; **Ctrl+R** busca no histórico pelo que está digitado (de novo: mais antigo).
