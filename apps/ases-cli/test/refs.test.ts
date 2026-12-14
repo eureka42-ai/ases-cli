@@ -66,7 +66,8 @@ describe('image attachments (PHASE-32, EVR-012)', () => {
     writeFileSync(path.join(root, 'grande.jpg'), Buffer.alloc(5_000_001, 1));
     writeFileSync(path.join(base, 'fora.png'), Buffer.alloc(10, 1));
     const r = expandRefs(src, 'veja @foto.png @grande.jpg @../fora.png');
-    expect(r.images).toEqual([path.join(root, 'foto.png')]);
+    // caminho real (no Windows o tmpdir vem em 8.3, RUNNER~1, e o anexo usa o nome longo resolvido)
+    expect(r.images).toEqual([realpathSync.native(path.join(root, 'foto.png'))]);
     expect(r.text).toBe('veja @foto.png @grande.jpg @../fora.png'); // imagem não vira texto
     expect(r.notes).toEqual(['@foto.png: imagem anexada (2 KB; só vai para IAs com suporte)', '@grande.jpg: imagem maior que 5 MB, não anexada', '@../fora.png: fora do projeto, não anexada']);
     expect(expandRefs(src, '@foto.png @foto.png').images).toHaveLength(1); // repetida conta uma vez
