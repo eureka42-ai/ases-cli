@@ -58,7 +58,11 @@ describe('built bins (TAR-0011, AER-REQ-004, AER-REQ-245, AER-REQ-247)', () => {
     const r = runSync(BIN.ases, ['agents'], p.dir);
     expect(r.status).toBe(2);
     expect(r.stderr).toMatch(/ainda não implementado \(planejado: PHASE-07\)/);
-    expect(runSync(BIN.tar, ['--history'], p.dir).status).toBe(2);
+    // PHASE-41: --history existe; sem engine rodando falha com o motivo, sem fingir histórico vazio
+    const h = runSync(BIN.tar, ['--history'], p.dir);
+    expect(h.status).toBe(1);
+    expect(h.stdout).toBe('');
+    expect(h.stderr).toMatch(/ases-tar: ENGINE_NOT_RUNNING/);
     expect(runSync(BIN.ases, ['--bogus'], p.dir).status).toBe(2);
   });
 

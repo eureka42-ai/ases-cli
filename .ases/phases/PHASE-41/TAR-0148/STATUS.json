@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0148",
+  "phaseId": "PHASE-41",
+  "title": "EVR-043 artefatos de verificação visual opcionais",
+  "state": "BLOCKED",
+  "version": 2,
+  "reqs": [
+    "AER-REQ-293"
+  ],
+  "dependsOn": [],
+  "evidence": [],
+  "lastTest": null
+}

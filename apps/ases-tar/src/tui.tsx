@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import type { EventEnvelope } from '@aer/contracts';
 import type { Snapshot, TaskRow } from '@aer/persistence';
 import { BrandHeader, HelpOverlay, KeyHints, Pane, StateText, StatusBadge, UiContext, symbols, useTerminalSize, useUi, type Ui } from '@aer/tui-shared';
-import { actionText, formatEvent, isError } from './format.ts';
+import { actionText, formatEvent, isError, matchesAgent } from './format.ts';
 import type { LinkStatus, Monitor, MonitorHandlers } from './monitor.ts';
 import { applyEvent } from './projection.ts';
 
@@ -27,7 +27,7 @@ const KEYS: [string, string][] = [
   ['q  Ctrl+C', 'sai (o monitor é só leitura)'],
 ];
 
-export function TarApp({ monitor, projectName, filter }: { monitor: MonitorLike; projectName: string; filter: { task?: string | undefined; phase?: string | undefined; errors?: boolean | undefined } }): ReactElement {
+export function TarApp({ monitor, projectName, filter }: { monitor: MonitorLike; projectName: string; filter: { task?: string | undefined; phase?: string | undefined; errors?: boolean | undefined; agent?: string | undefined } }): ReactElement {
   const ui = useUi();
   const y = symbols(ui.unicode);
   const app = useApp();
@@ -58,8 +58,9 @@ export function TarApp({ monitor, projectName, filter }: { monitor: MonitorLike;
 
   const keep = (e: { taskId?: string | null; phaseId?: string | null; id?: string }) =>
     (!filter.task || (e.taskId ?? e.id) === filter.task) && (!filter.phase || e.phaseId === filter.phase);
-  const tasks = useMemo(() => (snap?.tasks ?? []).filter((t) => keep({ id: t.id, phaseId: t.phaseId })), [snap, filter.task, filter.phase]);
-  const shownEvents = useMemo(() => events.filter((e) => keep(e) && (!filter.errors || isError(e))), [events, filter.task, filter.phase, filter.errors]);
+  const tasks = useMemo(() => (snap?.tasks ?? []).filter((t) => keep({ id: t.id, phaseId: t.phaseId }) && (!filter.agent || matchesAgent(t.provider, filter.agent))), [snap, filter.task, filter.phase, filter.agent]);
+  const agentIds = useMemo(() => (filter.agent ? new Set(tasks.map((t) => t.id)) : undefined), [tasks, filter.agent]);
+  const shownEvents = useMemo(() => events.filter((e) => keep(e) && (!filter.errors || isError(e)) && (!agentIds || (!!e.taskId && agentIds.has(e.taskId)))), [events, filter.task, filter.phase, filter.errors, agentIds]);
   const selected = tasks[Math.min(sel, tasks.length - 1)];
 
   useInput((input, key) => {
@@ -183,7 +184,7 @@ export function TarApp({ monitor, projectName, filter }: { monitor: MonitorLike;
 }
 
 /** Liga o Monitor real à TUI e espera o usuário sair. */
-export async function runTui(monitor: Monitor, ui: Ui, projectName: string, filter: { task?: string | undefined; phase?: string | undefined; errors?: boolean | undefined }, target: { h?: MonitorHandlers }): Promise<void> {
+export async function runTui(monitor: Monitor, ui: Ui, projectName: string, filter: { task?: string | undefined; phase?: string | undefined; errors?: boolean | undefined; agent?: string | undefined }, target: { h?: MonitorHandlers }): Promise<void> {
   const like: MonitorLike = {
     subscribe: (h) => {
       target.h = h;

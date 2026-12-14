@@ -348,3 +348,7 @@ req_id,phase_id,task_id,last_test,evidence,state
 "AER-REQ-288","PHASE-40","TAR-0143","",".ases/evidence/PHASE-40-EVO-09-verify.md#526400d0d68e","COMPLETED"
 "AER-REQ-289","PHASE-40","TAR-0144","",".ases/evidence/PHASE-40-EVO-09-verify.md#526400d0d68e","COMPLETED"
 "AER-REQ-290","PHASE-40","TAR-0145","",".ases/evidence/PHASE-40-EVO-09-verify.md#526400d0d68e","COMPLETED"
+"AER-REQ-291","PHASE-41","TAR-0146","",".ases/evidence/PHASE-41-EVO-10-verify.md#0fe5c4c8eabe","COMPLETED"
+"AER-REQ-292","PHASE-41","TAR-0147","",".ases/evidence/PHASE-41-EVO-10-verify.md#0fe5c4c8eabe","COMPLETED"
+"AER-REQ-293","PHASE-41","TAR-0148","","","BLOCKED"
+"AER-REQ-294","PHASE-41","TAR-0149","",".ases/evidence/PHASE-41-EVO-10-verify.md#0fe5c4c8eabe","COMPLETED"

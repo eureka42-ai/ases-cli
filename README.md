@@ -76,7 +76,7 @@ ases update --check          # só mostra se há versão nova
    - o **limite** de tarefas por IA;
    - o **comando de teste** do projeto.
 4. **Converse.** Para trabalho grande, peça e confira o plano: `Enter` executa, `Ctrl+E` edita, `Ctrl+N` descarta.
-5. Em outro terminal, rode **`ases-tar`** para acompanhar tudo ao vivo.
+5. Em outro terminal, rode **`ases-tar`** para acompanhar tudo ao vivo. Filtros: `--task`, `--phase`, `--agent codex`, `--errors`; `ases-tar --history` mostra o histórico inteiro e sai.
 6. Confira com `/ver 12` e traga para o projeto com `/aceitar`.
 
 ## 🧭 Projeto novo com a metodologia ASES-300/500

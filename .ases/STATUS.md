@@ -1,6 +1,6 @@
 # STATUS
 
-Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1452 (ApprovalGranted, 2026-12-14T16:32:12.360Z)
+Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1485 (ApprovalGranted, 2026-12-14T16:36:05.183Z)
 
 ## Fases
 | Fase | Título | Estado |
@@ -45,6 +45,7 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | PHASE-38 | EVO-07: lifecycle, skills e extensões | RUNNING |
 | PHASE-39 | EVO-08: Code Intelligence e busca contextual | COMPLETED |
 | PHASE-40 | EVO-09: Council e Session Fork | COMPLETED |
+| PHASE-41 | EVO-10: Mission Control | RUNNING |
 
 ## Tarefas
 | Tarefa | Fase | Título | Estado | Último teste | Evidência |
@@ -194,5 +195,9 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | TAR-0143 | PHASE-40 | EVR-038 moderação sem votação; decisão humana em CHANGE/ADR | COMPLETED | — | .ases/evidence/PHASE-40-EVO-09-verify.md |
 | TAR-0144 | PHASE-40 | EVR-039 fork da tarefa em alternativas com mesmos requisitos e base | COMPLETED | — | .ases/evidence/PHASE-40-EVO-09-verify.md |
 | TAR-0145 | PHASE-40 | EVR-040 escolha explícita, integração verificada, rejeitadas registradas | COMPLETED | — | .ases/evidence/PHASE-40-EVO-09-verify.md |
+| TAR-0146 | PHASE-41 | EVR-041 monitor com filtro por IA, dependências e últimos eventos | COMPLETED | — | .ases/evidence/PHASE-41-EVO-10-verify.md |
+| TAR-0147 | PHASE-41 | EVR-042 progresso por estados, replay e reconexão sem perder/duplicar | COMPLETED | — | .ases/evidence/PHASE-41-EVO-10-verify.md |
+| TAR-0148 | PHASE-41 | EVR-043 artefatos de verificação visual opcionais | BLOCKED | — | — |
+| TAR-0149 | PHASE-41 | EVR-044 avaliação de extensão IDE/desktop por ADR | COMPLETED | — | .ases/evidence/PHASE-41-EVO-10-verify.md |
 
 COMPLETED exige evidência ou test run aprovado (o engine recusa o contrário). NOT_RUN ≠ PASS.

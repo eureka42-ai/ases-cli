@@ -73,6 +73,12 @@ describe('ases + ases-tar in separate real processes (TAR-0015, C02, AER-REQ-091
     expect(seqs(tar)).toEqual([1, 2, 3, 4, 5, 6]);
     expect(jsonl(tar.out.stdout)[5].payload).toMatchObject({ from: 'READY', to: 'RESERVED' });
 
+    // PHASE-41 (EVR-042): replay do histórico pelo token de monitor, completo e em ordem; --from-seq corta o início
+    const hist = runSync(BIN.tar, ['--history', '--format', 'jsonl'], p.dir);
+    expect(hist.status).toBe(0);
+    expect(jsonl(hist.stdout).map((e) => e.seq)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(jsonl(runSync(BIN.tar, ['--history', '--format', 'jsonl', '--from-seq', '4', '--task', 'TAR-0001'], p.dir).stdout).map((e) => e.seq)).toEqual([5, 6]);
+
     // saída limpa informa o destino do engine (AER-REQ-090)
     ases.send('/exit');
     expect(await ases.exited).toEqual({ code: 0, signal: null });

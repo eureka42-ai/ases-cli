@@ -3,7 +3,7 @@ import { VERSIONS, type EventEnvelope } from '@aer/contracts';
 import { LOGO_MODES, SITE, THEME_CHOICES, aboutText, pickLogoMode, renderBrand, resolveBrandPrefs, resolveTheme } from '@aer/branding';
 import type { Snapshot } from '@aer/persistence';
 import { brandConfigLayers, findProjectRoot, loadPlatformAdapter, readManifest, recentProjects } from '@aer/project-store';
-import { formatEvent, isError } from './format.ts';
+import { formatEvent, isError, matchesAgent, stateCounts } from './format.ts';
 import { Monitor, type LinkStatus, type MonitorHandlers } from './monitor.ts';
 import { runTui } from './tui.tsx';
 
@@ -14,10 +14,10 @@ Uso:
   ases-tar --no-tui                força o modo texto linha a linha
   ases-tar --follow --format jsonl stream de eventos em JSONL no stdout (estado da conexão no stderr)
   ases-tar --json                  snapshot único em JSON e sai
-Filtros: --task TAR-XXXX  --phase PHASE-XX  --from-seq N  --errors (só severidade error/critical)
+  ases-tar --history               replay do histórico (desde --from-seq, padrão 0) e sai; aceita --format jsonl
+Filtros: --task TAR-XXXX  --phase PHASE-XX  --agent <ia>  --from-seq N  --errors (só severidade error/critical)
 Opções: --no-color  --no-banner  --no-animation (aceito; as TUIs não animam)  --theme auto|green|teal|blue|purple|gold|mono|contrast  --logo banner|full|compact|minimal|ascii  --version  --about  --help
 Tema e logo: --theme/--logo > .ases/CONFIG.json (ui.theme, ui.logo) > config global do usuário > auto
-Ainda NÃO implementado: --history (Replay)
 
 O ases-tar nunca altera estado: conecta com o token de monitor, que o engine recusa para qualquer método mutante.
 `;
@@ -29,7 +29,7 @@ async function main(argv: string[]): Promise<number> {
     args: argv,
     options: {
       help: { type: 'boolean' }, version: { type: 'boolean' }, json: { type: 'boolean' }, follow: { type: 'boolean' },
-      format: { type: 'string' }, task: { type: 'string' }, phase: { type: 'string' }, 'from-seq': { type: 'string' },
+      format: { type: 'string' }, task: { type: 'string' }, phase: { type: 'string' }, agent: { type: 'string' }, 'from-seq': { type: 'string' },
       'no-color': { type: 'boolean' }, 'no-banner': { type: 'boolean' }, 'no-tui': { type: 'boolean' }, 'no-animation': { type: 'boolean' }, theme: { type: 'string' }, logo: { type: 'string' },
       errors: { type: 'boolean' }, history: { type: 'boolean' }, live: { type: 'boolean' }, about: { type: 'boolean' },
     },
@@ -45,10 +45,6 @@ async function main(argv: string[]): Promise<number> {
   if (values.help) {
     process.stdout.write(HELP);
     return 0;
-  }
-  if (values.history) {
-    console.error('ases-tar --history: ainda não implementado (planejado: PHASE-14 Replay)');
-    return 2;
   }
   const format = values.format ?? 'text';
   if (format !== 'text' && format !== 'jsonl') throw new UsageError(`invalid --format ${format}`);
@@ -84,8 +80,36 @@ async function main(argv: string[]): Promise<number> {
   const prefs = resolveBrandPrefs([{ source: '--theme/--logo', theme: values.theme, logo: values.logo }, ...brandConfigLayers(root)]);
   const colorDepth = color ? caps.colorDepth : 0;
   const theme = resolveTheme(prefs.theme, colorDepth);
-  const filter = { task: values.task, phase: values.phase, errors: values.errors };
-  const keep = (e: EventEnvelope) => (!filter.task || e.taskId === filter.task) && (!filter.phase || e.phaseId === filter.phase) && (!values.errors || isError(e));
+  const filter = { task: values.task, phase: values.phase, errors: values.errors, agent: values.agent };
+  // PHASE-41 (EVR-041): --agent filtra pelas tarefas atribuídas àquela IA (lista renovada a cada snapshot)
+  let agentTasks: Set<string> | undefined;
+  const byAgent = (snap: Snapshot) => {
+    const agent = filter.agent;
+    if (agent) agentTasks = new Set(snap.tasks.filter((t) => matchesAgent(t.provider, agent)).map((t) => t.id));
+  };
+  const keep = (e: EventEnvelope) => (!filter.task || e.taskId === filter.task) && (!filter.phase || e.phaseId === filter.phase) && (!values.errors || isError(e)) && (!agentTasks || (!!e.taskId && agentTasks.has(e.taskId)));
+
+  if (values.history) {
+    // PHASE-41 (EVR-042): replay somente leitura pelo token de monitor, paginado, em ordem de seq; sai ao alcançar o fim
+    const client = await Monitor.connect(adapter, manifest.projectId);
+    try {
+      byAgent(await client.call<Snapshot>('project.snapshot'));
+      let after = fromSeq ?? 0;
+      for (;;) {
+        const page = await client.call<EventEnvelope[]>('project.eventsSince', { afterSeq: after, limit: 500 });
+        for (const e of page) {
+          if (e.seq !== after + 1) throw Object.assign(new Error(`lacuna no histórico: esperado seq ${after + 1}, veio ${e.seq}`), { code: 'HISTORY_GAP' });
+          after = e.seq;
+          if (keep(e)) console.log(format === 'jsonl' ? JSON.stringify(e) : formatEvent(e, adapter.getTerminalCapabilities(process.stdout).unicode));
+        }
+        if (page.length < 500) break;
+      }
+      if (format !== 'jsonl') console.error(`fim do histórico: seq ${after}`);
+    } finally {
+      client.close();
+    }
+    return 0;
+  }
 
   const tui = !jsonl && !values['no-tui'] && caps.isTTY && process.stdin.isTTY === true && process.env.TERM !== 'dumb' && !caps.ci;
   if (tui) {
@@ -112,8 +136,10 @@ async function main(argv: string[]): Promise<number> {
   const monitor = new Monitor(adapter, manifest.projectId, { fromSeq: fromSeq ?? (jsonl ? 0 : undefined), snapshot: !jsonl && fromSeq === undefined }, {
     onStatus: (s, d) => status(s, d ? `(${d})` : ''),
     onSnapshot: (snap) => {
-      const tasks = snap.tasks.filter((t) => (!filter.task || t.id === filter.task) && (!filter.phase || t.phaseId === filter.phase));
+      byAgent(snap);
+      const tasks = snap.tasks.filter((t) => (!filter.task || t.id === filter.task) && (!filter.phase || t.phaseId === filter.phase) && (!agentTasks || agentTasks.has(t.id)));
       status('LIVE', `snapshot seq ${snap.snapshotSeq}: ${snap.phases.length} fase(s), ${tasks.length} tarefa(s)`);
+      console.log(`  estados: ${stateCounts(tasks)}`);
       for (const t of tasks) console.log(`  ${t.id} ${t.phaseId} ${t.state.padEnd(16)} ${t.title}  progresso: indeterminado`);
     },
     onEvent: (e) => {

@@ -1,5 +1,11 @@
 # AER 1.x: notas de versão
 
+## Ainda não publicado (PHASE-41 / EVO-10): Mission Control
+- **`ases-tar --history`:** replay do histórico inteiro (ou desde `--from-seq`), em ordem, pelo token de monitor; com `--format jsonl` serve para auditoria e scripts. Para com erro se faltar algum evento.
+- **`ases-tar --agent <ia>`:** mostra só as tarefas e os eventos de uma IA (`codex` casa com `codex:modelo`), na TUI e no modo linha.
+- O modo linha mostra o progresso como contagem por estado (por exemplo `COMPLETED 12 · BLOCKED 1`), nunca percentual inventado.
+- Verificação visual (screenshots/traces) e extensão de IDE/desktop: decididas no ADR-0023 e ainda não feitas (exigem dependência nova e aprovação).
+
 ## Ainda não publicado (PHASE-40 / EVO-09): conselho de especialistas e fork
 - **`/conselho <pergunta> [--perfis arquiteto,segurança,dados,qualidade,performance,infraestrutura]`:** cada perfil é respondido por uma IA diferente (quando há), em modo somente leitura e **sem ver os outros pareceres**; depois a principal consolida concordâncias, divergências, riscos e testes. Não é votação: a decisão é sua (`/change new`). Relatório em `.ases/council/`. IA real só responde com o seu consentimento; até 6 perfis.
 - **`/fork TAR-… <ia1>,<ia2>[,<ia3>]`:** a tarefa (ainda não iniciada) vira alternativas com os mesmos requisitos e a mesma base, uma por IA; a original espera BLOCKED. `/fork comparar TAR-…` mostra estado, testes, tamanho do diff e revisão de cada uma. `/fork escolher TAR-… <alternativa> [motivo]` passa a escolhida pelo gate de integração, integra só ela e cancela as outras (branches mantidas para auditoria; a escolha fica no histórico).

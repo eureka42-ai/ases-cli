@@ -40,3 +40,12 @@ describe('quick, human actions: who is doing what (PHASE-19)', () => {
     expect(formatEvent(at('ProviderToolCallObserved', { providerId: 'codex', name: 'Read', arguments: '{"file_path":"a.ts"}' }), true)).toMatch(/^#0007 \S+ +codex · TAR-0003 · Lendo a\.ts$/);
   });
 });
+
+describe('mission control helpers (PHASE-41, EVR-041/042)', () => {
+  it('--agent matches the AI id with or without model, never a loose prefix; progress is counted by state', async () => {
+    const { matchesAgent, stateCounts } = await import('../src/format.ts');
+    expect([matchesAgent('codex', 'codex'), matchesAgent('codex:gpt-5', 'codex'), matchesAgent('codex2', 'codex'), matchesAgent(null, 'codex')]).toEqual([true, true, false, false]);
+    expect(stateCounts([{ state: 'COMPLETED' }, { state: 'BLOCKED' }, { state: 'COMPLETED' }])).toBe('COMPLETED 2 · BLOCKED 1');
+    expect(stateCounts([])).toBe('—');
+  });
+});

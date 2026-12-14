@@ -74,3 +74,13 @@ export function eventSeverity(e: EventEnvelope): Severity {
   }
 }
 export const isError = (e: EventEnvelope) => { const s = eventSeverity(e); return s === 'error' || s === 'critical'; };
+
+/** PHASE-41 (EVR-041): `--agent codex` casa com `codex` e `codex:modelo`; nunca por prefixo solto (codex ≠ codex2). */
+export const matchesAgent = (provider: string | null | undefined, agent: string) => !!provider && provider.split(':')[0] === agent;
+
+/** PHASE-41 (EVR-042): progresso por estados verificáveis (contagem), nunca percentual. */
+export function stateCounts(tasks: readonly { state: string }[]): string {
+  const n = new Map<string, number>();
+  for (const t of tasks) n.set(t.state, (n.get(t.state) ?? 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1]).map(([s, c]) => `${s} ${c}`).join(' · ') || '—';
+}

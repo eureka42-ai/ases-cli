@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0147",
+  "phaseId": "PHASE-41",
+  "title": "EVR-042 progresso por estados, replay e reconexão sem perder/duplicar",
+  "state": "COMPLETED",
+  "version": 9,
+  "reqs": [
+    "AER-REQ-292"
+  ],
+  "dependsOn": [],
+  "evidence": [
+    {
+      "path": ".ases/evidence/PHASE-41-EVO-10-verify.md",
+      "sha256": "0fe5c4c8eabe1b7762248f1c4611deb09960a6a9ed41ec0329fc768e02ed660f"
+    }
+  ],
+  "lastTest": null
+}
