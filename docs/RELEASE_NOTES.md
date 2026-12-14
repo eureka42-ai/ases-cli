@@ -1,5 +1,12 @@
 # AER 1.x: notas de versão
 
+## Ainda não publicado (PHASE-32 / EVO-02, primeira rodada): terminal mais fluido
+- **Referências `@` no chat:** `@arquivo` anexa o conteúdo do arquivo à mensagem (até 16 KB, no máximo 5 referências), `@TAR-0001` a tarefa, `@REQ-301` o requisito e `@grok` (ou outra IA) a preferência de quem faz. Tudo é resolvido no seu computador, antes de ir para a IA, e aparece numa linha de prévia. Arquivos fora do projeto (inclusive por link simbólico), segredos (`.env`, chaves, credenciais) e binários nunca são anexados. Digitando `@`, a TUI sugere arquivos, tarefas e IAs; Tab completa.
+- **Ctrl+K** abre a paleta de comandos; **Ctrl+R** busca no histórico pelo que está digitado (de novo: mais antigo).
+- **Histórico que sobrevive ao fechar** o `ases` (últimas 500 entradas, em `.ases/runtime/`, privado desta máquina e fora do git e da nuvem).
+- **Fila que sobrevive a reinício:** mensagens enviadas que ainda não começaram a ser respondidas ficam gravadas. Ao abrir, o `ases` avisa, e `/fila` mostra, `/fila reenviar` manda e `/fila limpar` descarta. Nada é reenviado sem você pedir.
+- Ficam para a segunda rodada: diff navegável por arquivo/trecho, modos compacto/debug/iniciante, notificações e anexos de imagem.
+
 ## 1.10.0 (14/12/2026): Provider Doctor e interoperabilidade (PHASE-31 / EVO-01)
 - **Muse Code pelo ACP:** o `muse --help` 1.4.28 tem `muse acp`, que a documentação pública não citava. O Muse passa a usar o mesmo cliente ACP de Kimi, OpenCode, Antigravity e Grok: o AER decide cada pedido de permissão, sem shell e só na pasta da tarefa. O adapter `muse exec --json` (pacote `@aer/provider-muse`) foi removido.
 - **`/modelo` para Grok e Muse:** o modelo vai na linha de comando (`grok agent -m`, `muse acp --model`), porque nenhum dos dois aceita `session/set_model`. A lista do Grok vem de `grok models`.

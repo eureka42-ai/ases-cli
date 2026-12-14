@@ -4,6 +4,7 @@ import { chatConfig, chosenModels, consentAllGranted, setConsentAll, type ChatCo
 import type { AgentStreamEvent, ProviderProbeResult } from '@aer/provider-sdk';
 import { ChatQueue, executePlan, mergeTask, runChatTurn, summaryMessage, type ChatTurnResult, type PlanProgress, type PlanResult, type WorkerDeps } from '@aer/scheduler';
 import type { Engine } from './engine.ts';
+import { loadQueue, saveQueue } from './prompt-history.ts';
 
 // PHASE-18: a sessão de chat do `ases`. Guarda o consentimento por IA desta sessão, a fila de turnos da principal
 // e liga os planos aprovados à execução em paralelo (executePlan) e ao resumo final.
@@ -36,6 +37,9 @@ export class ChatSession {
   private events: ChatEvents = {};
   private readonly engine: Engine;
 
+  /** PHASE-32 (EVR-010): mensagens que ficaram na fila quando o ases fechou (para /fila reenviar ou limpar) */
+  leftover: string[];
+  private queued: string[] = [];
   private turnAbort: AbortController | undefined;
   private currentTurn: Promise<unknown> | undefined;
 
@@ -52,6 +56,8 @@ export class ChatSession {
       for (const [id, p] of Object.entries(engine.providers)) if (p.requiresConsent) this.consent.add(id);
       engine.mutate((s) => s.appendEvent({ eventType: 'ApprovalGranted', payload: { scope: 'provider-all', providerIds: [...this.consent], grantedBy: 'user (autorização única na config pessoal)', note: 'usa as sessões dos clientes oficiais; pode consumir cota/cobrança' } }));
     }
+    this.leftover = loadQueue(engine.projectRoot);
+    saveQueue(engine.projectRoot, []);
     this.queue = new ChatQueue((m) => this.turn(m));
     engine.addStopHook(() => this.stopTurn());
   }
@@ -170,10 +176,16 @@ export class ChatSession {
 
   /** Mensagem de texto livre: entra na fila de turnos da principal. */
   send(message: string): Promise<ChatTurnResult> {
+    this.queued.push(message);
+    saveQueue(this.engine.projectRoot, this.queued);
     return this.queue.enqueue(message);
   }
 
   private async turn(message: string): Promise<ChatTurnResult> {
+    // começou a ser respondida: sai da fila gravada (um ases fechado agora não a reenvia)
+    const i = this.queued.indexOf(message);
+    if (i >= 0) this.queued.splice(i, 1);
+    saveQueue(this.engine.projectRoot, this.queued);
     const c = await this.conversation();
     const ac = new AbortController();
     this.turnAbort = ac;

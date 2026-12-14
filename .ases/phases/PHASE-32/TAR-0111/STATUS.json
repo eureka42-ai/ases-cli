@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0111",
+  "phaseId": "PHASE-32",
+  "title": "EVR-009 referências @arquivo/@TAR/@REQ/@ia com autocompletar e Ctrl+K",
+  "state": "COMPLETED",
+  "version": 9,
+  "reqs": [
+    "AER-REQ-259"
+  ],
+  "dependsOn": [],
+  "evidence": [
+    {
+      "path": ".ases/evidence/PHASE-32-EVO-02-r1-verify.md",
+      "sha256": "6c12f26cc737c85dce4438ac71f630dab4ff5fe5099f68757f7690d8bd4838bf"
+    }
+  ],
+  "lastTest": null
+}

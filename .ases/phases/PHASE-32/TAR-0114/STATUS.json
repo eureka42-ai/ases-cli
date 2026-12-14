@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0114",
+  "phaseId": "PHASE-32",
+  "title": "Segunda rodada: diff por arquivo/trecho, modos, notificações e anexos",
+  "state": "PLANNED",
+  "version": 1,
+  "reqs": [
+    "AER-REQ-261",
+    "AER-REQ-262"
+  ],
+  "dependsOn": [],
+  "evidence": [],
+  "lastTest": null
+}

@@ -1,6 +1,6 @@
 # STATUS
 
-Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1088 (ApprovalGranted, 2026-12-14T03:19:27.120Z)
+Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1120 (ApprovalGranted, 2026-12-14T04:15:27.743Z)
 
 ## Fases
 | Fase | Título | Estado |
@@ -36,6 +36,7 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | PHASE-29 | 1.9.0: autores atuais, Grok Build e Muse Code | COMPLETED |
 | PHASE-30 | EVO-00: inventário, baseline, segurança e mapa de lacunas | COMPLETED |
 | PHASE-31 | EVO-01: Provider Doctor e interoperabilidade | COMPLETED |
+| PHASE-32 | EVO-02: experiência fluida no terminal | RUNNING |
 
 ## Tarefas
 | Tarefa | Fase | Título | Estado | Último teste | Evidência |
@@ -150,5 +151,9 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | TAR-0108 | PHASE-31 | EVR-006 capacidades anunciadas no initialize e matriz por versão | COMPLETED | — | .ases/evidence/PHASE-31-EVO-01-verify.md |
 | TAR-0109 | PHASE-31 | EVR-007 fixtures reais de grok e muse, muse via ACP, shell sem permissão vira violação | COMPLETED | — | .ases/evidence/PHASE-31-EVO-01-verify.md |
 | TAR-0110 | PHASE-31 | EVR-008 ADR-0019 Codex App Server e sessões persistentes | COMPLETED | — | .ases/evidence/PHASE-31-EVO-01-verify.md<br>docs/ADRs/ADR-0019.md |
+| TAR-0111 | PHASE-32 | EVR-009 referências @arquivo/@TAR/@REQ/@ia com autocompletar e Ctrl+K | COMPLETED | — | .ases/evidence/PHASE-32-EVO-02-r1-verify.md |
+| TAR-0112 | PHASE-32 | EVR-010 fila de mensagens que sobrevive a reinício (/fila) | COMPLETED | — | .ases/evidence/PHASE-32-EVO-02-r1-verify.md |
+| TAR-0113 | PHASE-32 | EVR-011 histórico persistente com busca Ctrl+R | COMPLETED | — | .ases/evidence/PHASE-32-EVO-02-r1-verify.md |
+| TAR-0114 | PHASE-32 | Segunda rodada: diff por arquivo/trecho, modos, notificações e anexos | PLANNED | — | — |
 
 COMPLETED exige evidência ou test run aprovado (o engine recusa o contrário). NOT_RUN ≠ PASS.

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0112",
+  "phaseId": "PHASE-32",
+  "title": "EVR-010 fila de mensagens que sobrevive a reinício (/fila)",
+  "state": "COMPLETED",
+  "version": 9,
+  "reqs": [
+    "AER-REQ-260"
+  ],
+  "dependsOn": [],
+  "evidence": [
+    {
+      "path": ".ases/evidence/PHASE-32-EVO-02-r1-verify.md",
+      "sha256": "6c12f26cc737c85dce4438ac71f630dab4ff5fe5099f68757f7690d8bd4838bf"
+    }
+  ],
+  "lastTest": null
+}

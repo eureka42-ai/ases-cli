@@ -10,6 +10,7 @@ import { ChatSession, decidePlanMode } from './chat-session.ts';
 import { changesText } from './chat-format.ts';
 import type { Engine } from './engine.ts';
 import { LANGS, cmdName, lang, machineLang, parseLang, setLang, t, translatedAliases } from './i18n.ts';
+import { expandRefs, type RefSource } from './refs.ts';
 
 // PHASE-18: comandos simples em português (aprovados pelo responsável), com alias em inglês e número curto de tarefa.
 
@@ -25,7 +26,7 @@ export const CHAT_ALIASES: Record<string, string> = {
 };
 
 /** Comandos do menu do `/` (nome interno em português; o menu mostra o nome no idioma atual). */
-const MENU_CMDS = ['/ajuda', '/iniciar-projeto', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/modelo', '/config', '/sincronizar', '/conectar', '/atualizar', '/licoes', '/problemas', '/metricas', '/verificar', '/sobre', '/sair'];
+const MENU_CMDS = ['/ajuda', '/iniciar-projeto', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/modelo', '/config', '/sincronizar', '/conectar', '/atualizar', '/licoes', '/problemas', '/metricas', '/verificar', '/fila', '/sobre', '/sair'];
 
 export interface MenuItem { cmd: string; name: string; desc: string }
 export const slashMenu = (): MenuItem[] => MENU_CMDS.map((cmd) => ({ cmd, name: cmdName(cmd), desc: t(`menu.${cmd}`) }));
@@ -47,7 +48,7 @@ export const chatHelp = (): string => [
   t('help.advanced'),
 ].join('\n');
 
-export const CHAT_COMMANDS = new Set(['/modelo', '/ajuda', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/config', '/sobre', '/sair', '/atualizar', '/sincronizar', '/conectar', '/licao', '/licoes', '/verificar', '/metricas', '/problema', '/problemas']);
+export const CHAT_COMMANDS = new Set(['/modelo', '/ajuda', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/config', '/sobre', '/sair', '/atualizar', '/sincronizar', '/conectar', '/licao', '/licoes', '/verificar', '/metricas', '/problema', '/problemas', '/fila']);
 
 /** `12` → `TAR-0012`; `TAR-0012` fica igual. */
 export function resolveTaskRef(ref: string): string {
@@ -100,8 +101,18 @@ async function runPlanText(engine: Engine, planId: string): Promise<string> {
 
 /** Texto livre: um turno da principal. */
 export async function chatMessage(engine: Engine, text: string): Promise<string> {
-  return replyText(engine, await chatSession(engine).send(text));
+  // PHASE-32 (EVR-009): `@arquivo`, `@TAR-…`, `@REQ-…`, `@<ia>` viram contexto anexado; a prévia mostra o que foi
+  const { text: expanded, notes } = expandRefs(refSource(engine), text);
+  const reply = await replyText(engine, await chatSession(engine).send(expanded));
+  return notes.length ? `${notes.map((n) => `  @ ${n.replace(/^@/, '')}`).join('\n')}\n${reply}` : reply;
 }
+
+export const refSource = (engine: Engine): RefSource => ({
+  root: engine.projectRoot,
+  task: (id) => engine.store.getTask(id),
+  requirement: (id) => engine.store.getRequirement(id),
+  providers: Object.keys(engine.providers).filter((p) => !/^simulator-\d+$/.test(p)),
+});
 
 export async function handleChat(engine: Engine, cmd: string, args: string[], advancedHelp: () => string): Promise<string> {
   const chat = chatSession(engine);
@@ -111,6 +122,24 @@ export async function handleChat(engine: Engine, cmd: string, args: string[], ad
       return a === 'avançado' || a === 'avancado' || a === 'advanced' || a === 'avanzado' ? advancedHelp() : chatHelp();
     case '/sobre':
       return aboutText(VERSIONS.app);
+    case '/fila': {
+      // PHASE-32 (EVR-010): o que ficou na fila quando o ases fechou; nada é reenviado sem pedir
+      const left = chat.leftover;
+      if (a === 'limpar') {
+        const n = left.length;
+        chat.leftover = [];
+        return n ? `${n} mensagem(ns) da fila descartada(s)` : 'a fila está vazia';
+      }
+      if (a === 'reenviar') {
+        if (!left.length) return 'a fila está vazia';
+        const msgs = [...left];
+        chat.leftover = [];
+        const out: string[] = [];
+        for (const m of msgs) out.push(await chatMessage(engine, m));
+        return out.join('\n\n');
+      }
+      return left.length ? `${left.length} mensagem(ns) ficaram na fila quando o ases fechou:\n${left.map((m, i) => `  ${i + 1}. ${m.split('\n')[0]!.slice(0, 100)}`).join('\n')}\n/fila reenviar manda para a IA · /fila limpar descarta` : 'a fila está vazia';
+    }
     case '/verificar': {
       // PHASE-26/27 (verify/replay e cadeia): o estado do banco tem de ser o que o histórico diz
       const { chainPin, setChainPin } = await import('@aer/project-store');

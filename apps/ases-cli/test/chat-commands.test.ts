@@ -126,6 +126,16 @@ describe('chat engine and simple commands (PHASE-18, TAR-0086)', () => {
     expect(await say('/config teste node -e process.exit(0)')).toMatch(/comando de teste: node -e process\.exit\(0\)/);
   });
 
+  it('@ attaches a project file with a preview line; /fila lists, and /fila limpar empties, what was left in the queue (PHASE-32)', async () => {
+    const out = await say('o que tem em @README.md?');
+    expect(out).toMatch(/^ {2}@ README\.md: 2 linha\(s\)/);
+    const { chatSession } = await import('../src/chat-commands.ts');
+    chatSession(engine).leftover = ['mensagem que ficou'];
+    expect(await say('/fila')).toMatch(/1 mensagem\(ns\) ficaram na fila[\s\S]*1\. mensagem que ficou/);
+    expect(await say('/fila limpar')).toMatch(/1 mensagem\(ns\) da fila descartada/);
+    expect(await say('/fila')).toBe('a fila está vazia');
+  });
+
   it('/sobre prints the literal about text', async () => {
     expect(await say('/sobre')).toBe('⌘ Eureka42 · ASES Engineering Runtime (AER) 1.10.0\nO Eureka42 é uma iniciativa dos Professores Raul el Greco e Giuseppe Favato.\nASES-300/500: metodologia dos Profs. Raul el Greco e Giuseppe Favato.\neureka42.org · Licença CC BY-NC-ND 4.0');
   });

@@ -1,5 +1,5 @@
 import { Box, Text, render, useApp, useInput } from 'ink';
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { BrandHeader, HelpOverlay, KeyHints, Pane, StateText, StatusBadge, UiContext, symbols, useAccent, useTerminalSize, useUi, type Ui } from '@aer/tui-shared';
 import { handleLine } from './commands.ts';
 import { chatSession, filterMenu } from './chat-commands.ts';
@@ -14,6 +14,8 @@ import { THEMES } from '@aer/branding';
 import type { SyncAvail } from './start-screen.tsx';
 import { syncStatusLine } from './sync.ts';
 import { t } from './i18n.ts';
+import { loadHistory, saveHistory, searchBack } from './prompt-history.ts';
+import { projectFiles, refSuggestions, trailingRef } from './refs.ts';
 
 /** Rodapé no idioma atual: os pares tecla/ação vêm da frase traduzida "Enter enviar · / comandos · …". */
 const hintPairs = (updown: string, unicode: boolean): [string, string][] => t('hints').split(' · ').map((h) => {
@@ -33,6 +35,9 @@ const KEYS: [string, string][] = [
   ['Tab', 'alterna foco: prompt / tarefas'],
   ['Enter (tarefas)', 'mostra o detalhe da tarefa selecionada'],
   ['Ctrl+L', 'limpa a área da sessão (não apaga histórico persistido)'],
+  ['Ctrl+K', 'abre a paleta de comandos'],
+  ['Ctrl+R', 'busca no histórico pelo que está digitado (de novo: mais antigo)'],
+  ['@', 'anexa arquivo, tarefa (@TAR-…), requisito (@REQ-…) ou IA; Tab completa'],
   ['?', 'esta ajuda (com prompt vazio)'],
   ['Esc', 'fecha a ajuda / volta ao prompt'],
   ['Ctrl+C ×2', 'sai: tarefas em execução são canceladas (árvore de processos encerrada) e o engine é encerrado'],
@@ -51,7 +56,9 @@ export function AsesApp({ engine, onExit, sync, notice }: { engine: EngineLike; 
   const [thinking, setThinking] = useState<Thinking | undefined>(undefined);
   const [picker, setPicker] = useState<ModelList[] | undefined>(undefined);
   const [input, setInput] = useState('');
-  const [history, setHistory] = useState<string[]>([]);
+  // PHASE-32 (EVR-011): o histórico sobrevive ao fechar (fica em .ases/runtime, privado desta máquina)
+  const [history, setHistory] = useState<string[]>(() => loadHistory(engine.projectRoot));
+  const searchTerm = useRef<string | undefined>(undefined);
   const [hIdx, setHIdx] = useState(-1);
   const [focus, setFocus] = useState<'prompt' | 'tasks'>('prompt');
   const [sel, setSel] = useState(0);
@@ -61,6 +68,11 @@ export function AsesApp({ engine, onExit, sync, notice }: { engine: EngineLike; 
   const [ready, setReady] = useState<number | undefined>(undefined);
   const armed = useRef<NodeJS.Timeout | undefined>(undefined);
   const chat = chatSession(engine as Engine);
+  const files = useMemo(() => projectFiles(engine.projectRoot), [engine]);
+  useEffect(() => saveHistory(engine.projectRoot, history), [engine, history]);
+  useEffect(() => {
+    if (chat.leftover.length) add({ kind: 'system', text: `${chat.leftover.length} mensagem(ns) ficaram na fila quando o ases fechou: /fila para ver, reenviar ou limpar` });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => engine.onChange(() => setTick((n) => n + 1)), [engine]);
   useEffect(() => {
@@ -123,6 +135,10 @@ export function AsesApp({ engine, onExit, sync, notice }: { engine: EngineLike; 
     }
   };
   const tasks = engine.store.listTasks();
+  const refItemsFor = (text: string): string[] => {
+    const pre = text.startsWith('/') ? undefined : trailingRef(text);
+    return pre === undefined ? [] : refSuggestions(pre, { files, tasks: tasks.map((x) => x.id), providers: Object.keys((engine as Engine).providers).filter((p) => !/^simulator-\d+$/.test(p)) }, 6);
+  };
 
   useInput((ch, key) => {
     if (picker) return; // o seletor de modelos tem o próprio teclado
@@ -140,6 +156,21 @@ export function AsesApp({ engine, onExit, sync, notice }: { engine: EngineLike; 
       if (key.escape || ch === '?') setHelp(false);
       return;
     }
+    // PHASE-32 (EVR-009/011): Ctrl+K abre a paleta de comandos; Ctrl+R busca no histórico (de novo: mais antigo)
+    if (key.ctrl && ch === 'k') {
+      setFocus('prompt');
+      setMenuSel(0);
+      return setInput('/');
+    }
+    if (key.ctrl && ch === 'r') {
+      const term = searchTerm.current ?? input;
+      searchTerm.current = term;
+      const i = searchBack(history, term, hIdx < 0 ? history.length : hIdx);
+      if (i < 0) return push(`nenhuma mensagem anterior com "${term}"`);
+      setHIdx(i);
+      return setInput(history[i]!);
+    }
+    searchTerm.current = undefined;
     if (consentAsk) {
       // a conta (cota/cobrança) é do usuário: nada roda antes do "s" (AER-REQ-123)
       if (ch === 's' || ch === 'a') {
@@ -161,6 +192,17 @@ export function AsesApp({ engine, onExit, sync, notice }: { engine: EngineLike; 
       if (key.return && input === '') return run('/plano executar');
       if (key.ctrl && ch === 'n') return run('/cancel');
       if (key.ctrl && ch === 'e') return setInput('/plano editar 1 provider=');
+    }
+    // PHASE-32 (EVR-009): `@` no fim do texto sugere arquivos, tarefas e IAs; ↑↓ escolhe, Tab completa
+    const refs = refItemsFor(input);
+    if (focus === 'prompt' && refs.length) {
+      if (key.upArrow) return setMenuSel((i) => Math.max(0, i - 1));
+      if (key.downArrow) return setMenuSel((i) => Math.min(refs.length - 1, i + 1));
+      if (key.tab) {
+        setInput(`${input.slice(0, input.length - (trailingRef(input) ?? '').length)}${refs[Math.min(menuSel, refs.length - 1)]!} `);
+        setMenuSel(0);
+        return;
+      }
     }
     const menu = focus === 'prompt' && input.startsWith('/') && !input.includes(' ') ? filterMenu(input) : [];
     if (menu.length) {
@@ -252,10 +294,11 @@ export function AsesApp({ engine, onExit, sync, notice }: { engine: EngineLike; 
   const mainName = mainId ? `${mainId} (${chosenModels()[mainId] ?? t('model.default')})` : '…';
   const pendingPlan = conv ? engine.store.pendingPlan(conv.id) : undefined;
   const menuItems = focus === 'prompt' && input.startsWith('/') && !input.includes(' ') && !consentAsk ? filterMenu(input).slice(0, Math.max(3, Math.min(12, rows - 14))) : [];
+  const refItems = focus === 'prompt' && !consentAsk ? refItemsFor(input) : [];
   // banner grande só com espaço: 72+ colunas e altura para ainda caber a sessão
   const bannerOn = columns >= 72 && rows >= 24;
   const headerRows = (bannerOn ? 8 : 1) + (syncLine ? 1 : 0);
-  const extraRows = menuItems.length + (consentAsk ? 1 : 0) + (pendingPlan && !consentAsk ? 1 : 0) + (thinking ? 1 : 0) + 2; // +2: moldura do prompt
+  const extraRows = menuItems.length + refItems.length + (consentAsk ? 1 : 0) + (pendingPlan && !consentAsk ? 1 : 0) + (thinking ? 1 : 0) + 2; // +2: moldura do prompt
   const bodyRows = Math.max(3, rows - 3 - headerRows - extraRows); // cabeçalho + prompt + rodapé + margem
   const visible = Math.max(1, bodyRows - 3);
   const sideWidth = Math.min(48, Math.floor(columns * 0.38));
@@ -307,6 +350,7 @@ export function AsesApp({ engine, onExit, sync, notice }: { engine: EngineLike; 
       {header}
       {syncBar}
       {body}
+      {refItems.map((r, i) => <Text key={r} wrap="truncate-end" inverse={ui.color && i === Math.min(menuSel, refItems.length - 1)}>{`${i === Math.min(menuSel, refItems.length - 1) ? (ui.unicode ? '›' : '>') : ' '} @${r}`}</Text>)}
       {menuItems.map((m, i) => <Text key={m.cmd} wrap="truncate-end" inverse={ui.color && i === Math.min(menuSel, menuItems.length - 1)}>{`${i === Math.min(menuSel, menuItems.length - 1) ? (ui.unicode ? '›' : '>') : ' '} ${m.name.padEnd(16)} ${m.desc}`}</Text>)}
       {consentAsk ? <Text wrap="truncate-end" bold>{`Autorizar o uso da sua conta ${consentAsk.provider}? Ela usa a SUA cota. [s] só nesta sessão  [a] sempre, todas as IAs  [n] não`}</Text> : null}
       {thinking ? (() => {

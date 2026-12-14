@@ -67,6 +67,32 @@ describe('ases chat TUI (PHASE-18, TAR-0087)', () => {
     await e.stop();
   });
 
+  it('Ctrl+K opens the palette; @ suggests AIs and Tab completes; history survives reopening; Ctrl+R searches (PHASE-32)', async () => {
+    const { e } = await project({ main: 'simulator', crossReview: false });
+    const app = () => <UiContext.Provider value={ui()}><AsesApp engine={e} onExit={() => {}} /></UiContext.Provider>;
+    const r = await renderForTest(app(), 100, 30);
+    await until(r, (s) => s.includes('principal: simulator'));
+    await r.press('\u000b'); // Ctrl+K
+    expect(txt(r)).toContain('/desfazer');
+    await r.press(KEYS.backspace);
+    await type(r, 'use @gr');
+    await until(r, (s) => s.includes('@grok'));
+    await r.press(KEYS.tab);
+    await until(r, (s) => s.includes('use @grok '));
+    for (let i = 0; i < 'use @grok '.length; i++) await r.press(KEYS.backspace);
+    await type(r, 'primeira mensagem');
+    await r.press(KEYS.enter);
+    await until(r, (s) => s.includes('entendi — primeira mensagem'));
+    r.unmount();
+    const again = await renderForTest(app(), 100, 30);
+    await until(again, (s) => s.includes('principal: simulator'));
+    await type(again, 'primeira');
+    await again.press('\u0012'); // Ctrl+R
+    await until(again, (s) => s.includes('primeira mensagem'));
+    again.unmount();
+    await e.stop();
+  }, 60_000);
+
   it('typing / opens the menu and /a filters to /ajuda /aceitar /auto', async () => {
     expect(filterMenu('/a').map((m) => m.cmd)).toEqual(['/ajuda', '/auto', '/aceitar', '/atualizar']);
     const { e } = await project({ main: 'simulator', crossReview: false });

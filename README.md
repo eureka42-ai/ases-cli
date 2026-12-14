@@ -138,6 +138,8 @@ Digite `/` no `ases` para abrir o menu. Cada comando em português tem o equival
 | `/verificar` | confere o projeto contra o histórico e a cadeia de integridade | `/metricas` | quanto cada IA rende neste projeto |
 | `/problemas` | problemas registrados, com sintoma e como reproduzir | | |
 | `/sincronizar` | leva o projeto a outra máquina: GitHub, nuvem ou os dois | `/sync` | o mesmo, em inglês |
+| `@arquivo` · `@TAR-…` · `@REQ-…` · `@ia` | anexa o arquivo, a tarefa, o requisito ou a preferência de IA à mensagem (Tab completa; segredos e arquivos fora do projeto nunca vão) | `/fila` | mensagens que ficaram na fila quando o ases fechou: reenviar ou limpar |
+| `Ctrl+K` | paleta de comandos | `Ctrl+R` | busca no histórico (que sobrevive ao fechar o ases) |
 
 ## 🤖 IAs suportadas
 
