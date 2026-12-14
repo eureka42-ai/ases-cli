@@ -1,7 +1,7 @@
 import { git } from '@aer/git-bridge';
 import type { TaskState } from '@aer/contracts';
 import { redactText } from '@aer/provider-sdk';
-import { agentAuthor, handoffTask, nextAttemptBase, parseProviderSpec, recoverInterrupted, runReview, runTestInWorktree } from '@aer/scheduler';
+import { REVIEW_PROFILES, type ReviewProfile, agentAuthor, handoffTask, nextAttemptBase, parseProviderSpec, recoverInterrupted, runReview, runTestInWorktree } from '@aer/scheduler';
 import { evaluate, operationHash } from '@aer/security';
 import type { Engine } from './engine.ts';
 
@@ -116,10 +116,16 @@ export function handleContinuity(engine: Engine, cmd: string, sub: string | unde
       return testRun(engine, sub, rest);
     case '/review': {
       const [reviewer = '', ...flags] = rest;
-      if (!sub || !reviewer) return 'uso: /review TAR-XXXX <provider[:pref]> [--consent]';
+      if (!sub || !reviewer) return `uso: /review TAR-XXXX <provider[:pref]> [--perfil ${Object.keys(REVIEW_PROFILES).join('|')}] [--consent]`;
       const base = parseProviderSpec(reviewer)?.providerId ?? reviewer;
-      return runReview(engine.workerDeps(flags.includes('--consent') ? [base] : []), sub, reviewer, new AbortController().signal)
-        .then((r) => `${r.reviewId} ${r.taskId}: ${r.verdict} (${r.reason}) · ${r.reportPath}`);
+      // PHASE-37 (EVR-027): perfil de revisão crítica (achados classificados; CRÍTICO bloqueia o aceite)
+      const pi = flags.indexOf('--perfil');
+      const raw = pi >= 0 ? (flags[pi + 1] ?? '').normalize('NFC') : undefined;
+      const alias: Record<string, string> = { seguranca: 'segurança', concorrencia: 'concorrência' };
+      const profile = raw ? (alias[raw] ?? raw) : undefined;
+      if (profile && !(profile in REVIEW_PROFILES)) return `perfil inválido; use ${Object.keys(REVIEW_PROFILES).join('|')}`;
+      return runReview(engine.workerDeps(flags.includes('--consent') ? [base] : []), sub, reviewer, new AbortController().signal, profile as ReviewProfile | undefined)
+        .then((r) => `${r.reviewId} ${r.taskId}: ${r.verdict}${r.profile ? ` · perfil ${r.profile}` : ''} · achados críticos: ${r.critical} (${r.reason}) · ${r.reportPath}`);
     }
     case '/resume':
       return resume(engine);

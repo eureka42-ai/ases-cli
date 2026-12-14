@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0130",
+  "phaseId": "PHASE-37",
+  "title": "EVR-025 rastreabilidade requisito até aceite, órfãos e evidência desatualizada",
+  "state": "COMPLETED",
+  "version": 9,
+  "reqs": [
+    "AER-REQ-275"
+  ],
+  "dependsOn": [],
+  "evidence": [
+    {
+      "path": ".ases/evidence/PHASE-37-EVO-06-verify.md",
+      "sha256": "37123a86e3f4163fc78712dfca660471b92bc1fbd7f696cd924e47a4e6423210"
+    },
+    {
+      "path": ".ases/evidence/PHASE-37-EVO-06-achado-proprio.md",
+      "sha256": "5e32570659ae678ffe26ca3535c7f655a31479345bfc7048487670092f914df5"
+    }
+  ],
+  "lastTest": null
+}

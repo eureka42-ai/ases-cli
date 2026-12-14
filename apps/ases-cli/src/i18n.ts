@@ -88,6 +88,7 @@ export const CMD_NAMES: Record<string, { en: string; es: string }> = {
   '/sobre': { en: '/about', es: '/acerca' },
   '/fila': { en: '/queue', es: '/cola' },
   '/passaporte': { en: '/passport', es: '/pasaporte' },
+  '/conformidade': { en: '/compliance', es: '/conformidad' },
   '/sair': { en: '/exit', es: '/salir' },
 };
 
@@ -127,6 +128,7 @@ add('menu./problemas', 'problemas registrados e como reproduzir', 'reported prob
 add('menu./metricas', 'quanto cada IA rende neste projeto', 'how each AI performs in this project', 'cuánto rinde cada IA en este proyecto');
 add('menu./verificar', 'confere o projeto contra o histórico', 'checks the project against its history', 'verifica el proyecto contra el historial');
 add('menu./sobre', 'quem faz o Eureka42', 'who makes Eureka42', 'quién hace Eureka42');
+add('menu./conformidade', 'rastreabilidade e estado de cada requisito (PASS/FAIL/BLOCKED/UNKNOWN)', 'traceability and status of each requirement (PASS/FAIL/BLOCKED/UNKNOWN)', 'trazabilidad y estado de cada requisito (PASS/FAIL/BLOCKED/UNKNOWN)');
 add('menu./passaporte', 'exporta/importa o contexto para outra IA ou máquina', 'export/import the context for another AI or machine', 'exporta/importa el contexto para otra IA o máquina');
 add('menu./fila', 'mensagens que ficaram na fila ao fechar', 'messages left in the queue on exit', 'mensajes que quedaron en la cola al cerrar');
 add('menu./sair', 'sai do ases', 'quit ases', 'sale de ases');

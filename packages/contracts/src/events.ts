@@ -27,6 +27,8 @@ export const EVENT_TYPES = [
   // PHASE-36 (EVO-05): integração simulada antes do aceite; aceite seletivo por arquivo
   'IntegrationChecked',
   'TaskPartiallyAccepted',
+  // PHASE-37 (EVO-06): decisão humana de aceitar apesar de revisão reprovada ou achado crítico
+  'RiskAccepted',
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 

@@ -126,6 +126,21 @@ describe('chat engine and simple commands (PHASE-18, TAR-0086)', () => {
     expect(await say('/config teste node -e process.exit(0)')).toMatch(/comando de teste: node -e process\.exit\(0\)/);
   });
 
+  it('a critical review blocks /aceitar until a human decision is recorded with --assumo-risco (PHASE-37, EVR-028)', async () => {
+    // a tarefa precisa ser da fase da conversa (o /aceitar do chat só vê as tarefas dela)
+    const { chatSession } = await import('../src/chat-commands.ts');
+    const cnv = await chatSession(engine).conversation();
+    const phaseId = cnv.phaseId ?? engine.mutate((st) => { const p = st.createPhase('Conversa'); st.setConversationPhase(cnv.id, p); return p; });
+    const id = engine.mutate((st) => st.createTask({ phaseId, title: 'Tarefa revisada' }));
+    for (const st of ['READY', 'RESERVED', 'RUNNING', 'VERIFYING', 'REVIEW']) await say(`/task move ${id} ${st}`);
+    engine.mutate((st) => st.appendEvent({ eventType: 'TaskReviewRequested', taskId: id, payload: { reviewId: 'REV-0001', reviewer: 'simulator-2', verdict: 'REJECTED', reason: 'x', report: '.ases/reviews/x.md', reviewedCommit: 'HEAD', profile: 'segurança', critical: 1 } }));
+    expect(await say(`/aceitar ${id}`)).toMatch(/bloqueada pela revisão REV-0001 \(REJECTED, 1 achado\(s\) crítico/);
+    expect(await say(`/aceitar ${id} --assumo-risco`)).toMatch(/uso: \/aceitar TAR-XXXX --assumo-risco <motivo/);
+    await say(`/aceitar ${id} --assumo-risco correção agendada no próximo sprint`);
+    const risk = engine.store.eventsSince(0, 1_000_000).filter((e) => e.eventType === 'RiskAccepted' && e.taskId === id);
+    expect(risk.map((e) => e.payload.reason)).toEqual(['correção agendada no próximo sprint']);
+  });
+
   it('passport compaction (EVR-014): under a tight limit the conversation goes first; open tasks stay', async () => {
     const { buildPassport } = await import('../src/passport.ts');
     const { chatSession } = await import('../src/chat-commands.ts');

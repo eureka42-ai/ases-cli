@@ -254,12 +254,20 @@ export class ChatSession {
   }
 
   /** /aceitar: REVIEW → APPROVED → merge no branch atual. Checkout sujo ou conflito param com o motivo. */
-  async accept(only?: string, files?: string[]): Promise<string[]> {
+  async accept(only?: string, files?: string[], riskReason?: string): Promise<string[]> {
     // APPROVED também: uma recusa anterior (checkout sujo, branch errado) deixa a tarefa aprovada e ela pode ser repetida
     const list = (await this.tasks()).filter((t) => (t.state === 'REVIEW' || t.state === 'APPROVED') && (!only || t.id === only));
     if (!list.length) return [only ? `${only} não está pronta (precisa estar em REVIEW)` : 'nenhuma tarefa pronta para aceitar'];
     const out: string[] = [];
     const root = this.engine.projectRoot;
+    // PHASE-37 (EVR-028): revisão reprovada ou achado CRÍTICO bloqueia o aceite até uma decisão humana registrada
+    const lastReview = (id: string) => this.engine.store.eventsSince(0, 1_000_000).filter((e) => e.taskId === id && e.eventType === 'TaskReviewRequested').at(-1)?.payload;
+    const blocked = list.flatMap((t) => {
+      const r = lastReview(t.id);
+      return r && (r.verdict === 'REJECTED' || Number(r.critical) > 0) ? [{ t, r }] : [];
+    });
+    if (blocked.length && !riskReason) return blocked.map(({ t, r }) => `${t.id}: bloqueada pela revisão ${String(r.reviewId)} (${String(r.verdict)}${Number(r.critical) ? `, ${Number(r.critical)} achado(s) crítico(s)` : ''}; ${String(r.report)}). Corrija com /refazer, peça nova revisão ou aceite com /aceitar ${t.id} --assumo-risco <motivo>`);
+    for (const { t, r } of blocked) this.engine.mutate((s) => s.appendEvent({ eventType: 'RiskAccepted', phaseId: t.phaseId, taskId: t.id, payload: { review: r.reviewId ?? null, verdict: r.verdict ?? null, critical: r.critical ?? 0, reason: riskReason!, by: 'user' } }));
     const target = await currentBranch(root);
     // PHASE-36 (EVR-024): aceite seletivo monta uma branch só com os arquivos escolhidos
     const branches: Record<string, string> = {};

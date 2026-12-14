@@ -1,5 +1,12 @@
 # AER 1.x: notas de versão
 
+## Ainda não publicado (PHASE-37 / EVO-06): motor de evidências e revisão crítica
+- **`/conformidade`:** para cada requisito, as tarefas, os commits integrados, os testes rodados pelo AER, as revisões e as evidências, com o estado **PASS / FAIL / BLOCKED / UNKNOWN** e o motivo. Grava `.ases/reports/conformidade.md`.
+- **Prova é do runtime ou de uma pessoa:** PASS só com teste rodado pelo AER ou evidência registrada por você (`/evidence add`). O que a IA afirma ("os testes passaram") não conta: tarefa concluída sem prova fica UNKNOWN.
+- **Adulteração detectada:** evidência alterada depois de registrada (o hash não confere) ou commit integrado que sumiu do histórico viram FAIL. Requisito sem tarefa e tarefa sem requisito aparecem no relatório.
+- **Revisão crítica por perfil:** `/review TAR-… <ia> --perfil segurança|concorrência|arquitetura|performance|acessibilidade|dados`. O revisor (somente leitura, independente) classifica cada achado em CRÍTICO/ALTO/MÉDIO/BAIXO com reprodução.
+- **Achado crítico bloqueia o aceite:** revisão reprovada ou com achado CRÍTICO impede o `/aceitar` até você decidir: `/aceitar TAR-… --assumo-risco <motivo>` (a decisão fica no histórico).
+
 ## Ainda não publicado (PHASE-36 / EVO-05): integração verificável antes do aceite
 - **Gate de integração no `/aceitar`:** antes de tocar no seu projeto, o AER junta as tarefas aceitas numa worktree à parte, a partir do commit atual do seu branch, e roda o teste autorizado do projeto ali. Conflito entre tarefas ou testes do conjunto falhando recusam o aceite (nada é integrado). O resultado fica no histórico com a base e o hash do diff. Se o seu branch andar durante a checagem, o aceite pede para repetir.
 - **Sem teste autorizado:** a integração é conferida só por conflito, e o `/aceitar` diz isso (nunca um "PASS" falso).

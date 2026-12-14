@@ -35,7 +35,7 @@ export const CHAT_ALIASES: Record<string, string> = {
 };
 
 /** Comandos do menu do `/` (nome interno em português; o menu mostra o nome no idioma atual). */
-const MENU_CMDS = ['/ajuda', '/iniciar-projeto', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/modelo', '/config', '/sincronizar', '/conectar', '/atualizar', '/licoes', '/problemas', '/metricas', '/verificar', '/passaporte', '/fila', '/sobre', '/sair'];
+const MENU_CMDS = ['/ajuda', '/iniciar-projeto', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/modelo', '/config', '/sincronizar', '/conectar', '/atualizar', '/licoes', '/problemas', '/metricas', '/verificar', '/conformidade', '/passaporte', '/fila', '/sobre', '/sair'];
 
 export interface MenuItem { cmd: string; name: string; desc: string }
 export const slashMenu = (): MenuItem[] => MENU_CMDS.map((cmd) => ({ cmd, name: cmdName(cmd), desc: t(`menu.${cmd}`) }));
@@ -73,7 +73,7 @@ export const chatHelp = (): string => [
   t('help.advanced'),
 ].join('\n');
 
-export const CHAT_COMMANDS = new Set(['/modelo', '/ajuda', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/config', '/sobre', '/sair', '/atualizar', '/sincronizar', '/conectar', '/licao', '/licoes', '/verificar', '/metricas', '/problema', '/problemas', '/fila', '/passaporte']);
+export const CHAT_COMMANDS = new Set(['/modelo', '/ajuda', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/config', '/sobre', '/sair', '/atualizar', '/sincronizar', '/conectar', '/licao', '/licoes', '/verificar', '/metricas', '/problema', '/problemas', '/fila', '/passaporte', '/conformidade']);
 
 /** `12` → `TAR-0012`; `TAR-0012` fica igual. */
 export function resolveTaskRef(ref: string): string {
@@ -155,6 +155,21 @@ export async function handleChat(engine: Engine, cmd: string, args: string[], ad
       return a === 'avançado' || a === 'avancado' || a === 'advanced' || a === 'avanzado' ? advancedHelp() : chatHelp();
     case '/sobre':
       return aboutText(VERSIONS.app);
+    case '/conformidade': {
+      // PHASE-37 (EVR-025/026/028): requisito → tarefa → commit → teste → revisão → evidência, com estado verificável
+      const { conformity, conformityMarkdown } = await import('./conformity.ts');
+      const r = conformity(engine.store, engine.projectRoot);
+      const rel = '.ases/reports/conformidade.md';
+      const { mkdirSync, writeFileSync } = await import('node:fs');
+      mkdirSync(path.join(engine.projectRoot, '.ases', 'reports'), { recursive: true });
+      writeFileSync(path.join(engine.projectRoot, rel), conformityMarkdown(r, new Date().toISOString()));
+      const worst = r.rows.filter((x) => x.status === 'FAIL' || x.status === 'BLOCKED').slice(0, 8);
+      return [`conformidade: PASS ${r.totals.PASS} · FAIL ${r.totals.FAIL} · BLOCKED ${r.totals.BLOCKED} · UNKNOWN ${r.totals.UNKNOWN} (relatório em ${rel})`,
+        ...worst.map((x) => `  ${x.id} ${x.status}: ${x.reason}`),
+        r.tampered.length ? `  registros adulterados: ${r.tampered.map((e) => e.path).join(', ')}` : '',
+        r.stale.length ? `  evidências desatualizadas (não contam como prova): ${r.stale.length}` : '',
+        r.orphanTasks.length ? `  tarefas sem requisito: ${r.orphanTasks.join(', ')}` : ''].filter(Boolean).join('\n');
+    }
     case '/passaporte': {
       // PHASE-34 (EVO-03, ADR-0021): exportar/importar o estado para outra IA ou máquina continuar
       const { buildPassport, parsePassport, passportContext, staleness, writePassport, PassportError } = await import('./passport.ts');
@@ -361,10 +376,15 @@ export async function handleChat(engine: Engine, cmd: string, args: string[], ad
     }
     case '/aceitar': {
       // PHASE-36 (EVR-024): /aceitar TAR-… --arquivos a.ts,b.ts integra só esses arquivos da tarefa
-      const fi = [a, b, ...rest].indexOf('--arquivos');
-      const files = fi >= 0 ? ([a, b, ...rest][fi + 1] ?? '').split(',').map((f) => f.trim()).filter(Boolean) : undefined;
+      const all = [a, b, ...rest].filter(Boolean);
+      const fi = all.indexOf('--arquivos');
+      const files = fi >= 0 ? (all[fi + 1] ?? '').split(',').map((f) => f.trim()).filter(Boolean) : undefined;
       if (fi >= 0 && (!a || a === '--arquivos' || !files?.length)) return 'uso: /aceitar TAR-XXXX --arquivos caminho1,caminho2';
-      return (await chat.accept(a && a !== '--arquivos' ? resolveTaskRef(a) : undefined, files)).join('\n');
+      // PHASE-37 (EVR-028): aceitar apesar de revisão reprovada/achado crítico exige o motivo, que fica no histórico
+      const ri = all.indexOf('--assumo-risco');
+      const risk = ri >= 0 ? all.slice(ri + 1).filter((x) => !x.startsWith('--')).join(' ').trim() : undefined;
+      if (ri >= 0 && !risk) return 'uso: /aceitar TAR-XXXX --assumo-risco <motivo da decisão>';
+      return (await chat.accept(a && !a.startsWith('--') ? resolveTaskRef(a) : undefined, files, risk)).join('\n');
     }
     case '/refazer': {
       const id = resolveTaskRef(a);

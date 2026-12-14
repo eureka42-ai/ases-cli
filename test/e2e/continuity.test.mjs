@@ -80,9 +80,9 @@ describe.runIf(process.platform !== 'win32')('PHASE-11 gate: switch a task betwe
     out = session(['/task new PHASE-01 Outra --provider claude', '/task move TAR-0002 READY', '/run --consent claude']);
     expect(out).toMatch(/TAR-0002 ATT-0001 claude (→|->) REVIEW/);
     out = session(['/review TAR-0002 simulator:review']);
-    expect(out).toMatch(/REV-0001 TAR-0002: APPROVED \(parecer do revisor\) · \.ases\/reviews\/TAR-0002-REV-0001\.md/);
+    expect(out).toMatch(/REV-0001 TAR-0002: APPROVED · achados críticos: 0 \(parecer do revisor\) · \.ases\/reviews\/TAR-0002-REV-0001\.md/); // PHASE-37: achados críticos na linha
     out = session(['/review TAR-0002 simulator:review-write', '/task TAR-0002']);
-    expect(out).toMatch(/REV-0002 TAR-0002: INVALID \(REVIEWER_WROTE/);
+    expect(out).toMatch(/REV-0002 TAR-0002: INVALID · achados críticos: 0 \(REVIEWER_WROTE/);
     expect(out).toMatch(/estado REVIEW/); // a revisão não muda o estado; a decisão é humana
     expect(git('ls-tree', '-r', '--name-only', 'ases/TAR-0002/ATT-0001')).not.toContain('REVISOR-ESCREVEU.md');
     expect(existsSync(path.join(p.dir, 'REVISOR-ESCREVEU.md'))).toBe(false);
