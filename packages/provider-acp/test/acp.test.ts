@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { createBaseAdapter, detectPlatform } from '@aer/platform-core';
 import type { AgentStreamEvent } from '@aer/provider-sdk';
-import { AcpProvider, AcpSession, ANTIGRAVITY_SPEC, KIMI_SPEC, OPENCODE_SPEC, decidePermission, insideWorktree, type AcpSpec } from '../src/index.ts';
+import { AcpProvider, AcpSession, ANTIGRAVITY_SPEC, GROK_SPEC, KIMI_SPEC, OPENCODE_SPEC, decidePermission, insideWorktree, type AcpSpec } from '../src/index.ts';
 
 // FALSO servidor ACP (fixtures/fake-acp.mjs). Nenhum Kimi/OpenCode/Gemini real é chamado.
 const fake = fileURLToPath(new URL('./fixtures/fake-acp.mjs', import.meta.url));
@@ -131,6 +131,20 @@ describe('AcpProvider with a fake ACP server', () => {
     const first = calls()[0];
     expect(first.args).toEqual(['acp']); // 2.4.1 removeu --cwd; o diretório vem do processo e do session/new
     expect(first.envKeys).toContain('OPENCODE_CONFIG_CONTENT');
+  });
+
+  it('grok (PHASE-29): `grok agent stdio`, never set_model, UNVERIFIED inside 1.x, xAI key kept and other keys dropped', async () => {
+    rmSync(log, { force: true });
+    const p = provider(GROK_SPEC, { FAKE_VERSION: '1.0.5', XAI_API_KEY: 'xai-pode-chegar' });
+    expect(await p.probe()).toMatchObject({ availability: 'READY', contractStatus: 'UNVERIFIED' });
+    expect(await provider(GROK_SPEC, { FAKE_VERSION: '2.0.0' }).probe()).toMatchObject({ availability: 'UNSUPPORTED_VERSION' });
+    const { ev } = await run(p, { model: 'grok-4.7' });
+    const first = calls().find((c) => c.args);
+    expect(first.args).toEqual(['agent', 'stdio']);
+    expect(first.envKeys).toContain('XAI_API_KEY');
+    expect(first.envKeys).not.toContain('OPENAI_API_KEY');
+    expect(calls().some((c) => c.recv?.method === 'session/set_model')).toBe(false);
+    expect(ev.filter((e) => e.type === 'error')).toEqual([]);
   });
 });
 

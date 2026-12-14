@@ -10,7 +10,8 @@ import { brandConfigLayers, chatConfig, desktopDir, findProjectRoot, recentProje
 import { ClaudeCodeProvider } from '@aer/provider-claude';
 import { CodexProvider } from '@aer/provider-codex';
 import { CursorProvider } from '@aer/provider-cursor';
-import { createAntigravityProvider, createKimiProvider, createOpenCodeProvider } from '@aer/provider-acp';
+import { MuseProvider } from '@aer/provider-muse';
+import { createAntigravityProvider, createGrokProvider, createKimiProvider, createOpenCodeProvider } from '@aer/provider-acp';
 import { SimulatorProvider } from '@aer/provider-simulator';
 import { writeReports } from './reports.ts';
 import { Engine } from './engine.ts';
@@ -265,7 +266,7 @@ async function readSecretFromStdin(): Promise<string> {
 
 /** AER-REQ-116/119: cada provider é sondado isoladamente; a falha de um não impede os outros. */
 async function probeProviders(adapter: Awaited<ReturnType<typeof loadPlatformAdapter>>) {
-  const providers = [new SimulatorProvider(adapter), new ClaudeCodeProvider(adapter), new CodexProvider(adapter), createKimiProvider(adapter), createOpenCodeProvider(adapter), createAntigravityProvider(adapter), new CursorProvider(adapter)];
+  const providers = [new SimulatorProvider(adapter), new ClaudeCodeProvider(adapter), new CodexProvider(adapter), createKimiProvider(adapter), createOpenCodeProvider(adapter), createAntigravityProvider(adapter), new CursorProvider(adapter), createGrokProvider(adapter), new MuseProvider(adapter)];
   return Promise.all(providers.map(async (p) => {
     try {
       const r = await p.probe();

@@ -10,7 +10,7 @@ import type { Engine } from './engine.ts';
 
 // PHASE-18 §5.6: assistente de primeiro uso. Não usa IA nenhuma: detecta as IAs, pergunta e grava a config.
 
-const ORDER = ['claude', 'codex', 'kimi', 'opencode', 'google', 'cursor'];
+const ORDER = ['claude', 'codex', 'kimi', 'opencode', 'google', 'cursor', 'grok', 'muse'];
 const HOW_TO_INSTALL: Record<string, string> = {
   claude: 'npm install -g @anthropic-ai/claude-code, depois rode `claude` e faça o login',
   codex: 'npm install -g @openai/codex, depois `codex login`',
@@ -18,6 +18,8 @@ const HOW_TO_INSTALL: Record<string, string> = {
   opencode: 'veja o site oficial do OpenCode',
   google: 'veja o site oficial do Antigravity CLI (comando `agy`)',
   cursor: 'instale o Cursor CLI pelo site oficial e rode `cursor-agent login`',
+  grok: 'instale o Grok Build pelo site oficial da xAI (comando `grok`) e faça o login com SuperGrok ou X Premium+',
+  muse: 'instale o Muse Code pelo site oficial da Meta (comando `muse`), rode `muse` e faça o login',
 };
 
 /** Comando de teste detectado no projeto (sem shell): npm test, pytest… ou nenhum. */

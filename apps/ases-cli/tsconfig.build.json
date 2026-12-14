@@ -60,6 +60,9 @@
     },
     {
       "path": "../../packages/provider-cursor/tsconfig.build.json"
+    },
+    {
+      "path": "../../packages/provider-muse/tsconfig.build.json"
     }
   ]
 }

@@ -402,6 +402,22 @@ export const ANTIGRAVITY_SPEC: AcpSpec = {
   loginHint: 'run `agy` and log in with Google yourself; the AER never logs in for you',
 };
 
+/**
+ * xAI: Grok Build (`grok agent stdio`, servidor ACP pelo stdio). PHASE-29, pela documentação de terceiros (docs.x.ai não
+ * conferido em execução real): contrato UNVERIFIED até um smoke com login. O modelo vem do próprio grok (-m não existe no
+ * ACP documentado), por isso `session/set_model` não é enviado.
+ */
+export const GROK_VERIFIED_VERSIONS: readonly string[] = [];
+export const GROK_SPEC: AcpSpec = {
+  id: 'grok', binary: 'grok', label: 'Grok Build',
+  setModel: false,
+  acpArgs: () => ['agent', 'stdio'], versionArgs: ['--version'],
+  // shortcut: faixa pela pesquisa (1.0 em 08/2026); estreitar para a versão exata quando houver fixture real
+  supported: { min: '1.0.0', maxExclusive: '2.0.0' }, verifiedVersions: GROK_VERIFIED_VERSIONS,
+  loginHint: 'run `grok` and log in with your xAI account (SuperGrok or X Premium+) yourself; the AER never logs in for you',
+};
+
 export const createKimiProvider = (platform: ProcessPlatform, o?: AcpOptions) => new AcpProvider(platform, KIMI_SPEC, o);
 export const createOpenCodeProvider = (platform: ProcessPlatform, o?: AcpOptions) => new AcpProvider(platform, OPENCODE_SPEC, o);
 export const createAntigravityProvider = (platform: ProcessPlatform, o?: AcpOptions) => new AcpProvider(platform, ANTIGRAVITY_SPEC, o);
+export const createGrokProvider = (platform: ProcessPlatform, o?: AcpOptions) => new AcpProvider(platform, GROK_SPEC, o);

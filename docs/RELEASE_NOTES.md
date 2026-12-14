@@ -1,5 +1,12 @@
 # AER 1.x: notas de versão
 
+## 1.9.0 (13/12/2026): Grok Build e Muse Code
+- **Grok Build (xAI), provider `grok`:** entra pelo ACP (`grok agent stdio`), com o mesmo cliente e a mesma política de permissões de Kimi, OpenCode e Antigravity: só a worktree, sem shell. O modelo é o padrão do próprio `grok`; o `/modelo` não troca. Login com SuperGrok ou X Premium+ (ou `XAI_API_KEY`), feito por você.
+- **Muse Code (Meta), provider `muse`:** o Muse não fala ACP, então entra pelo modo de scripts `muse exec --json`, com o prompt por arquivo (`--prompt-file`). O sandbox do próprio Muse fica ligado e a rede dele restrita; nunca `--yolo` nem `--disable-sandbox`. `/modelo muse muse-spark-1.2` escolhe o modelo. Login pelo `muse` (navegador) ou `META_API_KEY`, feito por você.
+- **Os dois estão UNVERIFIED:** foram escritos pela documentação, sem execução real com login. O formato dos eventos do `muse exec --json` não é documentado, e o adapter aceita os formatos mais prováveis. Um smoke real com cada um vai fixar a versão exata como VERIFIED.
+- Cada um recebe só as suas credenciais (`XAI_`/`GROK_` e `META_API_KEY`/`MUSE_`), e nenhum recebe as dos outros.
+- **`/sobre`:** mostra os autores atuais.
+
 ## 1.8.0 (27/11/2026): atualização automática
 - **Atualização automática, ligada para todos:**
   - uma vez por dia, ao abrir, o `ases` consulta só o `dist-tags.latest` do pacote no npm, em segundo plano, sem atrasar a abertura; sem internet, não mostra nada;

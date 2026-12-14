@@ -138,6 +138,8 @@ const CREDENTIAL_PREFIXES: Record<string, readonly string[]> = {
   kimi: ['MOONSHOT_', 'KIMI_'],
   opencode: ['OPENCODE_'],
   cursor: ['CURSOR_'],
+  grok: ['XAI_', 'GROK_'],
+  muse: ['META_API_KEY', 'MUSE_'],
 };
 
 /** Ambiente do subprocesso sem as credenciais dos OUTROS providers (nem do próprio AER). */

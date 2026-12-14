@@ -28,7 +28,7 @@ export const SLASH_HELP = `Comandos técnicos (o chat e os comandos simples est�
   /dep add TAR-A TAR-B            TAR-A passa a depender de TAR-B (ciclo é recusado)
   /evidence add TAR-XXXX <arquivo> [nota]   registra evidência (caminho dentro do projeto + SHA-256)
   /schedule                       mostra a ordem do scheduler e por quê (não reserva nada)
-  /run [PHASE-XX] [--parallel N] [--timeout S] [--consent claude,codex,kimi,opencode,google]
+  /run [PHASE-XX] [--parallel N] [--timeout S] [--consent claude,codex,kimi,opencode,google,cursor,grok,muse]
                                   executa as tarefas READY pelo provider de cada uma; simulator dispensa aceite;
                                   providers reais usam a SUA sessão oficial (cota/cobrança) e só rodam com --consent
   /cancel TAR-XXXX                cancela uma tarefa em execução (encerra a árvore de processos do agente)

@@ -13,7 +13,7 @@ export interface ModelList {
 }
 
 /** Executável de cada IA (para saber se está instalada). */
-export const PROVIDER_CLI: Record<string, string> = { claude: 'claude', codex: 'codex', kimi: 'kimi', opencode: 'opencode', google: 'agy', cursor: 'cursor-agent' };
+export const PROVIDER_CLI: Record<string, string> = { claude: 'claude', codex: 'codex', kimi: 'kimi', opencode: 'opencode', google: 'agy', cursor: 'cursor-agent', grok: 'grok', muse: 'muse' };
 
 type Run = (cmd: string, args: string[]) => Promise<{ exitCode: number | null; stdout: string }>;
 
@@ -58,6 +58,12 @@ export async function listModels(provider: string, run: Run): Promise<ModelList>
       const why = 'o OpenCode não troca de modelo pelo AER: edite `model` no opencode.json dele (o AER não mexe nesse arquivo)';
       return provider === 'opencode' ? { ...base, canSet: false, note: base.note ? `${why}; ${base.note}` : why } : { ...base, canSet: true };
     }
+    case 'muse':
+      // o muse não tem comando de lista documentado: `muse --model <nome>`; modelo padrão da documentação (13/12/2026)
+      return { provider, canSet: true, source: 'documentação do Muse Code (muse --model)', note: 'ou digite outro nome de `muse --model`', models: [{ id: 'muse-spark-1.2', name: 'Muse Spark 1.2' }] };
+    case 'grok':
+      // o ACP do grok não documenta troca de modelo: o modelo é o que o próprio grok usa
+      return { provider, canSet: false, source: '—', models: [], note: 'o Grok Build não troca de modelo pelo AER: o modelo é o padrão do próprio `grok`' };
     default:
       return { provider, canSet: false, source: '—', models: [], note: 'IA sem escolha de modelo' };
   }

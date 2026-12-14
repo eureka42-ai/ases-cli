@@ -20,7 +20,7 @@
 
 ## ✨ O que é
 
-O **AER (ASES Engineering Runtime)** é o motor de engenharia de software orientada a agentes da **Eureka42**. Você conversa em texto livre, como num chat. Uma **IA principal**, escolhida por você, responde, lê e edita o projeto. Quando o pedido é grande, o **ASES** divide o trabalho em tarefas e distribui entre as **outras IAs instaladas** (Claude Code, Codex, Kimi, OpenCode, Antigravity, Cursor), que trabalham **em paralelo**, cada uma na sua cópia isolada do projeto.
+O **AER (ASES Engineering Runtime)** é o motor de engenharia de software orientada a agentes da **Eureka42**. Você conversa em texto livre, como num chat. Uma **IA principal**, escolhida por você, responde, lê e edita o projeto. Quando o pedido é grande, o **ASES** divide o trabalho em tarefas e distribui entre as **outras IAs instaladas** (Claude Code, Codex, Kimi, OpenCode, Antigravity, Cursor, Grok Build, Muse Code), que trabalham **em paralelo**, cada uma na sua cópia isolada do projeto.
 
 Tudo segue a metodologia **ASES-300**: requisitos rastreáveis, fases, tarefas, evidências e gates verificáveis.
 
@@ -149,6 +149,8 @@ Digite `/` no `ases` para abrir o menu. Cada comando em português tem o equival
 | **OpenCode** | ACP (stdio) | VERIFIED 2.4.1 |
 | **Google (Antigravity CLI)** | ACP (stdio) | VERIFIED 1.5.13 |
 | **Cursor** | `cursor-agent -p` com saída `stream-json`; shell barrado pela regra `deny` do AER | VERIFIED 2026.11.22 |
+| **Grok Build (xAI)** | ACP (stdio): `grok agent stdio`; o modelo é o do próprio `grok` | UNVERIFIED (1.x, pela documentação) |
+| **Muse Code (Meta)** | `muse exec --json` com o sandbox do Muse ligado | UNVERIFIED (pela documentação) |
 | **Simulador** | determinístico, sem IA nem custo | para testes |
 
 Cada IA usa a **sua** sessão oficial, conta e cota. No Windows, os atalhos `.cmd` do npm são abertos sem shell.
@@ -267,7 +269,8 @@ Os avisos das bibliotecas de terceiros embutidas acompanham o pacote em `THIRD_P
 
 | Versão | Data | Destaques |
 |---|---|---|
-| **1.8.0** | 27/11/2026 | **Atualização automática**: uma vez por dia o `ases` vê se há versão nova e a instala ao sair (`/config atualizacao auto\|avisar\|off`) |
+| **1.9.0** | 13/12/2026 | Novas IAs: **Grok Build** (xAI) e **Muse Code** (Meta), ainda UNVERIFIED; `/sobre` com os autores atuais |
+| 1.8.0 | 27/11/2026 | **Atualização automática**: uma vez por dia o `ases` vê se há versão nova e a instala ao sair (`/config atualizacao auto\|avisar\|off`) |
 | 1.7.0 | 27/11/2026 | **Cadeia de integridade** dos eventos (`/verificar fixar`); **registro de problemas** (`/problemas`, `/problema corrigir`) |
 | 1.6.0 | 27/11/2026 | A IA e o ASES **sugerem lições** (você aprova); **limites de escrita** por tipo de tarefa; **`/verificar`** pelo histórico; **`/metricas`** por IA |
 | 1.5.0 | 26/11/2026 | **Lições aprendidas** (`/licao`, `/licoes`) em toda tarefa e na principal; seção "A base: ASES-300/500"; `/sobre` com os autores; `ases update` sem cache velho |
