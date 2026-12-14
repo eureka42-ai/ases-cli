@@ -44,7 +44,7 @@ export const CHAT_ALIASES: Record<string, string> = {
 };
 
 /** Comandos do menu do `/` (nome interno em português; o menu mostra o nome no idioma atual). */
-const MENU_CMDS = ['/ajuda', '/iniciar-projeto', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/modelo', '/config', '/sincronizar', '/conectar', '/atualizar', '/licoes', '/problemas', '/metricas', '/verificar', '/conformidade', '/hooks', '/busca', '/passaporte', '/fila', '/sobre', '/sair'];
+const MENU_CMDS = ['/ajuda', '/iniciar-projeto', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/modelo', '/config', '/sincronizar', '/conectar', '/atualizar', '/licoes', '/problemas', '/metricas', '/verificar', '/conformidade', '/hooks', '/busca', '/conselho', '/fork', '/passaporte', '/fila', '/sobre', '/sair'];
 
 export interface MenuItem { cmd: string; name: string; desc: string }
 export const slashMenu = (): MenuItem[] => MENU_CMDS.map((cmd) => ({ cmd, name: cmdName(cmd), desc: t(`menu.${cmd}`) }));
@@ -83,7 +83,7 @@ export const chatHelp = (): string => [
   t('help.advanced'),
 ].join('\n');
 
-export const CHAT_COMMANDS = new Set(['/modelo', '/ajuda', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/config', '/sobre', '/sair', '/atualizar', '/sincronizar', '/conectar', '/licao', '/licoes', '/verificar', '/metricas', '/problema', '/problemas', '/fila', '/passaporte', '/conformidade', '/hooks', '/indice', '/busca', '/simbolo', '/impacto', '/grafo']);
+export const CHAT_COMMANDS = new Set(['/modelo', '/ajuda', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/config', '/sobre', '/sair', '/atualizar', '/sincronizar', '/conectar', '/licao', '/licoes', '/verificar', '/metricas', '/problema', '/problemas', '/fila', '/passaporte', '/conformidade', '/hooks', '/indice', '/busca', '/simbolo', '/impacto', '/grafo', '/conselho', '/fork']);
 
 /** `12` → `TAR-0012`; `TAR-0012` fica igual. */
 export function resolveTaskRef(ref: string): string {
@@ -165,6 +165,58 @@ export async function handleChat(engine: Engine, cmd: string, args: string[], ad
       return a === 'avançado' || a === 'avancado' || a === 'advanced' || a === 'avanzado' ? advancedHelp() : chatHelp();
     case '/sobre':
       return aboutText(VERSIONS.app);
+    case '/conselho': {
+      // PHASE-40 (EVR-037/038): pareceres independentes por perfil, depois moderação; a decisão é humana
+      const { COUNCIL_PROFILES, runCouncil } = await import('@aer/scheduler');
+      const all = [a, b, ...rest].filter(Boolean);
+      const pi = all.indexOf('--perfis');
+      const profiles = (pi >= 0 ? (all[pi + 1] ?? '').split(',') : ['arquiteto', 'segurança', 'qualidade']).map((p) => p.trim().replace(/^seguranca$/, 'segurança')).filter(Boolean);
+      const bad = profiles.filter((p) => !(p in COUNCIL_PROFILES));
+      if (bad.length) return `perfil desconhecido: ${bad.join(', ')} (use ${Object.keys(COUNCIL_PROFILES).join(', ')})`;
+      const question = all.filter((x, i) => x !== '--consent' && x !== '--perfis' && i !== pi + 1).join(' ').trim();
+      if (!question) return `uso: /conselho <pergunta> [--perfis ${Object.keys(COUNCIL_PROFILES).join(',')}] [--consent]`;
+      const ready = await chat.workers();
+      const consent = all.includes('--consent') ? ready : [...chat.consent];
+      const c = await chat.conversation();
+      const r = await runCouncil(engine.workerDeps(consent), { question, profiles: profiles as (keyof typeof COUNCIL_PROFILES)[], ready, moderator: c.main, signal: new AbortController().signal });
+      return [`${r.id}: ${r.opinions.filter((o) => o.ok).length}/${r.opinions.length} parecer(es) independente(s) · relatório ${r.reportPath}`,
+        ...r.opinions.map((o) => `  ${o.profile.padEnd(14)} ${o.provider}${o.ok ? '' : ` — sem parecer: ${o.reason}`}`),
+        '', r.synthesis.slice(0, 3000), '', 'a decisão é sua: registre com /change new --approved-by <nome> --targets … <motivo>'].join('\n');
+    }
+    case '/fork': {
+      // PHASE-40 (EVR-039/040): alternativas da mesma tarefa com IAs diferentes; escolha explícita e verificada
+      const sch = await import('@aer/scheduler');
+      if (a === 'comparar') {
+        const rows = await sch.compareFork(engine.store, engine.projectRoot, resolveTaskRef(b));
+        return [`alternativas de ${resolveTaskRef(b)} (mesmos requisitos e base):`, ...rows.map((x) => `  ${x.taskId} ${x.provider.padEnd(10)} ${x.state.padEnd(10)} testes: ${x.tests} · ${x.diff} · revisão: ${x.review}`), `escolha com /fork escolher ${resolveTaskRef(b)} <alternativa> [motivo]`].join('\n');
+      }
+      if (a === 'escolher') {
+        const orig = resolveTaskRef(b);
+        const alt = resolveTaskRef(rest[0] ?? '');
+        const alts = sch.forkAlternatives(engine.store, orig);
+        if (!alts.includes(alt)) return `${alt} não é alternativa de ${orig} (${alts.join(', ') || 'sem fork'})`;
+        const t = engine.store.getTask(alt)!;
+        if (t.state !== 'REVIEW' && t.state !== 'APPROVED') return `${alt} está ${t.state}; a alternativa precisa estar pronta (REVIEW) para ser escolhida`;
+        const { currentBranch } = await import('@aer/git-bridge');
+        const target = await currentBranch(engine.projectRoot);
+        const cfg = chat.config();
+        const check = await sch.simulateIntegration(engine.store, engine.projectRoot, [alt], { target, platform: engine.platform, ...(cfg.testCommand ? { testCommand: cfg.testCommand } : {}), testsApproved: chat.testApproved(cfg.testCommand) });
+        engine.mutate(() => undefined);
+        if (!check.ok) return `escolha recusada: ${check.reason}. Nada foi integrado.`;
+        if (t.state === 'REVIEW') engine.mutate((s) => s.transitionTask(alt, 'APPROVED', s.getTask(alt)!.version, `escolhida no fork de ${orig}`));
+        const m = await sch.mergeTask(engine.store, engine.projectRoot, alt, { ownerId: `ases:${process.pid}`, target });
+        if (m.status === 'CONFLICT') return `${alt}: conflito em ${m.files.join(', ')}; resolva e escolha de novo`;
+        const rejected = engine.mutate((s) => sch.closeFork(s, orig, alt, rest.slice(1).join(' ') || 'escolha do usuário'));
+        return `${alt} escolhida e integrada (${m.commit.slice(0, 12)}); rejeitadas: ${rejected.join(', ')} (branches mantidas para auditoria); ${orig} encerrada`;
+      }
+      const id = resolveTaskRef(a);
+      const providers = (b ?? '').split(',').map((p) => p.trim()).filter(Boolean);
+      const unknown = providers.filter((p) => !(p in engine.providers));
+      if (unknown.length) return `IA desconhecida: ${unknown.join(', ')}`;
+      const alts = engine.mutate((s) => sch.createFork(s, id, providers));
+      for (const x of alts) engine.mutate((s) => s.transitionTask(x, 'READY', s.getTask(x)!.version, `fork de ${id}`));
+      return `${id} virou ${alts.length} alternativas: ${alts.join(', ')} (uma por IA, mesmos requisitos). Rode com /run (${providers.filter((p) => !p.startsWith('simulator')).length ? `/run --consent ${providers.filter((p) => !p.startsWith('simulator')).join(',')}` : '/run'}), compare com /fork comparar ${id} e escolha com /fork escolher ${id} <alternativa>`;
+    }
     case '/indice':
     case '/busca':
     case '/simbolo':

@@ -33,6 +33,10 @@ export const EVENT_TYPES = [
   'HookApproved',
   'HookRevoked',
   'HookRan',
+  // PHASE-40 (EVO-09): conselho de especialistas e fork de tarefa
+  'CouncilHeld',
+  'ForkCreated',
+  'ForkChosen',
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 

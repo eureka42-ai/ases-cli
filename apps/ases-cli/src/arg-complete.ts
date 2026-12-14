@@ -37,6 +37,7 @@ const SPECS: Record<string, Pos[]> = {
   '/modelo': [providers, opts('padrão')],
   '/fila': [opts('reenviar', 'limpar')],
   '/indice': [opts('apagar')],
+  '/fork': [(c) => [{ value: 'comparar' }, { value: 'escolher' }, ...tasks((s) => s === 'PLANNED' || s === 'READY')(c, [])], (c, p) => (p[0] === 'comparar' || p[0] === 'escolher' ? tasks((s) => s === 'BLOCKED')(c, p) : c.providers.map((value) => ({ value })))],
   '/hooks': [opts('aprovar', 'revogar'), (c, p) => (p[0] === 'aprovar' || p[0] === 'revogar' ? (c.hooks ?? []).map((value) => ({ value })) : [])],
   '/passaporte': [opts('exportar', 'importar'), (c, p) => (p[0] === 'importar' ? (c.passports ?? []).map((value) => ({ value })) : [])],
   '/verificar': [opts('fixar')],

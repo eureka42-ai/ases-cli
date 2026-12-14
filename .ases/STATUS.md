@@ -1,6 +1,6 @@
 # STATUS
 
-Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1410 (ApprovalGranted, 2026-12-14T16:28:45.887Z)
+Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1452 (ApprovalGranted, 2026-12-14T16:32:12.360Z)
 
 ## Fases
 | Fase | Título | Estado |
@@ -44,6 +44,7 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | PHASE-37 | EVO-06: Evidence Engine e revisão crítica | COMPLETED |
 | PHASE-38 | EVO-07: lifecycle, skills e extensões | RUNNING |
 | PHASE-39 | EVO-08: Code Intelligence e busca contextual | COMPLETED |
+| PHASE-40 | EVO-09: Council e Session Fork | COMPLETED |
 
 ## Tarefas
 | Tarefa | Fase | Título | Estado | Último teste | Evidência |
@@ -189,5 +190,9 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | TAR-0139 | PHASE-39 | EVR-034 grafo requisito-código (extraído x manual) | COMPLETED | — | .ases/evidence/PHASE-39-EVO-08-verify.md |
 | TAR-0140 | PHASE-39 | EVR-035 recuperação com citação arquivo:linha:hash e invalidação por mudança | COMPLETED | — | .ases/evidence/PHASE-39-EVO-08-verify.md |
 | TAR-0141 | PHASE-39 | EVR-036 comandos de busca, símbolo, impacto e grafo; exclusão de segredos | COMPLETED | — | .ases/evidence/PHASE-39-EVO-08-verify.md |
+| TAR-0142 | PHASE-40 | EVR-037 conselho com pareceres independentes por perfil | COMPLETED | — | .ases/evidence/PHASE-40-EVO-09-verify.md |
+| TAR-0143 | PHASE-40 | EVR-038 moderação sem votação; decisão humana em CHANGE/ADR | COMPLETED | — | .ases/evidence/PHASE-40-EVO-09-verify.md |
+| TAR-0144 | PHASE-40 | EVR-039 fork da tarefa em alternativas com mesmos requisitos e base | COMPLETED | — | .ases/evidence/PHASE-40-EVO-09-verify.md |
+| TAR-0145 | PHASE-40 | EVR-040 escolha explícita, integração verificada, rejeitadas registradas | COMPLETED | — | .ases/evidence/PHASE-40-EVO-09-verify.md |
 
 COMPLETED exige evidência ou test run aprovado (o engine recusa o contrário). NOT_RUN ≠ PASS.

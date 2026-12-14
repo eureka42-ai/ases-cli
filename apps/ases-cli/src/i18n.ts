@@ -91,6 +91,8 @@ export const CMD_NAMES: Record<string, { en: string; es: string }> = {
   '/conformidade': { en: '/compliance', es: '/conformidad' },
   '/hooks': { en: '/hooks', es: '/hooks' },
   '/busca': { en: '/search', es: '/buscar' },
+  '/conselho': { en: '/council', es: '/consejo' },
+  '/fork': { en: '/fork', es: '/fork' },
   '/indice': { en: '/index', es: '/indice' },
   '/simbolo': { en: '/symbol', es: '/simbolo' },
   '/impacto': { en: '/impact', es: '/impacto' },
@@ -134,6 +136,8 @@ add('menu./problemas', 'problemas registrados e como reproduzir', 'reported prob
 add('menu./metricas', 'quanto cada IA rende neste projeto', 'how each AI performs in this project', 'cuánto rinde cada IA en este proyecto');
 add('menu./verificar', 'confere o projeto contra o histórico', 'checks the project against its history', 'verifica el proyecto contra el historial');
 add('menu./sobre', 'quem faz o Eureka42', 'who makes Eureka42', 'quién hace Eureka42');
+add('menu./conselho', 'pareceres independentes de várias IAs por perfil, depois síntese (você decide)', 'independent opinions from several AIs per profile, then a synthesis (you decide)', 'opiniones independientes de varias IAs por perfil, luego síntesis (usted decide)');
+add('menu./fork', 'a mesma tarefa com IAs diferentes, comparar e escolher', 'the same task with different AIs, compare and choose', 'la misma tarea con IAs distintas, comparar y elegir');
 add('menu./busca', 'busca no código com arquivo:linha (também /simbolo, /impacto, /grafo, /indice)', 'search the code with file:line (also /symbol, /impact, /graph, /index)', 'busca en el código con archivo:línea (también /simbolo, /impacto, /grafo, /indice)');
 add('menu./hooks', 'scripts do projeto em eventos (antes do merge, do teste…), aprovados por hash', 'project scripts on events (before merge, test…), approved by hash', 'scripts del proyecto en eventos (antes del merge, test…), aprobados por hash');
 add('menu./conformidade', 'rastreabilidade e estado de cada requisito (PASS/FAIL/BLOCKED/UNKNOWN)', 'traceability and status of each requirement (PASS/FAIL/BLOCKED/UNKNOWN)', 'trazabilidad y estado de cada requisito (PASS/FAIL/BLOCKED/UNKNOWN)');

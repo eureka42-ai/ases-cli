@@ -1,5 +1,9 @@
 # AER 1.x: notas de versão
 
+## Ainda não publicado (PHASE-40 / EVO-09): conselho de especialistas e fork
+- **`/conselho <pergunta> [--perfis arquiteto,segurança,dados,qualidade,performance,infraestrutura]`:** cada perfil é respondido por uma IA diferente (quando há), em modo somente leitura e **sem ver os outros pareceres**; depois a principal consolida concordâncias, divergências, riscos e testes. Não é votação: a decisão é sua (`/change new`). Relatório em `.ases/council/`. IA real só responde com o seu consentimento; até 6 perfis.
+- **`/fork TAR-… <ia1>,<ia2>[,<ia3>]`:** a tarefa (ainda não iniciada) vira alternativas com os mesmos requisitos e a mesma base, uma por IA; a original espera BLOCKED. `/fork comparar TAR-…` mostra estado, testes, tamanho do diff e revisão de cada uma. `/fork escolher TAR-… <alternativa> [motivo]` passa a escolhida pelo gate de integração, integra só ela e cancela as outras (branches mantidas para auditoria; a escolha fica no histórico).
+
 ## Ainda não publicado (PHASE-39 / EVO-08): busca e mapa do código
 - **`/busca <texto>`**, **`/simbolo <nome>`**, **`/impacto <arquivo>`** (quem importa) e **`/grafo REQ-…`** (onde o requisito é citado no código × quais tarefas o cobrem). Todo resultado cita `arquivo:linha @hash`.
 - **Índice local e incremental** (`/indice` mostra, `/indice apagar` remove): usa o hash que o git já calcula; arquivo que não mudou nem é lido. No próprio AER: 315 arquivos em 100 ms na primeira vez e 19 ms depois.

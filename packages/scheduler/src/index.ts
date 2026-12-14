@@ -11,3 +11,5 @@ export * from './test-run.ts';
 export * from './handoff.ts';
 export * from './chat-run.ts';
 export * from './hooks.ts';
+export * from './council.ts';
+export * from './fork.ts';

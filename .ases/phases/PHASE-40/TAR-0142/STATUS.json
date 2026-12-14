@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0142",
+  "phaseId": "PHASE-40",
+  "title": "EVR-037 conselho com pareceres independentes por perfil",
+  "state": "COMPLETED",
+  "version": 9,
+  "reqs": [
+    "AER-REQ-287"
+  ],
+  "dependsOn": [],
+  "evidence": [
+    {
+      "path": ".ases/evidence/PHASE-40-EVO-09-verify.md",
+      "sha256": "526400d0d68ecd27563c416b0b3201e557e95cf4faef6f9120901681bdeb3046"
+    }
+  ],
+  "lastTest": null
+}
