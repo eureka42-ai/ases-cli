@@ -2,6 +2,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { findExecutable, scopedEnv } from '@aer/provider-sdk';
 import {
+  suggestSkills,
   discoverProjectMcp, discoverSkills, evaluate, installClaudePlugin, listClaudePlugins, mcpEnv, mcpHealth, operationHash, scanPlugin, skillRoots, verdictOf, type Operation,
 } from '@aer/security';
 import type { ExtensionRow } from '@aer/persistence';
@@ -112,6 +113,15 @@ export function handleSecurity(engine: Engine, cmd: string, sub: string | undefi
   }
   if (!sub) return s.listExtensions().map((e) => `${e.id} ${e.kind.padEnd(6)} ${e.state.padEnd(10)} ${(e.verdict ?? '?').padEnd(6)} ${e.name} · ${compat(e)}`).join('\n') || '(registry vazio: /ext discover)';
   if (sub === 'discover') return discover(engine);
+  if (sub === 'sugerir') {
+    // PHASE-38 (EVR-030): Skills aprovadas e conferidas que combinam com a tarefa; aplicar é explícito (--ext)
+    const t = s.getTask(rest[0] ?? '');
+    if (!t) return 'uso: /ext sugerir TAR-XXXX';
+    const ok = s.listExtensions().filter((x) => x.kind === 'SKILL' && (x.state === 'VERIFIED' || x.state === 'INSTALLED'));
+    const sug = suggestSkills(t, ok.map((x) => ({ id: x.id, name: x.name, description: String(x.detail.description ?? '') })));
+    if (!ok.length) return 'nenhuma Skill aprovada e conferida ainda (/ext discover, /ext approve, /ext install)';
+    return sug.length ? [`Skills para ${t.id} (${t.title}):`, ...sug.map((x) => `  ${x.id} ${x.name} · em comum: ${x.shared.join(', ')}`), `para usar: /task new ${t.phaseId} <título> --ext ${sug.map((x) => x.id).join(',')}`].join('\n') : `nenhuma Skill aprovada combina com ${t.id}`;
+  }
   const e = s.getExtension(rest[0] ?? sub);
   if (/^EXT-\d+$/.test(sub)) {
     if (!e) return `${sub} não encontrada`;

@@ -16,6 +16,15 @@ import { CLOUD_PROVIDERS } from './sync.ts';
 import { existsSync as fsExists, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
+const hookIds = (root: string): string[] => {
+  try {
+    const j = JSON.parse(readFileSync(path.join(root, '.ases', 'hooks.json'), 'utf8')) as { hooks?: { id?: unknown }[] };
+    return (j.hooks ?? []).map((h) => String(h.id ?? '')).filter(Boolean);
+  } catch {
+    return [];
+  }
+};
+
 const listPassports = (root: string): string[] => {
   const dir = path.join(root, '.ases', 'passports');
   return fsExists(dir) ? readdirSync(dir).filter((f) => f.endsWith('.json')).sort().reverse().map((f) => `.ases/passports/${f}`) : [];
@@ -35,7 +44,7 @@ export const CHAT_ALIASES: Record<string, string> = {
 };
 
 /** Comandos do menu do `/` (nome interno em português; o menu mostra o nome no idioma atual). */
-const MENU_CMDS = ['/ajuda', '/iniciar-projeto', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/modelo', '/config', '/sincronizar', '/conectar', '/atualizar', '/licoes', '/problemas', '/metricas', '/verificar', '/conformidade', '/passaporte', '/fila', '/sobre', '/sair'];
+const MENU_CMDS = ['/ajuda', '/iniciar-projeto', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/modelo', '/config', '/sincronizar', '/conectar', '/atualizar', '/licoes', '/problemas', '/metricas', '/verificar', '/conformidade', '/hooks', '/passaporte', '/fila', '/sobre', '/sair'];
 
 export interface MenuItem { cmd: string; name: string; desc: string }
 export const slashMenu = (): MenuItem[] => MENU_CMDS.map((cmd) => ({ cmd, name: cmdName(cmd), desc: t(`menu.${cmd}`) }));
@@ -61,6 +70,7 @@ export function argCompletionFor(engine: Engine, input: string): ArgCompletion |
     tasks: s.listTasks(), phases: s.listPhases(), lessons: s.listLessons(), issues: s.listIssues(),
     extensions: s.listExtensions(), approvals: s.listApprovals(), clouds: CLOUD_PROVIDERS.map((c) => c.id),
     passports: listPassports(engine.projectRoot),
+    hooks: hookIds(engine.projectRoot),
   });
 }
 
@@ -73,7 +83,7 @@ export const chatHelp = (): string => [
   t('help.advanced'),
 ].join('\n');
 
-export const CHAT_COMMANDS = new Set(['/modelo', '/ajuda', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/config', '/sobre', '/sair', '/atualizar', '/sincronizar', '/conectar', '/licao', '/licoes', '/verificar', '/metricas', '/problema', '/problemas', '/fila', '/passaporte', '/conformidade']);
+export const CHAT_COMMANDS = new Set(['/modelo', '/ajuda', '/ia', '/ias', '/plano', '/auto', '/tarefas', '/ver', '/aceitar', '/refazer', '/trocar', '/desfazer', '/parar', '/nova', '/config', '/sobre', '/sair', '/atualizar', '/sincronizar', '/conectar', '/licao', '/licoes', '/verificar', '/metricas', '/problema', '/problemas', '/fila', '/passaporte', '/conformidade', '/hooks']);
 
 /** `12` → `TAR-0012`; `TAR-0012` fica igual. */
 export function resolveTaskRef(ref: string): string {
@@ -155,6 +165,23 @@ export async function handleChat(engine: Engine, cmd: string, args: string[], ad
       return a === 'avançado' || a === 'avancado' || a === 'advanced' || a === 'avanzado' ? advancedHelp() : chatHelp();
     case '/sobre':
       return aboutText(VERSIONS.app);
+    case '/hooks': {
+      // PHASE-38 (EVR-029/031): hooks do projeto (.ases/hooks.json), só rodam aprovados pelo hash exato
+      const { HOOK_EVENTS, HOOKS_SCHEMA, hookStates } = await import('@aer/scheduler');
+      const { states, problems } = hookStates(engine.projectRoot, engine.store);
+      if (a === 'aprovar' || a === 'revogar') {
+        const h = states.find((x) => x.decl.id === b);
+        if (!h) return `hook desconhecido: ${b || '?'} (veja /hooks)`;
+        engine.mutate((s) => s.appendEvent({ eventType: a === 'aprovar' ? 'HookApproved' : 'HookRevoked', payload: { id: h.decl.id, sha256: h.sha256, event: h.decl.event, argv: h.decl.argv, by: 'user' } }));
+        return a === 'aprovar' ? `${h.decl.id} aprovado (${h.decl.event}: ${h.decl.argv.join(' ')}) · hash ${h.sha256.slice(0, 12)}; se a declaração ou o script mudar, volta a pendente` : `${h.decl.id} revogado: não roda mais`;
+      }
+      return [
+        `eventos (${HOOKS_SCHEMA}): ${Object.entries(HOOK_EVENTS).map(([k, v]) => `${k}${v.supported ? (v.blocking ? ' (veta)' : ' (registra)') : ' (não interceptável)'}`).join(' · ')}`,
+        states.length ? states.map((x) => `  ${x.decl.id.padEnd(20)} ${x.state.padEnd(8)} ${x.decl.event}: ${x.decl.argv.join(' ')}${x.problem ? ` · ${x.problem}` : ''}`).join('\n') : '  nenhum hook em .ases/hooks.json',
+        ...problems.map((p) => `  problema: ${p}`),
+        '/hooks aprovar <id> · /hooks revogar <id> · nada do repositório roda sem aprovação',
+      ].join('\n');
+    }
     case '/conformidade': {
       // PHASE-37 (EVR-025/026/028): requisito → tarefa → commit → teste → revisão → evidência, com estado verificável
       const { conformity, conformityMarkdown } = await import('./conformity.ts');

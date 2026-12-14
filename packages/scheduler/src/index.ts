@@ -10,3 +10,4 @@ export * from './chat.ts';
 export * from './test-run.ts';
 export * from './handoff.ts';
 export * from './chat-run.ts';
+export * from './hooks.ts';

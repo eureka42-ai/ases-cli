@@ -3,6 +3,7 @@ import type { TaskState } from '@aer/contracts';
 import { StoreError } from '@aer/persistence';
 import { redactText, type ProcessPlatform } from '@aer/provider-sdk';
 import { handoffTask } from './handoff.ts';
+import { runHooks } from './hooks.ts';
 import { runReview } from './review.ts';
 import { runQueue } from './run.ts';
 import { runTestInWorktree } from './test-run.ts';
@@ -206,6 +207,7 @@ export async function executePlan(d: WorkerDeps, o: {
         const quota = code === 'RATE_LIMITED' || code === 'BILLING_REQUIRED' || code === 'PROVIDER_COOLDOWN';
         const target = o.ready.filter((p) => p !== current && p !== o.main && !cooling(p) && !(quota && sameAccount(p, current))).sort((a, b) => (busy[a] ?? 0) - (busy[b] ?? 0))[0];
         const overS = code ? overBudget() : undefined;
+        if (code) await runHooks(d.root, read((s) => s), 'OnProviderFailure', { task_id: x.taskId, provider: current, code }, (fn) => d.mutate(fn));
         if (code && x.swaps < MAX_SWAPS && target && !overS) {
           x.swaps++;
           await handoffTask(d, x.taskId, o.modelFor ? o.modelFor(target) : target, `${code}: troca automática ${current} → ${target} (${x.swaps}/${MAX_SWAPS})`);
@@ -221,6 +223,8 @@ export async function executePlan(d: WorkerDeps, o: {
     if (!changed) break;
   }
   d.mutate((s) => s.setPlanState(o.planId, 'DONE'));
+  // PHASE-38: AfterTask só registra (não veta)
+  for (const x of state) await runHooks(d.root, read((s) => s), 'AfterTask', { task_id: x.taskId, state: task(x.taskId).state }, (fn) => d.mutate(fn));
   return {
     planId: o.planId,
     usage: usage(),

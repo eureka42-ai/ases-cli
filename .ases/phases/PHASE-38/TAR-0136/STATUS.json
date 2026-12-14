@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0136",
+  "phaseId": "PHASE-38",
+  "title": "EVR-031 hooks aprovados por hash, isolados, fail-closed e revogáveis",
+  "state": "COMPLETED",
+  "version": 9,
+  "reqs": [
+    "AER-REQ-281"
+  ],
+  "dependsOn": [],
+  "evidence": [
+    {
+      "path": ".ases/evidence/PHASE-38-EVO-07-verify.md",
+      "sha256": "cb722bf626134f4b5b63c0e1abff153a7a208274a5b180acccc15631005817ec"
+    }
+  ],
+  "lastTest": null
+}

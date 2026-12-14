@@ -2,7 +2,7 @@ import { git, currentBranch, repoRoot, restoreFromPoint } from '@aer/git-bridge'
 import type { ConversationRow, PlanRow, PlannedTask } from '@aer/persistence';
 import { chatConfig, chosenModels, consentAllGranted, setConsentAll, type ChatConfig, type ChatMode } from '@aer/project-store';
 import type { AgentStreamEvent, ProviderProbeResult } from '@aer/provider-sdk';
-import { ChatQueue, executePlan, mergeTask, selectiveBranch, simulateIntegration, runChatTurn, summaryMessage, type ChatTurnResult, type PlanProgress, type PlanResult, type WorkerDeps } from '@aer/scheduler';
+import { ChatQueue, runHooks, executePlan, mergeTask, selectiveBranch, simulateIntegration, runChatTurn, summaryMessage, type ChatTurnResult, type PlanProgress, type PlanResult, type WorkerDeps } from '@aer/scheduler';
 import type { Engine } from './engine.ts';
 import { loadQueue, saveQueue } from './prompt-history.ts';
 import { notify } from './notify.ts';
@@ -223,6 +223,9 @@ export class ChatSession {
     if (!(await repoRoot(this.engine.projectRoot).then(() => true, () => false))) {
       throw Object.assign(new Error('planos em paralelo precisam de Git nesta pasta (cada IA trabalha numa cópia). Rode `git init` e faça um primeiro commit, ou escolha uma pasta de projeto com Git. A conversa com a principal continua funcionando.'), { code: 'NOT_A_REPO' });
     }
+    // PHASE-38: hook BeforePlan aprovado pode vetar o plano inteiro (fail-closed)
+    const hp = await runHooks(this.engine.projectRoot, this.engine.store, 'BeforePlan', { plan_id: planId }, (fn) => this.engine.mutate(fn));
+    if (!hp.allowed) throw Object.assign(new Error(hp.reason!), { code: 'HOOK_VETO' });
     const c = await this.conversation();
     const cfg = this.config();
     const ready = await this.workers();
@@ -288,6 +291,9 @@ export class ChatSession {
     if (!check.ok) return [`integração recusada: ${check.reason}`, 'nada foi integrado; o seu projeto não mudou.'];
     out.push(`integração conferida (${check.tests === 'PASS' ? 'testes do conjunto passaram' : check.reason}) · base ${check.base.slice(0, 12)} · diff ${check.diffSha256.slice(0, 12)}`);
     if ((await git(root, ['rev-parse', target])) !== check.base) return [...out, 'o projeto mudou durante a checagem; rode /aceitar de novo (nada foi integrado)'];
+    // PHASE-38: hook BeforeMerge aprovado pode vetar o aceite (fail-closed)
+    const hm = await runHooks(root, this.engine.store, 'BeforeMerge', { tasks: list.map((t) => t.id).join(','), base: check.base }, (fn) => this.engine.mutate(fn));
+    if (!hm.allowed) return [...out, `aceite vetado: ${hm.reason}`, 'nada foi integrado; o seu projeto não mudou.'];
     for (const t of list) {
       try {
         if (t.state === 'REVIEW') this.engine.mutate((s) => s.transitionTask(t.id, 'APPROVED', s.getTask(t.id)!.version, 'aceita pelo usuário (/aceitar)'));

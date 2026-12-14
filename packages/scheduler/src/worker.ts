@@ -4,6 +4,7 @@ import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { formatAttemptId, type TaskState } from '@aer/contracts';
 import { GitError, commitAll, createWorktree, resolveInside } from '@aer/git-bridge';
+import { runHooks } from './hooks.ts';
 import { StoreError, type ProjectStore } from '@aer/persistence';
 import { BLOCKING_ERROR_CODES, redactText, type AgentProvider, type AgentStreamEvent } from '@aer/provider-sdk';
 
@@ -113,6 +114,12 @@ export async function runAttempt(d: WorkerDeps, r: { taskId: string; fencingToke
   }
   d.mutate((s) => s.appendEvent({ eventType: 'ProviderDetected', phaseId, taskId, payload: { providerId: provider.id, version: probe.version ?? null, contractVersion: probe.contractVersion, contractStatus: probe.contractStatus, simulated, label: simulated ? 'SIMULATED' : null } }));
 
+  // PHASE-38 (EVR-029): hook BeforeTask aprovado pode vetar a tentativa (fail-closed)
+  const hookBefore = await runHooks(d.root, read((s) => s), 'BeforeTask', { task_id: taskId, provider: provider.id }, (fn) => d.mutate(fn));
+  if (!hookBefore.allowed) {
+    move('BLOCKED', `HOOK_VETO: ${hookBefore.reason}`);
+    return out('BLOCKED', `HOOK_VETO: ${hookBefore.reason}`, base);
+  }
   // o próximo id de tentativa é previsível porque só quem tem o lease cria tentativas desta tarefa
   const expectedAttempt = formatAttemptId(read((s) => s.listAttempts(taskId)).length + 1);
   let wt;

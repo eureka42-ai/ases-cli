@@ -1,5 +1,13 @@
 # AER 1.x: notas de versão
 
+## Ainda não publicado (PHASE-38 / EVO-07): hooks e skills
+- **Hooks de ciclo de vida** em `.ases/hooks.json` (`aer-hooks/1`): scripts do projeto que rodam em BeforePlan, BeforeTask, BeforeTest, BeforeReview, BeforeMerge (podem **vetar**) e AfterTask, OnProviderFailure (só registram). Sempre argv, nunca shell.
+- **Nada roda sem aprovação:** `/hooks` lista; `/hooks aprovar <id>` fixa o hash exato da declaração e do script; se qualquer um mudar, o hook volta a PENDENTE. `/hooks revogar <id>` desliga.
+- **Fail-closed e isolado:** um hook "Before" que falha, estoura o tempo (padrão 30 s, máximo 300 s) ou nem consegue rodar veta a ação. O hook roda sem as credenciais de nenhuma IA e só pode permitir ou vetar; não muda o estado do AER.
+- **Honesto sobre o que não dá para interceptar:** BeforeToolUse, BeforeFileWrite e OnContextLimit acontecem dentro das IAs e aparecem no catálogo como "não interceptável".
+- **`/ext sugerir TAR-…`:** Skills já aprovadas e conferidas que combinam com a tarefa; anexar continua explícito (`--ext`).
+- Catálogo comunitário no eureka42.org: **pendente** (depende de o site publicar o índice; não há download automático).
+
 ## Ainda não publicado (PHASE-37 / EVO-06): motor de evidências e revisão crítica
 - **`/conformidade`:** para cada requisito, as tarefas, os commits integrados, os testes rodados pelo AER, as revisões e as evidências, com o estado **PASS / FAIL / BLOCKED / UNKNOWN** e o motivo. Grava `.ases/reports/conformidade.md`.
 - **Prova é do runtime ou de uma pessoa:** PASS só com teste rodado pelo AER ou evidência registrada por você (`/evidence add`). O que a IA afirma ("os testes passaram") não conta: tarefa concluída sem prova fica UNKNOWN.

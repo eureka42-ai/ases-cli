@@ -1,6 +1,6 @@
 # STATUS
 
-Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1334 (ApprovalGranted, 2026-12-14T12:51:04.818Z)
+Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: seq 1367 (ApprovalGranted, 2026-12-14T16:25:31.034Z)
 
 ## Fases
 | Fase | Título | Estado |
@@ -42,6 +42,7 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | PHASE-35 | EVO-04: scheduler adaptativo, DAG e orçamento | COMPLETED |
 | PHASE-36 | EVO-05: Smart Merge e integração verificável | COMPLETED |
 | PHASE-37 | EVO-06: Evidence Engine e revisão crítica | COMPLETED |
+| PHASE-38 | EVO-07: lifecycle, skills e extensões | RUNNING |
 
 ## Tarefas
 | Tarefa | Fase | Título | Estado | Último teste | Evidência |
@@ -179,5 +180,9 @@ Gerado pelo engine a partir do banco (`.ases/db/ases.sqlite`). Último evento: s
 | TAR-0131 | PHASE-37 | EVR-026 prova do runtime ou humana; alegação da IA não conta | COMPLETED | — | .ases/evidence/PHASE-37-EVO-06-verify.md |
 | TAR-0132 | PHASE-37 | EVR-027 perfis de revisão crítica com achados classificados | COMPLETED | — | .ases/evidence/PHASE-37-EVO-06-verify.md |
 | TAR-0133 | PHASE-37 | EVR-028 achado crítico bloqueia o aceite até decisão humana; relatório PASS/FAIL/BLOCKED/UNKNOWN | COMPLETED | — | .ases/evidence/PHASE-37-EVO-06-verify.md |
+| TAR-0134 | PHASE-38 | EVR-029 catálogo de eventos de ciclo de vida e hooks onde o runtime controla | COMPLETED | — | .ases/evidence/PHASE-38-EVO-07-verify.md |
+| TAR-0135 | PHASE-38 | EVR-030 Skills: sugestão por tarefa, aplicação explícita | COMPLETED | — | .ases/evidence/PHASE-38-EVO-07-verify.md |
+| TAR-0136 | PHASE-38 | EVR-031 hooks aprovados por hash, isolados, fail-closed e revogáveis | COMPLETED | — | .ases/evidence/PHASE-38-EVO-07-verify.md |
+| TAR-0137 | PHASE-38 | EVR-032 catálogo comunitário opcional no eureka42.org | BLOCKED | — | — |
 
 COMPLETED exige evidência ou test run aprovado (o engine recusa o contrário). NOT_RUN ≠ PASS.

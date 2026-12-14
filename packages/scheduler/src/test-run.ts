@@ -1,3 +1,4 @@
+import { runHooks } from './hooks.ts';
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -12,6 +13,9 @@ import type { WorkerDeps } from './worker.ts';
  */
 export async function runTestInWorktree(d: Pick<WorkerDeps, 'root' | 'mutate' | 'read'>, platform: ProcessPlatform, taskId: string, argv: string[]): Promise<{ exitCode: number; timedOut: boolean; log: string; output: string }> {
   const read = d.read ?? d.mutate;
+  // PHASE-38: hook BeforeTest aprovado pode vetar (fail-closed); o veto vira um teste falho registrado
+  const hb = await runHooks(d.root, read((s) => s), 'BeforeTest', { task_id: taskId }, (fn) => d.mutate(fn));
+  if (!hb.allowed) throw Object.assign(new Error(hb.reason!), { code: 'HOOK_VETO' });
   const attempts = read((s) => s.listAttempts(taskId));
   const { base, from } = await nextAttemptBase(d.root, attempts);
   const n = read((s) => s.listTestRuns(taskId)).length + 1;

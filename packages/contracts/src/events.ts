@@ -29,6 +29,10 @@ export const EVENT_TYPES = [
   'TaskPartiallyAccepted',
   // PHASE-37 (EVO-06): decisão humana de aceitar apesar de revisão reprovada ou achado crítico
   'RiskAccepted',
+  // PHASE-38 (EVO-07): hooks do projeto aprovados por hash, revogados e executados
+  'HookApproved',
+  'HookRevoked',
+  'HookRan',
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 

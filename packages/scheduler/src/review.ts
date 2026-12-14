@@ -4,6 +4,7 @@ import path from 'node:path';
 import { createWorktree, diffStat, git, isClean, removeWorktree } from '@aer/git-bridge';
 import { StoreError } from '@aer/persistence';
 import { redactText, type AgentStreamEvent } from '@aer/provider-sdk';
+import { runHooks } from './hooks.ts';
 import { buildPromptPack, latestHandoff, nextAttemptBase } from './continuity.ts';
 import { parseProviderSpec, type WorkerDeps } from './worker.ts';
 
@@ -45,6 +46,9 @@ export async function runReview(d: WorkerDeps, taskId: string, reviewerSpec: str
   const spec = parseProviderSpec(reviewerSpec);
   const provider = spec ? d.providers[spec.providerId] : undefined;
   if (!spec || !provider) throw new StoreError('INVALID_INPUT', `unknown reviewer provider ${reviewerSpec}`);
+  // PHASE-38: hook BeforeReview aprovado pode vetar (fail-closed)
+  const hb = await runHooks(d.root, read((s) => s), 'BeforeReview', { task_id: taskId, reviewer: spec.providerId }, (fn) => d.mutate(fn));
+  if (!hb.allowed) throw Object.assign(new Error(hb.reason!), { code: 'HOOK_VETO' });
   const attempts = read((s) => s.listAttempts(taskId));
   const authors = new Set(attempts.map((a) => a.providerId));
   if (authors.has(spec.providerId)) throw new StoreError('INVALID_INPUT', `${spec.providerId} wrote attempts of ${taskId}; an independent review needs another provider (autores: ${[...authors].join(', ')})`);

@@ -69,3 +69,17 @@ export function discoverSkills(roots: ReturnType<typeof skillRoots>): SkillInfo[
   }
   return out;
 }
+
+/**
+ * PHASE-38 (EVO-07, EVR-030, AER-REQ-280): sugere Skills para uma tarefa pela sobreposição de palavras entre a tarefa e
+ * o nome/descrição da Skill. Só entram Skills já aprovadas e conferidas; a aplicação continua explícita (--ext).
+ */
+const STOP = new Set(['para', 'como', 'com', 'que', 'uma', 'umas', 'uns', 'dos', 'das', 'nos', 'nas', 'pelo', 'pela', 'sobre', 'from', 'with', 'this', 'that', 'the', 'and', 'for', 'when', 'use', 'usar', 'fazer', 'criar']);
+const words = (t: string) => new Set(t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !STOP.has(w)));
+export function suggestSkills(task: { title: string; description: string }, skills: readonly { id: string; name: string; description: string }[], max = 5): { id: string; name: string; score: number; shared: string[] }[] {
+  const tw = words(`${task.title} ${task.description}`);
+  return skills.map((s) => {
+    const shared = [...words(`${s.name.replace(/[-_]/g, ' ')} ${s.description}`)].filter((w) => tw.has(w));
+    return { id: s.id, name: s.name, score: shared.length, shared };
+  }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name)).slice(0, max);
+}

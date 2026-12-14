@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0137",
+  "phaseId": "PHASE-38",
+  "title": "EVR-032 catálogo comunitário opcional no eureka42.org",
+  "state": "BLOCKED",
+  "version": 2,
+  "reqs": [
+    "AER-REQ-282"
+  ],
+  "dependsOn": [],
+  "evidence": [],
+  "lastTest": null
+}
