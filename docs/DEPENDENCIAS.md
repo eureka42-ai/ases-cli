@@ -1,4 +1,4 @@
-# Inventário de dependências e licenças (pacote 1.11.1+, gerado em 14/12/2026 do tarball de scripts/pack.mjs)
+# Inventário de dependências e licenças (pacote 1.12.0, gerado em 14/12/2026 do tarball de scripts/pack.mjs)
 
 Internas (@aer/*, 22): cobertas pela licença da raiz (LICENSE). Terceiros (41): MIT 39, ISC 1, (MIT OR CC0-1.0) 1 — todas permitem redistribuição. Nenhuma GPL/AGPL/licença desconhecida.
 

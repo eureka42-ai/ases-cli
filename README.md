@@ -281,7 +281,8 @@ Os avisos das bibliotecas de terceiros embutidas acompanham o pacote em `THIRD_P
 
 | Versão | Data | Destaques |
 |---|---|---|
-| **1.11.1** | 14/12/2026 | **Segurança**: segredos (`.env`, chaves) nunca saem pelo `/sincronizar`; Codex sem shell nem MCP; Codex 0.177 volta a funcionar (VERIFIED 0.177.4) |
+| **1.12.0** | 14/12/2026 | **Plano mestre EVO-01..11**: `/doctor` com login, `@referências` e diff, passaporte de contexto, orçamento e caminho crítico, gate de integração, revisão crítica e `/conformidade`, hooks aprovados por hash, `/busca`/`/simbolo`/`/impacto`/`/grafo`, `/conselho`, `/fork`, `ases-tar --history`/`--agent` |
+| 1.11.1 | 14/12/2026 | **Segurança**: segredos (`.env`, chaves) nunca saem pelo `/sincronizar`; Codex sem shell nem MCP; Codex 0.177 volta a funcionar (VERIFIED 0.177.4) |
 | 1.11.0 | 14/12/2026 | **Autocompletar em todo `/`**, referências `@arquivo`/`@TAR`/`@REQ`/`@ia`, Ctrl+K, histórico com Ctrl+R e fila que sobrevivem ao fechar |
 | 1.10.0 | 14/12/2026 | `doctor` diz o que fazer com cada IA; **Grok VERIFIED** com shell negado; **Muse pelo ACP** (o AER decide cada permissão) |
 | 1.9.1 | 13/12/2026 | **Correção de segurança**: as IAs que entram pelo ACP (Kimi, OpenCode, Antigravity, Grok) não leem nem gravam fora do projeto através de link simbólico |

@@ -1,21 +1,21 @@
 # AER 1.x: notas de versão
 
-## Ainda não publicado (PHASE-41 / EVO-10): Mission Control
+## 1.12.0 — EVO-10 (PHASE-41): Mission Control
 - **`ases-tar --history`:** replay do histórico inteiro (ou desde `--from-seq`), em ordem, pelo token de monitor; com `--format jsonl` serve para auditoria e scripts. Para com erro se faltar algum evento.
 - **`ases-tar --agent <ia>`:** mostra só as tarefas e os eventos de uma IA (`codex` casa com `codex:modelo`), na TUI e no modo linha.
 - O modo linha mostra o progresso como contagem por estado (por exemplo `COMPLETED 12 · BLOCKED 1`), nunca percentual inventado.
 - Verificação visual (screenshots/traces) e extensão de IDE/desktop: decididas no ADR-0023 e ainda não feitas (exigem dependência nova e aprovação).
 
-## Ainda não publicado (PHASE-40 / EVO-09): conselho de especialistas e fork
+## 1.12.0 — EVO-09 (PHASE-40): conselho de especialistas e fork
 - **`/conselho <pergunta> [--perfis arquiteto,segurança,dados,qualidade,performance,infraestrutura]`:** cada perfil é respondido por uma IA diferente (quando há), em modo somente leitura e **sem ver os outros pareceres**; depois a principal consolida concordâncias, divergências, riscos e testes. Não é votação: a decisão é sua (`/change new`). Relatório em `.ases/council/`. IA real só responde com o seu consentimento; até 6 perfis.
 - **`/fork TAR-… <ia1>,<ia2>[,<ia3>]`:** a tarefa (ainda não iniciada) vira alternativas com os mesmos requisitos e a mesma base, uma por IA; a original espera BLOCKED. `/fork comparar TAR-…` mostra estado, testes, tamanho do diff e revisão de cada uma. `/fork escolher TAR-… <alternativa> [motivo]` passa a escolhida pelo gate de integração, integra só ela e cancela as outras (branches mantidas para auditoria; a escolha fica no histórico).
 
-## Ainda não publicado (PHASE-39 / EVO-08): busca e mapa do código
+## 1.12.0 — EVO-08 (PHASE-39): busca e mapa do código
 - **`/busca <texto>`**, **`/simbolo <nome>`**, **`/impacto <arquivo>`** (quem importa) e **`/grafo REQ-…`** (onde o requisito é citado no código × quais tarefas o cobrem). Todo resultado cita `arquivo:linha @hash`.
 - **Índice local e incremental** (`/indice` mostra, `/indice apagar` remove): usa o hash que o git já calcula; arquivo que não mudou nem é lido. No próprio AER: 315 arquivos em 100 ms na primeira vez e 19 ms depois.
 - Só arquivos versionados; nunca segredos, binários, arquivos acima de 1 MB nem `.ases/`. O índice fica em `.ases/index/`, fora do git e da nuvem. Nada sai da máquina (ADR-0022).
 
-## Ainda não publicado (PHASE-38 / EVO-07): hooks e skills
+## 1.12.0 — EVO-07 (PHASE-38): hooks e skills
 - **Hooks de ciclo de vida** em `.ases/hooks.json` (`aer-hooks/1`): scripts do projeto que rodam em BeforePlan, BeforeTask, BeforeTest, BeforeReview, BeforeMerge (podem **vetar**) e AfterTask, OnProviderFailure (só registram). Sempre argv, nunca shell.
 - **Nada roda sem aprovação:** `/hooks` lista; `/hooks aprovar <id>` fixa o hash exato da declaração e do script; se qualquer um mudar, o hook volta a PENDENTE. `/hooks revogar <id>` desliga.
 - **Fail-closed e isolado:** um hook "Before" que falha, estoura o tempo (padrão 30 s, máximo 300 s) ou nem consegue rodar veta a ação. O hook roda sem as credenciais de nenhuma IA e só pode permitir ou vetar; não muda o estado do AER.
@@ -23,14 +23,14 @@
 - **`/ext sugerir TAR-…`:** Skills já aprovadas e conferidas que combinam com a tarefa; anexar continua explícito (`--ext`).
 - Catálogo comunitário no eureka42.org: **pendente** (depende de o site publicar o índice; não há download automático).
 
-## Ainda não publicado (PHASE-37 / EVO-06): motor de evidências e revisão crítica
+## 1.12.0 — EVO-06 (PHASE-37): motor de evidências e revisão crítica
 - **`/conformidade`:** para cada requisito, as tarefas, os commits integrados, os testes rodados pelo AER, as revisões e as evidências, com o estado **PASS / FAIL / BLOCKED / UNKNOWN** e o motivo. Grava `.ases/reports/conformidade.md`.
 - **Prova é do runtime ou de uma pessoa:** PASS só com teste rodado pelo AER ou evidência registrada por você (`/evidence add`). O que a IA afirma ("os testes passaram") não conta: tarefa concluída sem prova fica UNKNOWN.
 - **Adulteração detectada:** evidência alterada depois de registrada (o hash não confere) ou commit integrado que sumiu do histórico viram FAIL. Requisito sem tarefa e tarefa sem requisito aparecem no relatório.
 - **Revisão crítica por perfil:** `/review TAR-… <ia> --perfil segurança|concorrência|arquitetura|performance|acessibilidade|dados`. O revisor (somente leitura, independente) classifica cada achado em CRÍTICO/ALTO/MÉDIO/BAIXO com reprodução.
 - **Achado crítico bloqueia o aceite:** revisão reprovada ou com achado CRÍTICO impede o `/aceitar` até você decidir: `/aceitar TAR-… --assumo-risco <motivo>` (a decisão fica no histórico).
 
-## Ainda não publicado (PHASE-36 / EVO-05): integração verificável antes do aceite
+## 1.12.0 — EVO-05 (PHASE-36): integração verificável antes do aceite
 - **Gate de integração no `/aceitar`:** antes de tocar no seu projeto, o AER junta as tarefas aceitas numa worktree à parte, a partir do commit atual do seu branch, e roda o teste autorizado do projeto ali. Conflito entre tarefas ou testes do conjunto falhando recusam o aceite (nada é integrado). O resultado fica no histórico com a base e o hash do diff. Se o seu branch andar durante a checagem, o aceite pede para repetir.
 - **Sem teste autorizado:** a integração é conferida só por conflito, e o `/aceitar` diz isso (nunca um "PASS" falso).
 - **Aceite seletivo:** `/aceitar TAR-… --arquivos a.ts,b.ts` integra só esses arquivos da tarefa (o resto fica apenas na branch dela e é listado). Seleção por trecho dentro do arquivo ainda não existe.
@@ -42,13 +42,13 @@
 - **Notificações do sistema (opcional):** `/config notificações on` avisa quando um plano termina ou a principal responde depois de 30 s. Texto fixo, sem nada do projeto. macOS e Linux; no Windows o aviso fica só na TUI.
 - **Imagens com `@`:** `@tela.png` anexa a imagem (até 3 por mensagem, 5 MB cada, só de dentro do projeto). Vai para o Codex (`-i`) e para os agentes ACP que anunciam suporte a imagem; nos outros, você é avisado e a imagem não sai do computador.
 
-## Ainda não publicado (PHASE-35 / EVO-04): scheduler com histórico e orçamento
+## 1.12.0 — EVO-04 (PHASE-35): scheduler com histórico e orçamento
 - **Escolha de IA pelo histórico, por tipo de tarefa:** entre as IAs igualmente ocupadas, vence a de melhor desempenho em code, test, docs, review… (acertos suavizados, refações pesam contra). Com menos de 3 tentativas naquele tipo, a escolha é neutra. Não existe mais ordem fixa por marca. O plano explica cada escolha ("codex: melhor histórico em code (5 de 5 tentativas ok, 0 refações)").
 - **Orçamento por plano:** `/config orçamento tentativas|tokens|minutos <n|off>`. Ao atingir o limite, o plano não faz nova troca, refação nem libera tarefa dependente (`BUDGET_EXCEEDED`). O resumo mostra o consumo; IA que não informa tokens aparece como **UNKNOWN**, nunca como zero.
 - **Contas compartilhadas:** `/config conta <ia> <grupo>` (ex.: OpenCode usando a conta da Anthropic). Quando a cota de uma conta acaba, a troca automática não passa para outra IA da mesma conta.
 - **Caminho crítico** no `/schedule`: a maior cadeia de dependências que ainda falta.
 
-## Ainda não publicado (PHASE-34 / EVO-03): passaporte de contexto
+## 1.12.0 — EVO-03 (PHASE-34): passaporte de contexto
 - **`/passaporte`** mostra o que seria levado; **`/passaporte exportar`** grava um arquivo em `.ases/passports/` com tarefas, critérios de aceite, decisões, lições aprovadas, problemas abertos, testes e os arquivos recentes (só caminho e hash, nunca conteúdo), além de um resumo da conversa marcado como não normativo.
 - **`/passaporte importar <arquivo>`** em outra máquina ou com outra IA principal: confere integridade (SHA-256 por seção e do pacote), esquema, tamanho (até 1 MB) e caminhos (sem `..`, sem segredos). Recusa o que foi alterado depois de exportado. Aponta o que mudou desde a exportação (commit e arquivos).
 - O passaporte importado **não altera o histórico nem dá permissões**: vai como contexto, uma vez, na sua próxima mensagem à IA principal.
