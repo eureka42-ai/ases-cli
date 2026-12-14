@@ -1,6 +1,6 @@
 # AER 1.x: notas de versão
 
-## Ainda não publicado (PHASE-31 / EVO-01): Provider Doctor e interoperabilidade
+## 1.10.0 (14/12/2026): Provider Doctor e interoperabilidade (PHASE-31 / EVO-01)
 - **Muse Code pelo ACP:** o `muse --help` 1.4.28 tem `muse acp`, que a documentação pública não citava. O Muse passa a usar o mesmo cliente ACP de Kimi, OpenCode, Antigravity e Grok: o AER decide cada pedido de permissão, sem shell e só na pasta da tarefa. O adapter `muse exec --json` (pacote `@aer/provider-muse`) foi removido.
 - **`/modelo` para Grok e Muse:** o modelo vai na linha de comando (`grok agent -m`, `muse acp --model`), porque nenhum dos dois aceita `session/set_model`. A lista do Grok vem de `grok models`.
 - **Grok VERIFIED em 1.0.112:** escrita e shell negado capturados com login (14/12/2026). A captura mostrou que o grok **roda comandos como `ls` sem pedir permissão** ao AER, e que `--disallowed-tools` não vale no modo `agent`. O AER agora passa `--deny Bash` (o próprio grok recusa o shell) e, para **qualquer** agente ACP, um shell que chega a rodar sem concessão vira `SECURITY_VIOLATION` e para a tarefa.
