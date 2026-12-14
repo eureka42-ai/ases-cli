@@ -1,5 +1,11 @@
 # AER 1.x: notas de versão
 
+## 1.11.1 (14/12/2026): correções de segurança S2 e S3, Codex 0.177 (PHASE-33)
+- **Segredos nunca saem pelo `/sincronizar` (S2):** `.env`, `.env.*`, `.npmrc`, `.netrc`, chaves SSH (`id_rsa*`, `id_ed25519*`…), `*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.keystore` e `credentials.json` não vão para o GitHub nem para a nuvem, mesmo fora do `.gitignore`. Os modelos `*.example` continuam indo. O aviso lista o que ficou de fora; se um segredo já tinha ido num envio antigo, o `ases` avisa para trocar a credencial.
+- **Sem shell no Codex (S3, ADR-0020):** o Codex roda sem as ferramentas de comando, sem MCP e sem a config pessoal. O smoke real mostrou que, só com o shell desligado, o Codex 0.177.4 usava o MCP `node_repl` (dos plugins do app do ChatGPT) para rodar comandos; agora isso é impossível e, se acontecer, vira `SECURITY_VIOLATION`.
+- **Codex 0.177.x volta a funcionar:** o Codex se atualiza sozinho e a 0.177.4 estava fora da faixa testada (`UNSUPPORTED_VERSION`). Faixa nova `[0.177.0, 0.178.0)`, **VERIFIED em 0.177.4**.
+- **Muse:** continua UNVERIFIED. O modo gratuito (modelos locais) exige 64 GB de memória; sem conta paga, não há como capturar escrita e shell negado.
+
 ## 1.11.0 (14/12/2026): terminal mais fluido (PHASE-32 / EVO-02, primeira rodada)
 - **Referências `@` no chat:** `@arquivo` anexa o conteúdo do arquivo à mensagem (até 16 KB, no máximo 5 referências), `@TAR-0001` a tarefa, `@REQ-301` o requisito e `@grok` (ou outra IA) a preferência de quem faz. Tudo é resolvido no seu computador, antes de ir para a IA, e aparece numa linha de prévia. Arquivos fora do projeto (inclusive por link simbólico), segredos (`.env`, chaves, credenciais) e binários nunca são anexados. Digitando `@`, a TUI sugere arquivos, tarefas e IAs; Tab completa.
 - **Autocompletar em todo `/`:** depois do comando e de um espaço, a TUI lista as opções de cada argumento: subcomandos (`/config modo` → manual, auto, hybrid), IAs instaladas, tarefas no estado certo (`/aceitar` só as em revisão), fases, estados, lições sugeridas, problemas abertos, extensões e aprovações. ↑↓ escolhe, Tab completa, Enter completa e já executa quando não falta argumento. O menu do `/` passa a incluir também os comandos técnicos (`/task`, `/phase`, `/run`, `/req`…).

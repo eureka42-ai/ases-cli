@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | `simulator` | processo Node local | nenhuma | **SIMULATED** | testes + CI 8/8 | n/a |
 | `claude` | `claude -p --output-format stream-json --verbose --restricted --permission-prompts none --no-session-persistence --strict-mcp-config` | OFFICIAL_CLI_SESSION (login do próprio cliente) | **VERIFIED em 2.1.330** (outras versões: UNVERIFIED) | fixture real redigida + falso binário | **SIM**, smoke 23/11/2026 (`.ases/evidence/TAR-0035-smoke-real.md`) |
-| `codex` | `codex exec --json --ephemeral -C <worktree> -s workspace-write -c approval_policy="never"` | OFFICIAL_CLI_SESSION | **VERIFIED em 0.170.0** (outras versões: UNVERIFIED) | fixture real redigida + falso binário | **SIM**, smoke 23/11/2026 |
+| `codex` | `codex exec --json --ephemeral --ignore-user-config -C <worktree> -s workspace-write -c approval_policy="never" --disable shell_tool --disable unified_exec --disable plugins` (sem shell, sem MCP, sem a config pessoal) | OFFICIAL_CLI_SESSION | **VERIFIED em 0.177.4** (faixa `[0.177.0, 0.178.0)`) | fixtures reais redigidas (escrita, shell negado, shell via `node_repl` antes da correção) + falso binário | **SIM**, smoke 14/12/2026 |
 | `kimi` | ACP: `kimi acp` (cliente ACP do AER, `@aer/provider-acp`) | OFFICIAL_CLI_SESSION (`kimi login`) | **VERIFIED em 1.50.0** (outras da faixa `[1.50.0, 1.51.0)`: UNVERIFIED) | fixture real redigida + falso servidor ACP | **SIM**, smoke 23/11/2026 (`.ases/evidence/TAR-0041-smoke-real.md`) |
 | `opencode` | ACP: `opencode acp` (a 2.4.1 removeu `--cwd`) + `OPENCODE_CONFIG_CONTENT` forçando `ask` | credenciais do próprio OpenCode (`opencode auth login`) | **VERIFIED em 2.4.1** (outras da faixa `[2.4.1, 2.5.0)`: UNVERIFIED) | fixture real redigida + falso servidor ACP | **SIM**, smoke 23/11/2026, inclusive pelo motor |
 | `google` | ACP: **Antigravity CLI** `agy acp --sandbox` (o Gemini CLI deixou de aceitar login de conta Google em planos individuais) | login do próprio `agy` (Google) | **VERIFIED em 1.5.13** (outras da faixa `[1.5.13, 1.6.0)`: UNVERIFIED) | fixture real redigida + falso servidor ACP | **SIM**, smoke 23/11/2026, inclusive pelo motor |
@@ -20,10 +20,10 @@
 |---|---|---|---|---|---|---|---|
 | Execução headless com stream estruturado | stream-json | exec --json | ACP | ACP | ACP (`agy`) | ACP | ACP |
 | Quem decide permissões | flags fixas (`--restricted`, `--permission-prompts none`) | sandbox `workspace-write` + `approval_policy=never` | **AER**, pedido a pedido (`session/request_permission`; o caminho vem do `diff`) | **AER**, pedido a pedido (com `ask` forçado) | **AER**, pedido a pedido (+ `--sandbox` do agy) |
-| Shell | bloqueado (`--restricted`) | permitido **dentro do sandbox** | negado (`execute` → `reject_once`) | negado | negado | negado pela regra `--deny Bash` do próprio grok; se rodar sem permissão, SECURITY_VIOLATION | negado (`execute` → `reject_once`) |
+| Shell | bloqueado (`--restricted`) | **desligado** (`--disable shell_tool/unified_exec`); comando ou MCP que rode mesmo assim = SECURITY_VIOLATION | negado (`execute` → `reject_once`) | negado | negado | negado pela regra `--deny Bash` do próprio grok; se rodar sem permissão, SECURITY_VIOLATION | negado (`execute` → `reject_once`) |
 | Uso de tokens | sim (result) | sim (turn.completed) | **não** (o ACP v1 não reporta) | **não** | **não** | **não** | **não** (`usage_update` sem tokens) |
 | Cancelamento | árvore de processos | árvore de processos | árvore de processos (o fim do stdin encerra limpo) | idem | idem | idem | idem |
-| Contrato | VERIFIED 2.1.330 | VERIFIED 0.170.0 | VERIFIED 1.50.0 | VERIFIED 2.4.1 | VERIFIED 1.5.13 (agy) | VERIFIED 1.0.112 | UNVERIFIED 1.4.28 |
+| Contrato | VERIFIED 2.1.330 | VERIFIED 0.177.4 | VERIFIED 1.50.0 | VERIFIED 2.4.1 | VERIFIED 1.5.13 (agy) | VERIFIED 1.0.112 | UNVERIFIED 1.4.28 |
 | Modelo pelo `/modelo` | `--model` | `-m` | `session/set_model` | não (opencode.json) | `session/set_model` | `grok agent -m` (`grok models` lista) | `muse acp --model` |
 
 ## Capacidades anunciadas no `initialize` (EVR-006)
@@ -48,7 +48,7 @@ Faixas de versão (fora delas: `UNSUPPORTED_VERSION`): kimi `[1.50.0, 1.51.0)`, 
 - **Credenciais isoladas (AER-REQ-117/127):** cada adapter recebe o ambiente sem as variáveis de credencial dos outros providers (`scopedEnv`). Teste: `OPENAI_API_KEY` nunca chega ao `claude`, e `ANTHROPIC_API_KEY` nunca chega ao `codex`.
 - **O AER nunca faz login** e nunca lê arquivos de credencial dos clientes (AER-REQ-121/126). Login ausente ou expirado aparece como `NOT_AUTHENTICATED`/`AUTH_EXPIRED`, com a instrução de logar no próprio cliente.
 - **Flags proibidas:** `--dangerously-*`, `bypassPermissions`, `--bare` (com assinatura), `danger-full-access`, `--trust`.
-- **Versão fora da faixa testada é recusada** (`UNSUPPORTED_VERSION`): claude `[2.1.0, 2.2.0)`, codex `[0.170.0, 0.171.0)`. A faixa do Codex é estreita porque o CLI muda rápido.
+- **Versão fora da faixa testada é recusada** (`UNSUPPORTED_VERSION`): claude `[2.1.0, 2.2.0)`, codex `[0.177.0, 0.178.0)`. A faixa do Codex é estreita porque o CLI muda rápido.
 - **Destino da tarefa:**
   - Stream sem o evento final (`result` / `turn.completed`) dá `NO_RESULT`, e a tarefa falha.
   - Tipo de evento desconhecido do vendor é registrado (`UNRECOGNIZED_EVENT`) e não falha a tarefa.
@@ -61,9 +61,9 @@ Faixas de versão (fora delas: `UNSUPPORTED_VERSION`): kimi `[1.50.0, 1.51.0)`, 
 | Sem canal de aprovação | claude: `--permission-prompts none` (o que pediria aprovação é negado); codex: `approval_policy="never"` | PHASE-10 (`/approval`) |
 | Prompt vai no argv | o conteúdo das instruções fica visível no `ps` do próprio usuário | trocar por stdin quando `SpawnOptions` aceitar stdin |
 | Erros de auth/limite classificados por texto | uma mensagem nova do vendor pode cair em `TASK_FAILED` | quando houver captura real de um erro (não provocável sem custo) |
-| Codex pode editar via `command_execution` (shell dentro do sandbox `workspace-write`) sem emitir `file_change` | os eventos `file_change` não são completos; o diff/commit da worktree é a fonte autoritativa | — (comportamento do vendor) |
+| Codex 0.177.4 com só o shell desligado rodou `ls` pelo MCP `node_repl` (plugins do app do ChatGPT na config pessoal) | o AER roda o codex com `--ignore-user-config --disable plugins` e trata qualquer `mcp_tool_call` como SECURITY_VIOLATION; a escrita sai pelo `apply_patch` (`file_change`) | — |
 | Windows + codex instalado via npm (`codex.cmd`) | `UNSUPPORTED_VERSION` ("shim .cmd não roda sem shell") | PHASE-15 |
-| `codex app-server` (preferido pelo §7.3) | não usado: é `[experimental]` na 0.170.0 | quando sair de experimental (ADR-0019) |
+| `codex app-server` (preferido pelo §7.3) | não usado: é `[experimental]` (0.170.0 e 0.177.4) | quando sair de experimental (ADR-0019) |
 | `codex login status` escreve no stderr | tratado (verificado em 23/11/2026) | — |
 | Agentes ACP sem comando oficial de status de login usado pelo AER | o `doctor` mostra login **UNKNOWN** (nunca presumido) e a ação de login; a falta de login aparece no `session/new` (`NOT_AUTHENTICATED`, capturado de grok e muse) | — |
 | OpenCode: o pedido de permissão foi observado **com** `OPENCODE_CONFIG_CONTENT` forçando `ask`; sem ele, não testado | se uma versão futura ignorar a variável, as ações não passam pelo AER; o diff da worktree continua autoritativo | — |

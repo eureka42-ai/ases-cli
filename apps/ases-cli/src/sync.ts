@@ -26,6 +26,17 @@ export const GITHUB_TOPIC = 'ases-project';
 /** Estado local que não viaja: banco vivo, IPC, worktrees das tarefas, dependências instaladas. */
 export const CLOUD_EXCLUDES = ['.ases/db/**', '.ases/ipc/**', '.ases/runtime/**', '.ases/locks/**', '.ases/worktrees/**', '.ases/backups/**', 'node_modules/**'];
 
+/**
+ * PHASE-33 (S2): segredos nunca saem da máquina pelo /sincronizar (nem para o GitHub, nem para a nuvem), mesmo fora do
+ * .gitignore. `*.example` continua indo (modelos sem valores).
+ */
+export const SECRET_PATTERNS = ['.env', '.env.*', '.npmrc', '.netrc', 'id_rsa*', 'id_dsa*', 'id_ecdsa*', 'id_ed25519*', '*.pem', '*.key', '*.p12', '*.pfx', '*.keystore', 'credentials.json'];
+const SECRET_FILE = /(^|\/)(\.env(\.[^/]*)?|\.npmrc|\.netrc|id_(rsa|dsa|ecdsa|ed25519)[^/]*|[^/]*\.(pem|key|p12|pfx|keystore)|credentials\.json)$/i;
+export const isSecretFile = (rel: string): boolean => SECRET_FILE.test(rel.replaceAll('\\', '/')) && !/\.example$/i.test(rel);
+
+/** Filtros do rclone: modelos `.example` entram; segredos e o estado local ficam (a primeira regra que casa vale). */
+export const cloudFilters = (): string[] => ['+ *.example', ...SECRET_PATTERNS.map((p) => `- ${p}`), ...CLOUD_EXCLUDES.map((e) => `- ${e}`)].flatMap((f) => ['--filter', f]);
+
 const fail = (what: string, r: RunResult) => new Error(`${what}: ${(r.stderr || r.stdout).trim().split('\n').slice(-3).join(' ') || `saída ${r.status}`}`);
 
 /** Remotos do rclone (`gdrive:`, `onedrive:`…); undefined quando o rclone não está instalado. */
@@ -96,9 +107,14 @@ export function pushGithub(root: string, sync: ProjectSync, run: Run = defaultRu
     const r = git(root, ['init', '-q', '-b', 'main'], run);
     if (r.status !== 0) throw fail('git init', r);
   }
-  git(root, ['add', '-A'], run);
-  const changed = git(root, ['status', '--porcelain'], run).stdout.trim() !== '';
   const hasHead = git(root, ['rev-parse', '--verify', 'HEAD'], run).status === 0;
+  git(root, ['add', '-A'], run);
+  // PHASE-33 (S2): segredo nunca entra no commit, esteja ou não no .gitignore
+  const staged = git(root, ['diff', '--cached', '--name-only', '-z'], run).stdout.split('\0').filter(Boolean);
+  const secrets = staged.filter(isSecretFile);
+  if (secrets.length) git(root, hasHead ? ['reset', '-q', '--', ...secrets] : ['rm', '-q', '--cached', '--', ...secrets], run);
+  const tracked = hasHead ? secrets.filter((f) => git(root, ['cat-file', '-e', `HEAD:${f}`], run).status === 0) : [];
+  const changed = git(root, ['diff', '--cached', '--quiet'], run).status !== 0;
   if (changed || !hasHead) {
     const c = git(root, ['commit', '-q', ...(changed ? [] : ['--allow-empty']), '-m', `ases: sincronização ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`], run);
     if (c.status !== 0) throw fail('git commit (configure user.name e user.email do git)', c);
@@ -115,13 +131,14 @@ export function pushGithub(root: string, sync: ProjectSync, run: Run = defaultRu
   const p = git(root, ['push', '-q', '-u', 'origin', 'HEAD'], run);
   if (p.status !== 0) throw fail('git push', p);
   repo ??= git(root, ['remote', 'get-url', 'origin'], run).stdout.trim();
-  return { repo, line: `GitHub: enviado para ${repo}` };
+  const kept = secrets.length ? ` · não enviado(s) por serem segredo: ${secrets.join(', ')}${tracked.length ? ` · ATENÇÃO: ${tracked.join(', ')} já estava(m) no repositório em envio anterior; troque essas credenciais e remova-as do histórico` : ''}` : '';
+  return { repo, line: `GitHub: enviado para ${repo}${kept}` };
 }
 
 /** Envia à nuvem: espelha a pasta do projeto (sem o estado local) em <remoto>Projetos/<nome>. */
 export function pushCloud(root: string, dest: string, run: Run = defaultRun): string {
   // vários arquivos ao mesmo tempo: o Drive é lento por arquivo (um projeto de 108 arquivos levou ~3 min em série)
-  const r = run('rclone', ['sync', root, dest, '--transfers', '16', '--checkers', '16', '--fast-list', ...CLOUD_EXCLUDES.flatMap((e) => ['--exclude', e])]);
+  const r = run('rclone', ['sync', root, dest, '--transfers', '16', '--checkers', '16', '--fast-list', ...cloudFilters()]);
   if (r.status !== 0) throw fail('rclone sync', r);
   return `nuvem: enviado para ${dest}`;
 }

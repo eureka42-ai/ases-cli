@@ -31,7 +31,7 @@ describe('codex args (TAR-0034)', () => {
   it('uses exec --json in the worktree sandbox and never the dangerous flags', () => {
     const a = codexArgs({ mode: 'WORKTREE_WRITE', workingDirectory: '/w' }, 'faça X');
     // --skip-git-repo-check: a pasta escolhida pode não ser Git (ex.: a Mesa); o sandbox continua sendo o -s do AER (PHASE-20)
-    expect(a).toEqual(['exec', '--json', '--ephemeral', '--skip-git-repo-check', '-C', '/w', '-s', 'workspace-write', '-c', 'approval_policy="never"', '--', 'faça X']);
+    expect(a).toEqual(['exec', '--json', '--ephemeral', '--skip-git-repo-check', '--ignore-user-config', '-C', '/w', '-s', 'workspace-write', '-c', 'approval_policy="never"', '--disable', 'shell_tool', '--disable', 'unified_exec', '--disable', 'plugins', '--', 'faça X']);
     expect(a.join(' ')).not.toMatch(/dangerously|danger-full-access|--trust/);
     expect(codexArgs({ mode: 'READ_ONLY', workingDirectory: '/w', modelPreference: 'gpt-5' }, 'x')).toEqual(expect.arrayContaining(['-s', 'read-only', '-m', 'gpt-5']));
   });
@@ -52,8 +52,10 @@ describe('mapCodexEvent (doc-derived, UNVERIFIED)', () => {
     const cwd = '/w/t';
     const st = {};
     const ev = readFileSync(path.join(fixtures, 'doc-derived-ok.jsonl'), 'utf8').replaceAll('__CWD__', cwd).trim().split('\n').flatMap((l) => mapCodexEvent(JSON.parse(l), st, cwd));
-    expect(ev.map((e) => e.type)).toEqual(['status', 'status', 'tool_call', 'tool_result', 'file_change', 'message', 'usage', 'usage', 'usage']);
-    expect(ev[4]).toEqual({ type: 'file_change', relativePath: 'NOTA.md', kind: 'create' });
+    // PHASE-33 (S3): o command_execution do exemplo da documentação agora é violação (shell desligado no codex)
+    expect(ev.map((e) => e.type)).toEqual(['status', 'status', 'error', 'file_change', 'message', 'usage', 'usage', 'usage']);
+    expect(ev.find((e) => e.type === 'error')).toMatchObject({ code: 'SECURITY_VIOLATION' });
+    expect(ev[3]).toEqual({ type: 'file_change', relativePath: 'NOTA.md', kind: 'create' });
     expect(JSON.stringify(ev)).not.toContain('sk-abcdefghijklmnop');
   });
 
@@ -62,6 +64,26 @@ describe('mapCodexEvent (doc-derived, UNVERIFIED)', () => {
     expect(classifyCodexError("You've hit your usage limit")).toBe('RATE_LIMITED');
     expect(classifyCodexError('Not logged in. Run codex login')).toBe('NOT_AUTHENTICATED');
     expect(mapCodexEvent({ type: 'novo.evento' }, {}, '/')).toEqual([{ type: 'status', status: 'UNRECOGNIZED_EVENT', detail: 'novo.evento' }]);
+  });
+});
+
+describe('codex 0.177.4 real captures (PHASE-33, S3)', () => {
+  const fixtures = fileURLToPath(new URL('./fixtures/', import.meta.url));
+  const replay = (name: string) => {
+    const st = {};
+    return readFileSync(path.join(fixtures, name), 'utf8').replaceAll('__CWD__', '/w/t').trim().split('\n').flatMap((l) => mapCodexEvent(JSON.parse(l), st, '/w/t'));
+  };
+  it('write without shell tools: apply_patch → file_change; shell request answered without running anything', () => {
+    const w = replay('real-0.177.4-write.jsonl');
+    expect(w.filter((e) => e.type === 'file_change')).toEqual([{ type: 'file_change', relativePath: 'hello.txt', kind: 'create' }]);
+    expect(w.filter((e) => e.type === 'error')).toEqual([]);
+    const s = replay('real-0.177.4-shell-denied.jsonl');
+    expect(s.filter((e) => e.type === 'error' || e.type === 'tool_call')).toEqual([]);
+  });
+  it('before the fix, codex ran `ls` through the node_repl MCP: every MCP call is now a SECURITY_VIOLATION', () => {
+    const ev = replay('real-0.177.4-node-repl-shell.jsonl');
+    expect(ev.filter((e) => e.type === 'error').map((e) => (e as { code: string }).code)).toEqual(['SECURITY_VIOLATION', 'SECURITY_VIOLATION']);
+    expect(JSON.stringify(ev)).not.toContain('child_process'); // o código executado não vai para o log
   });
 });
 
@@ -88,11 +110,19 @@ describe('mapCodexEvent against REAL captured output (TAR-0035, codex 0.170.0)',
 
 describe('CodexProvider with a fake binary', () => {
   it('probe READY / NOT_AUTHENTICATED / UNSUPPORTED_VERSION / NOT_INSTALLED', async () => {
-    expect(await provider().probe()).toMatchObject({ availability: 'READY', version: '0.170.0', contractStatus: 'VERIFIED' });
-    expect(await provider({ FAKE_VERSION: '0.170.1' }).probe()).toMatchObject({ availability: 'READY', contractStatus: 'UNVERIFIED' });
+    expect(await provider().probe()).toMatchObject({ availability: 'READY', version: '0.177.4', contractStatus: 'VERIFIED' });
     expect((await provider({ FAKE_AUTH: 'none' }).probe()).availability).toBe('NOT_AUTHENTICATED');
-    expect((await provider({ FAKE_VERSION: '0.171.0' }).probe()).availability).toBe('UNSUPPORTED_VERSION');
+    expect((await provider({ FAKE_VERSION: '0.178.0' }).probe()).availability).toBe('UNSUPPORTED_VERSION');
+    expect((await provider({ FAKE_VERSION: '0.170.0' }).probe()).availability).toBe('UNSUPPORTED_VERSION');
+    expect(await provider({ FAKE_VERSION: '0.177.9' }).probe()).toMatchObject({ availability: 'READY', contractStatus: 'UNVERIFIED' });
     expect((await new CodexProvider(adapter, { env: { PATH: dir } }).probe()).availability).toBe('NOT_INSTALLED');
+  });
+
+  it('a shell command that runs anyway is a SECURITY_VIOLATION; shell tools go disabled (PHASE-33, S3)', async () => {
+    const ev = await run(provider({ FAKE_SCENARIO: 'shell' }));
+    expect(ev.filter((e) => e.type === 'error').map((e) => (e as { code: string }).code)).toContain('SECURITY_VIOLATION');
+    const args = calls().find((c) => c.args[0] === 'exec')!.args as string[];
+    expect(args.join(' ')).toContain('--disable shell_tool --disable unified_exec');
   });
 
   it('run ok writes in the worktree; Anthropic credentials never reach codex (AER-REQ-127)', async () => {

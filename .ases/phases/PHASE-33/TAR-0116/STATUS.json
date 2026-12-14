@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 2,
+  "generatedBy": "aer-engine",
+  "taskId": "TAR-0116",
+  "phaseId": "PHASE-33",
+  "title": "S2: segredos nunca saem pelo /sincronizar (GitHub e nuvem)",
+  "state": "COMPLETED",
+  "version": 9,
+  "reqs": [
+    "AER-REQ-127",
+    "AER-REQ-295"
+  ],
+  "dependsOn": [],
+  "evidence": [
+    {
+      "path": ".ases/evidence/PHASE-33-S2-S3-verify.md",
+      "sha256": "238f293e55e76ef05911e1e7d936fa8b45e249b623d391cc05d54efbd765a7fa"
+    }
+  ],
+  "lastTest": null
+}

@@ -103,6 +103,32 @@ describe('a project travels with its context', () => {
     }
   }, 60_000);
 
+  it('GitHub: secrets never leave, even outside .gitignore; .example templates do; a secret already pushed is flagged (PHASE-33, S2)', () => {
+    const root = tmp('aer sync s ');
+    g(root, 'init', '-q', '-b', 'main');
+    gitId(root);
+    initProject(root, adapter, 'segredos');
+    const origin = tmp('aer-sync-origin-s-');
+    g(origin, 'init', '-q', '--bare', '-b', 'main');
+    g(root, 'remote', 'add', 'origin', origin);
+    writeFileSync(path.join(root, '.env'), 'DB_PASS=segredo\n');
+    writeFileSync(path.join(root, '.env.example'), 'DB_PASS=\n');
+    writeFileSync(path.join(root, 'chave.pem'), '-----BEGIN PRIVATE KEY-----\n');
+    writeFileSync(path.join(root, 'app.js'), 'ok\n');
+    enableSync(root, ['github'], undefined);
+    const [line] = syncProject(root, fakeRun({}).run);
+    expect(line).toMatch(/não enviado\(s\) por serem segredo: .*\.env.*chave\.pem|não enviado\(s\) por serem segredo: .*chave\.pem.*\.env/);
+    const pushed = execFileSync('git', ['ls-tree', '-r', '--name-only', 'main'], { cwd: origin, encoding: 'utf8' }).split('\n');
+    expect(pushed).toEqual(expect.arrayContaining(['app.js', '.env.example']));
+    expect(pushed).not.toContain('.env');
+    expect(pushed).not.toContain('chave.pem');
+    // um segredo que entrou num envio antigo (fora do AER) é apontado, para o usuário trocar a credencial
+    g(root, 'add', '-f', '.env');
+    g(root, 'commit', '-q', '-m', 'antigo');
+    writeFileSync(path.join(root, '.env'), 'DB_PASS=outro\n');
+    expect(syncProject(root, fakeRun({}).run)[0]).toMatch(/ATENÇÃO: \.env já estava/);
+  });
+
   it('cloud: rclone sync excludes local state; pull downloads into ~/Projetos and keeps the cloud target', () => {
     const root = tmp('aer sync c ');
     initProject(root, adapter, 'nuvem');
@@ -111,7 +137,8 @@ describe('a project travels with its context', () => {
     const { run, calls } = fakeRun({ 'rclone sync': {} });
     expect(syncProject(root, run)).toEqual([`nuvem: enviado para gdrive:Projetos Eureka42/${path.basename(root)}`]);
     expect(calls[0]!.slice(0, 4)).toEqual(['rclone', 'sync', root, `gdrive:Projetos Eureka42/${path.basename(root)}`]);
-    for (const e of CLOUD_EXCLUDES) expect(calls[0]).toContain(e);
+    for (const e of CLOUD_EXCLUDES) expect(calls[0]).toContain(`- ${e}`);
+    expect(calls[0]).toEqual(expect.arrayContaining(['- .env', '- .env.*', '- *.pem', '+ *.example'])); // PHASE-33 (S2)
 
     // pull: o rclone falso "baixa" criando o projeto no destino
     const projects = tmp('aer-sync-projetos-');

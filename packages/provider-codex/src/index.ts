@@ -11,8 +11,9 @@ import {
  * [experimental] na 0.170.0). Auth: OFFICIAL_CLI_SESSION. Contrato de eventos: VERIFIED só nas versões de CODEX_VERIFIED_VERSIONS (fixture real, TAR-0035); erros ainda pela documentação.
  */
 /** Versões com fixture real capturada (TAR-0035, 23/11/2026). */
-export const CODEX_VERIFIED_VERSIONS: readonly string[] = ['0.170.0'];
-export const CODEX_SUPPORTED = { min: '0.170.0', maxExclusive: '0.171.0', researchedVersion: '0.170.0' } as const;
+/** 0.177.4 (14/12/2026): escrita e shell negado capturados com estes argumentos (sem config pessoal, sem shell, sem MCP). */
+export const CODEX_VERIFIED_VERSIONS: readonly string[] = ['0.177.4'];
+export const CODEX_SUPPORTED = { min: '0.177.0', maxExclusive: '0.178.0', researchedVersion: '0.177.4' } as const;
 
 export interface CodexOptions {
   executable?: string;
@@ -29,7 +30,9 @@ export interface CodexOptions {
  */
 export function codexArgs(req: Pick<AgentRunRequest, 'mode' | 'modelPreference' | 'workingDirectory'>, prompt: string): string[] {
   // a pasta do chat pode não ser Git (ex.: a Mesa): sem esta opção o codex sai com 1 sem dizer nada no stream
-  const args = ['exec', '--json', '--ephemeral', '--skip-git-repo-check', '-C', req.workingDirectory, '-s', req.mode === 'READ_ONLY' ? 'read-only' : 'workspace-write', '-c', 'approval_policy="never"'];
+  // PHASE-33 (S3, capturado na 0.177.4): sem ferramentas de comando e SEM a config pessoal do codex. Com só o shell
+  // desligado, o codex usou o MCP `node_repl` (dos plugins do app do ChatGPT) para rodar `ls` via child_process.
+  const args = ['exec', '--json', '--ephemeral', '--skip-git-repo-check', '--ignore-user-config', '-C', req.workingDirectory, '-s', req.mode === 'READ_ONLY' ? 'read-only' : 'workspace-write', '-c', 'approval_policy="never"', '--disable', 'shell_tool', '--disable', 'unified_exec', '--disable', 'plugins'];
   if (req.modelPreference) args.push('-m', req.modelPreference);
   args.push('--', prompt);
   return args;
@@ -103,9 +106,9 @@ export function mapCodexEvent(value: unknown, state: CodexStreamState, cwd: stri
         case 'agent_message':
           return done ? [{ type: 'message', text: redactText(str(item.text) ?? '', 8000).text, visibleToUser: true }] : [];
         case 'command_execution':
-          // o comando em si não vai para o log (pode conter segredo); só o fato e o resultado
-          if (type === 'item.started') return [{ type: 'tool_call', name: 'command_execution', safeArguments: { id: str(item.id) ?? null } }];
-          return done ? [{ type: 'tool_result', name: 'command_execution', success: num(item.exit_code) === 0, safeSummary: `exit ${num(item.exit_code) ?? '?'} (${str(item.status) ?? '?'})` }] : [];
+          // PHASE-33 (S3): as ferramentas de comando vão desligadas; um comando que mesmo assim começou é violação
+          // (o worker para o agente). O comando em si não vai para o log (pode conter segredo).
+          return type === 'item.started' ? [{ type: 'error', code: 'SECURITY_VIOLATION', userMessage: 'o codex executou um comando de shell; o AER não permite shell para agentes' }] : [];
         case 'file_change': {
           if (!done) return [];
           const changes = Array.isArray(item.changes) ? item.changes : [];
@@ -118,6 +121,8 @@ export function mapCodexEvent(value: unknown, state: CodexStreamState, cwd: stri
           });
         }
         case 'mcp_tool_call':
+          // PHASE-33 (S3): o AER não usa MCP de provider; um MCP pode executar código arbitrário (node_repl, 0.177.4)
+          return type === 'item.started' ? [{ type: 'error', code: 'SECURITY_VIOLATION', userMessage: `o codex usou uma ferramenta MCP (${str(item.server) ?? '?'}); o AER não permite MCP nem execução de código para agentes` }] : [];
         case 'web_search':
           return type === 'item.started' ? [{ type: 'tool_call', name: str(item.type)!, safeArguments: { id: str(item.id) ?? null } }] : [];
         case 'error':

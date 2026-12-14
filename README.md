@@ -273,7 +273,8 @@ Os avisos das bibliotecas de terceiros embutidas acompanham o pacote em `THIRD_P
 
 | Versão | Data | Destaques |
 |---|---|---|
-| **1.11.0** | 14/12/2026 | **Autocompletar em todo `/`**, referências `@arquivo`/`@TAR`/`@REQ`/`@ia`, Ctrl+K, histórico com Ctrl+R e fila que sobrevivem ao fechar |
+| **1.11.1** | 14/12/2026 | **Segurança**: segredos (`.env`, chaves) nunca saem pelo `/sincronizar`; Codex sem shell nem MCP; Codex 0.177 volta a funcionar (VERIFIED 0.177.4) |
+| 1.11.0 | 14/12/2026 | **Autocompletar em todo `/`**, referências `@arquivo`/`@TAR`/`@REQ`/`@ia`, Ctrl+K, histórico com Ctrl+R e fila que sobrevivem ao fechar |
 | 1.10.0 | 14/12/2026 | `doctor` diz o que fazer com cada IA; **Grok VERIFIED** com shell negado; **Muse pelo ACP** (o AER decide cada permissão) |
 | 1.9.1 | 13/12/2026 | **Correção de segurança**: as IAs que entram pelo ACP (Kimi, OpenCode, Antigravity, Grok) não leem nem gravam fora do projeto através de link simbólico |
 | 1.9.0 | 13/12/2026 | Novas IAs: **Grok Build** (xAI) e **Muse Code** (Meta), ainda UNVERIFIED; `/sobre` com os autores atuais |
